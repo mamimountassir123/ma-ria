@@ -1,0 +1,358 @@
+import React from 'react';
+import {
+  ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View,
+  type StyleProp, type TextInputProps, type TextStyle, type ViewStyle,
+} from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { LANGS, type DataProvenance } from '@bhar/core';
+import { C, MAX_W, R, S } from '@/lib/theme';
+import { useApp } from '@/lib/app-context';
+
+export function DemoBanner() {
+  const { backend, t } = useApp();
+  if (backend.mode !== 'demo') return null;
+  return (
+    <View style={st.demo} accessibilityRole="alert">
+      <Text style={st.demoText}>{t('common.demo_mode')}</Text>
+    </View>
+  );
+}
+
+export function Screen({ children, refreshing, onRefresh, scroll = true, title, right }: {
+  children: React.ReactNode; refreshing?: boolean; onRefresh?: () => void; scroll?: boolean; title?: string; right?: React.ReactNode;
+}) {
+  const insets = useSafeAreaInsets();
+  const header = title ? (
+    <View style={st.header}>
+      <Text style={st.h1} accessibilityRole="header">{title}</Text>
+      {right}
+    </View>
+  ) : null;
+  if (!scroll) {
+    return (
+      <View style={[st.screen, { paddingTop: insets.top }]}>
+        <DemoBanner />
+        {header}
+        <View style={[st.inner, { flex: 1 }]}>{children}</View>
+      </View>
+    );
+  }
+  return (
+    <View style={[st.screen, { paddingTop: insets.top }]}>
+      <DemoBanner />
+      <ScrollView
+        contentContainerStyle={[st.inner, { paddingBottom: 96 + insets.bottom }]}
+        refreshControl={onRefresh ? <RefreshControl refreshing={!!refreshing} onRefresh={onRefresh} /> : undefined}
+        keyboardShouldPersistTaps="handled">
+        {header}
+        {children}
+      </ScrollView>
+    </View>
+  );
+}
+
+export function Card({ children, style, onPress, accessibilityLabel }: { children: React.ReactNode; style?: StyleProp<ViewStyle>; onPress?: () => void; accessibilityLabel?: string }) {
+  if (onPress) {
+    return (
+      <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={accessibilityLabel} style={({ pressed }) => [st.card, style, pressed && { opacity: 0.85 }]}>
+        {children}
+      </Pressable>
+    );
+  }
+  return <View style={[st.card, style]}>{children}</View>;
+}
+
+export const H2 = ({ children, style }: { children: React.ReactNode; style?: StyleProp<TextStyle> }) => <Text style={[st.h2, style]} accessibilityRole="header">{children}</Text>;
+export const Txt = ({ children, style, numberOfLines, accessibilityLabel }: { children: React.ReactNode; style?: StyleProp<TextStyle>; numberOfLines?: number; accessibilityLabel?: string }) => <Text style={[st.txt, style]} numberOfLines={numberOfLines} accessibilityLabel={accessibilityLabel}>{children}</Text>;
+export const Muted = ({ children, style }: { children: React.ReactNode; style?: StyleProp<TextStyle> }) => <Text style={[st.muted, style]}>{children}</Text>;
+export const Row = ({ children, style }: { children: React.ReactNode; style?: StyleProp<ViewStyle> }) => <View style={[st.row, style]}>{children}</View>;
+export const Gap = ({ h = S.md }: { h?: number }) => <View style={{ height: h }} />;
+
+export function Badge({ label, fg, bg, big }: { label: string; fg: string; bg: string; big?: boolean }) {
+  return (
+    <View style={[st.badge, { backgroundColor: bg }, big && { paddingVertical: 6, paddingHorizontal: 12 }]}>
+      <Text style={[st.badgeText, { color: fg }, big && { fontSize: 15 }]}>{label}</Text>
+    </View>
+  );
+}
+
+export function Button({ label, onPress, kind = 'primary', disabled, small, icon }: {
+  label: string; onPress: () => void; kind?: 'primary' | 'secondary' | 'danger' | 'ghost'; disabled?: boolean; small?: boolean; icon?: string;
+}) {
+  const bg = kind === 'primary' ? C.ocean : kind === 'danger' ? C.danger : kind === 'secondary' ? C.foam : 'transparent';
+  const fg = kind === 'primary' || kind === 'danger' ? C.white : C.ocean;
+  return (
+    <Pressable
+      onPress={onPress}
+      disabled={disabled}
+      accessibilityRole="button"
+      accessibilityState={{ disabled }}
+      style={({ pressed }) => [st.btn, { backgroundColor: bg, opacity: disabled ? 0.5 : pressed ? 0.8 : 1 }, small && st.btnSmall, kind === 'ghost' && { borderWidth: 1, borderColor: C.border }]}>
+      <Text style={[st.btnText, { color: fg }, small && { fontSize: 13 }]}>{icon ? `${icon} ` : ''}{label}</Text>
+    </Pressable>
+  );
+}
+
+export function Chip({ label, active, onPress }: { label: string; active?: boolean; onPress: () => void }) {
+  return (
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityState={{ selected: !!active }} style={[st.chip, active && st.chipActive]}>
+      <Text style={[st.chipText, active && { color: C.white }]}>{label}</Text>
+    </Pressable>
+  );
+}
+
+export function ChipRow({ children }: { children: React.ReactNode }) {
+  return (
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, flexShrink: 0 }} contentContainerStyle={{ gap: S.sm, paddingVertical: S.xs, alignItems: 'center' }}>
+      {children}
+    </ScrollView>
+  );
+}
+
+export function Field({ label, ...props }: TextInputProps & { label: string }) {
+  return (
+    <View style={{ marginBottom: S.md }}>
+      <Text style={st.label}>{label}</Text>
+      <TextInput placeholderTextColor={C.muted} {...props} style={[st.input, props.multiline && { minHeight: 90, textAlignVertical: 'top' }, props.style]} accessibilityLabel={label} />
+    </View>
+  );
+}
+
+export function Switch({ label, value, onChange }: { label: string; value: boolean; onChange: (v: boolean) => void }) {
+  return (
+    <Pressable onPress={() => onChange(!value)} accessibilityRole="switch" accessibilityState={{ checked: value }} style={[st.row, { paddingVertical: S.sm, gap: S.md }]}>
+      <View style={[st.switch, value && { backgroundColor: C.turquoise, borderColor: C.turquoise }]}>
+        <View style={[st.knob, value && { alignSelf: 'flex-end' }]} />
+      </View>
+      <Text style={[st.txt, { flex: 1 }]}>{label}</Text>
+    </Pressable>
+  );
+}
+
+export function Stat({ label, value, sub }: { label: string; value: string; sub?: string }) {
+  return (
+    <View style={st.stat}>
+      <Text style={st.statLabel}>{label}</Text>
+      <Text style={st.statValue}>{value}</Text>
+      {sub ? <Text style={st.statSub}>{sub}</Text> : null}
+    </View>
+  );
+}
+
+export function Loading() {
+  const { t } = useApp();
+  return <View style={{ padding: S.xl, alignItems: 'center' }}><ActivityIndicator color={C.ocean} /><Muted>{t('common.loading')}</Muted></View>;
+}
+
+export function ErrorBox({ message, onRetry }: { message: string; onRetry?: () => void }) {
+  const { t } = useApp();
+  return (
+    <Card style={{ backgroundColor: C.dangerBg }}>
+      <Txt style={{ color: C.danger, fontWeight: '600' }}>{t('common.offline_data')}</Txt>
+      <Muted>{message}</Muted>
+      {onRetry ? <><Gap h={S.sm} /><Button small kind="secondary" label={t('common.retry')} onPress={onRetry} /></> : null}
+    </Card>
+  );
+}
+
+export function Empty({ text }: { text: string }) {
+  return <View style={{ padding: S.xl, alignItems: 'center' }}><Muted style={{ textAlign: 'center' }}>{text}</Muted></View>;
+}
+
+/** Source, update time and known limits — shown under every dataset. */
+export function SourceNote({ provenance }: { provenance: DataProvenance[] }) {
+  const { t } = useApp();
+  if (!provenance.length) return null;
+  const at = new Date(provenance[0].fetchedAt);
+  const limits = Array.from(new Set(provenance.flatMap((p) => p.limitations)));
+  return (
+    <View style={{ marginTop: S.sm }}>
+      <Muted style={{ fontSize: 12 }}>
+        {t('common.source')} : {provenance.map((p) => p.sourceName).join(' · ')} — {t('common.updated')} {at.toLocaleString()}
+      </Muted>
+      {limits.map((l) => <Muted key={l} style={{ fontSize: 11 }}>• {t(l)}</Muted>)}
+    </View>
+  );
+}
+
+export function Section({ title, children, right }: { title: string; children: React.ReactNode; right?: React.ReactNode }) {
+  return (
+    <View style={{ marginTop: S.lg }}>
+      <Row style={{ justifyContent: 'space-between', marginBottom: S.sm }}>
+        <H2>{title}</H2>
+        {right}
+      </Row>
+      {children}
+    </View>
+  );
+}
+
+export function LinkRow({ label, icon, onPress, sub }: { label: string; icon?: string; onPress: () => void; sub?: string }) {
+  const { rtl } = useApp();
+  return (
+    <Pressable onPress={onPress} accessibilityRole="button" style={({ pressed }) => [st.linkRow, pressed && { backgroundColor: C.foam }]}>
+      <Text style={{ fontSize: 20, width: 32 }}>{icon}</Text>
+      <View style={{ flex: 1 }}>
+        <Text style={st.txt}>{label}</Text>
+        {sub ? <Muted style={{ fontSize: 12 }}>{sub}</Muted> : null}
+      </View>
+      <Text style={{ color: C.muted, fontSize: 18 }}>{rtl ? '‹' : '›'}</Text>
+    </Pressable>
+  );
+}
+
+/** The four interface languages, written in their own script so anyone can find theirs. */
+export function LanguagePicker() {
+  const { lang, setLang, t } = useApp();
+  return (
+    <View accessibilityLabel={t('lang.title')}>
+      <Row style={{ gap: S.sm }}>
+        {LANGS.map((l) => (
+          <Pressable
+            key={l.id}
+            onPress={() => setLang(l.id)}
+            accessibilityRole="button"
+            accessibilityState={{ selected: lang === l.id }}
+            style={[st.langBtn, lang === l.id && st.langBtnActive]}>
+            <Text style={[st.langText, lang === l.id && { color: C.white }]}>{l.label}</Text>
+          </Pressable>
+        ))}
+      </Row>
+    </View>
+  );
+}
+
+/** "ℹ️ More info" — short text by default, the full simple explanation on demand. */
+export function MoreInfo({ text, children, label }: { text?: string; children?: React.ReactNode; label?: string }) {
+  const { t } = useApp();
+  const [open, setOpen] = React.useState(false);
+  return (
+    <View style={{ marginTop: S.sm }}>
+      <Pressable
+        onPress={() => setOpen(!open)}
+        accessibilityRole="button"
+        accessibilityState={{ expanded: open }}
+        hitSlop={8}
+        style={({ pressed }) => [st.infoBtn, pressed && { opacity: 0.7 }]}>
+        <Text style={st.infoBtnText}>{open ? '▲' : 'ℹ️'} {open ? t('common.less_info') : label ?? t('common.more_info')}</Text>
+      </Pressable>
+      {open ? (
+        <View style={st.infoBox}>
+          {text ? <Text style={st.txt}>{text}</Text> : null}
+          {children}
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+export type Light = 'green' | 'yellow' | 'orange' | 'red' | 'grey';
+export const LIGHT = {
+  green: { emoji: '🟢', fg: C.ok, bg: C.okBg },
+  yellow: { emoji: '🟡', fg: C.riskModerate, bg: C.riskModerateBg },
+  orange: { emoji: '🟠', fg: C.riskHigh, bg: C.riskHighBg },
+  red: { emoji: '🔴', fg: C.danger, bg: C.dangerBg },
+  grey: { emoji: '⚪', fg: C.unknown, bg: C.unknownBg },
+} as const;
+
+/** Risk level → light: low 🟢, moderate 🟡, high 🟠, very high 🔴, unknown ⚪. */
+export const riskLight = (r: string): Light =>
+  r === 'low' ? 'green' : r === 'moderate' ? 'yellow' : r === 'high' ? 'orange' : r === 'very_high' ? 'red' : 'grey';
+
+/** Big traffic-light answer: colour + icon + one short sentence. */
+export function SafetyLight({ light, title, message, sub, children }: { light: Light; title: string; message: string; sub?: string; children?: React.ReactNode }) {
+  const c = LIGHT[light];
+  return (
+    <View style={[st.light, { backgroundColor: c.bg, borderColor: c.fg }]} accessibilityRole="summary">
+      <Text style={[st.lightTitle, { color: c.fg }]}>{title}</Text>
+      <Row style={{ gap: S.md, flexWrap: 'nowrap', marginTop: S.sm }}>
+        <View style={[st.lightDot, { backgroundColor: c.fg }]} accessibilityElementsHidden importantForAccessibility="no" />
+        <Text style={[st.lightMsg, { color: c.fg, flex: 1 }]}>{message}</Text>
+      </Row>
+      {sub ? <Text style={[st.txt, { marginTop: S.sm, fontWeight: '600' }]}>{sub}</Text> : null}
+      {children}
+    </View>
+  );
+}
+
+/** Big picture value: icon, short label, value. */
+export function ValueTile({ icon, label, value, sub }: { icon: string; label: string; value: string; sub?: string }) {
+  return (
+    <View style={st.valueTile} accessible accessibilityLabel={`${label}: ${value}${sub ? ', ' + sub : ''}`}>
+      <Text style={{ fontSize: 30 }}>{icon}</Text>
+      <Text style={st.valueLabel}>{label}</Text>
+      <Text style={st.valueText}>{value}</Text>
+      {sub ? <Text style={st.statSub}>{sub}</Text> : null}
+    </View>
+  );
+}
+
+/** Compact icon + value tile: the label is read by screen readers, not shown (less text on screen). */
+export function IconTile({ icon, label, value, sub }: { icon: string; label: string; value: string; sub?: string }) {
+  return (
+    <View style={st.iconTile} accessible accessibilityLabel={`${label}: ${value}${sub ? ', ' + sub : ''}`}>
+      <Text style={{ fontSize: 26 }}>{icon}</Text>
+      <Text style={st.iconTileValue} numberOfLines={1} adjustsFontSizeToFit>{value}</Text>
+      {sub ? <Text style={st.statSub} numberOfLines={1}>{sub}</Text> : null}
+    </View>
+  );
+}
+
+/** Big picture button for the main actions. */
+export function ActionTile({ icon, label, onPress, color = C.ocean }: { icon: string; label: string; onPress: () => void; color?: string }) {
+  return (
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} style={({ pressed }) => [st.actionTile, pressed && { opacity: 0.8, transform: [{ scale: 0.98 }] }]}>
+      <View style={[st.actionIcon, { backgroundColor: color + '1A' }]}><Text style={{ fontSize: 32 }}>{icon}</Text></View>
+      <Text style={st.actionLabel} numberOfLines={2}>{label}</Text>
+    </Pressable>
+  );
+}
+
+export const st = StyleSheet.create({
+  langBtn: { minHeight: 44, minWidth: 72, paddingHorizontal: S.md, borderRadius: R.sm, borderWidth: 2, borderColor: C.border, backgroundColor: C.card, alignItems: 'center', justifyContent: 'center' },
+  langBtnActive: { backgroundColor: C.ocean, borderColor: C.ocean },
+  langText: { fontSize: 16, fontWeight: '700', color: C.text },
+  infoBtn: { alignSelf: 'flex-start', minHeight: 40, justifyContent: 'center', paddingHorizontal: S.md, borderRadius: 999, backgroundColor: C.foam },
+  infoBtnText: { fontSize: 15, fontWeight: '700', color: C.ocean },
+  infoBox: { marginTop: S.sm, padding: S.md, borderRadius: R.sm, backgroundColor: C.sand, gap: S.xs },
+  light: { borderRadius: R.lg, borderWidth: 3, padding: S.lg, marginBottom: S.md },
+  lightTitle: { fontSize: 20, fontWeight: '800' },
+  lightDot: { width: 56, height: 56, borderRadius: 28 },
+  lightMsg: { fontSize: 21, fontWeight: '800', lineHeight: 28 },
+  valueTile: { flexGrow: 1, flexBasis: '45%', minWidth: 140, padding: S.md, backgroundColor: C.card, borderRadius: R.md, borderWidth: 1, borderColor: C.border, alignItems: 'center', margin: 4 },
+  iconTile: { flex: 1, minWidth: 72, paddingVertical: S.sm, paddingHorizontal: 4, backgroundColor: C.card, borderRadius: R.md, borderWidth: 1, borderColor: C.border, alignItems: 'center', margin: 3 },
+  iconTileValue: { fontSize: 18, fontWeight: '900', color: C.deep, marginTop: 2 },
+  valueLabel: { fontSize: 15, color: C.muted, fontWeight: '600', marginTop: 2 },
+  valueText: { fontSize: 24, fontWeight: '900', color: C.deep, marginTop: 2 },
+  actionTile: { flexGrow: 1, flexBasis: '30%', minWidth: 100, minHeight: 112, padding: S.md, backgroundColor: C.card, borderRadius: R.md, borderWidth: 1, borderColor: C.border, alignItems: 'center', justifyContent: 'center', margin: 4, gap: S.sm },
+  actionIcon: { width: 60, height: 60, borderRadius: 30, alignItems: 'center', justifyContent: 'center' },
+  actionLabel: { fontSize: 15, fontWeight: '700', color: C.deep, textAlign: 'center' },
+  screen: { flex: 1, backgroundColor: C.bg },
+  inner: { padding: S.lg, width: '100%', maxWidth: MAX_W, alignSelf: 'center' },
+  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: S.md, paddingHorizontal: 0 },
+  h1: { fontSize: 28, fontWeight: '800', color: C.deep },
+  h2: { fontSize: 20, fontWeight: '700', color: C.deep },
+  txt: { fontSize: 16, color: C.text, lineHeight: 23 },
+  muted: { fontSize: 14, color: C.muted, lineHeight: 20 },
+  row: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap' },
+  card: { backgroundColor: C.card, borderRadius: R.md, padding: S.lg, marginBottom: S.md, borderWidth: 1, borderColor: C.border },
+  badge: { borderRadius: 999, paddingVertical: 3, paddingHorizontal: 10, alignSelf: 'flex-start' },
+  badgeText: { fontSize: 12, fontWeight: '700' },
+  btn: { minHeight: 48, borderRadius: R.sm, paddingVertical: 12, paddingHorizontal: S.lg, alignItems: 'center', justifyContent: 'center' },
+  btnSmall: { paddingVertical: 7, paddingHorizontal: S.md },
+  btnText: { fontSize: 16, fontWeight: '700' },
+  chip: { minHeight: 40, justifyContent: 'center', borderRadius: 999, paddingVertical: 8, paddingHorizontal: 16, backgroundColor: C.card, borderWidth: 1, borderColor: C.border },
+  chipActive: { backgroundColor: C.ocean, borderColor: C.ocean },
+  chipText: { fontSize: 15, color: C.text, fontWeight: '600' },
+  label: { fontSize: 13, color: C.muted, marginBottom: 4, fontWeight: '600' },
+  input: { borderWidth: 1, borderColor: C.border, borderRadius: R.sm, padding: S.md, fontSize: 15, backgroundColor: C.white, color: C.text },
+  switch: { width: 44, height: 26, borderRadius: 13, borderWidth: 1, borderColor: C.border, backgroundColor: C.unknownBg, padding: 2, justifyContent: 'center' },
+  knob: { width: 20, height: 20, borderRadius: 10, backgroundColor: C.white, alignSelf: 'flex-start' },
+  stat: { flexGrow: 1, flexBasis: '30%', minWidth: 100, padding: S.md, backgroundColor: C.foam, borderRadius: R.sm, margin: 3 },
+  statLabel: { fontSize: 13, color: C.muted },
+  statValue: { fontSize: 18, fontWeight: '800', color: C.deep, marginTop: 2 },
+  statSub: { fontSize: 11, color: C.muted, marginTop: 2 },
+  demo: { backgroundColor: C.demo, paddingVertical: 6, paddingHorizontal: S.md },
+  demoText: { color: C.white, fontSize: 12, textAlign: 'center' },
+  linkRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: S.md, paddingHorizontal: S.sm, borderBottomWidth: 1, borderBottomColor: C.border, gap: S.sm },
+});

@@ -1,0 +1,89 @@
+{
+  "expo": {
+    "name": "Lmaria",
+    "slug": "bhar",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/images/icon.png",
+    "scheme": "bhar",
+    "userInterfaceStyle": "light",
+    "description": "Lmaria (لمارية) — La mer, en toute simplicité. Conditions marines, pêche, plongée et communauté.",
+    "ios": {
+      "bundleIdentifier": "ma.lmaria.app",
+      "supportsTablet": true,
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "Lmaria utilise votre position uniquement si vous choisissez de l'associer à une publication ou une observation.",
+        "NSPhotoLibraryUsageDescription": "Lmaria accède à vos photos pour publier vos prises."
+      }
+    },
+    "android": {
+      "package": "ma.lmaria.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#06325A",
+        "foregroundImage": "./assets/images/android-icon-foreground.png",
+        "backgroundImage": "./assets/images/android-icon-background.png",
+        "monochromeImage": "./assets/images/android-icon-monochrome.png"
+      },
+      "permissions": [
+        "android.permission.ACCESS_COARSE_LOCATION",
+        "android.permission.ACCESS_FINE_LOCATION",
+        "android.permission.POST_NOTIFICATIONS"
+      ],
+      "blockedPermissions": [
+        "android.permission.RECORD_AUDIO"
+      ]
+    },
+    "web": {
+      "output": "single",
+      "favicon": "./assets/images/favicon.png",
+      "name": "Lmaria",
+      "themeColor": "#06325A"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#06325A",
+          "image": "./assets/images/splash-icon.png",
+          "imageWidth": 76
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#13B5B1"
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Lmaria utilise votre position uniquement si vous choisissez de l'associer à une publication."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Lmaria accède à vos photos pour publier vos prises.",
+          "microphonePermission": false,
+          "cameraPermission": false
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": false,
+      "reactCompiler": true
+    },
+    "extra": {
+      "eas": {
+        "projectId": "16d13cbb-a16d-4970-b3a1-c09a66d39667"
+      },
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      }
+    },
+    "owner": "mamimountassir"
+  }
+}

@@ -1,0 +1,72 @@
+import React, { useEffect } from 'react';
+import { View } from 'react-native';
+import { Stack } from 'expo-router';
+import * as SplashScreen from 'expo-splash-screen';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { StatusBar } from 'expo-status-bar';
+import { AppProvider, useApp } from '@/lib/app-context';
+import { registerForPush, evaluateRulesLocally } from '@/lib/notifications';
+import { C } from '@/lib/theme';
+
+SplashScreen.preventAutoHideAsync().catch(() => {});
+
+function Root() {
+  const { ready, rtl, t, session, backend, lang } = useApp();
+  useEffect(() => { if (ready) SplashScreen.hideAsync().catch(() => {}); }, [ready]);
+  useEffect(() => {
+    if (!session) return;
+    registerForPush(backend).catch(() => {});
+    // Demo / no-server fallback: evaluate alert rules on-device (server job does it in production)
+    if (backend.mode === 'demo') evaluateRulesLocally(backend, lang).catch(() => {});
+  }, [session, backend, lang]);
+  if (!ready) return <View style={{ flex: 1, backgroundColor: C.deep }} />;
+  return (
+    // `direction` flips every flex row instantly (Android, iOS, Web) — full RTL without app restart
+    <View style={{ flex: 1, direction: rtl ? 'rtl' : 'ltr' }}>
+      <StatusBar style="dark" />
+      <Stack screenOptions={{ headerTintColor: C.deep, headerStyle: { backgroundColor: C.white }, headerTitleStyle: { fontWeight: '700' }, contentStyle: { backgroundColor: C.bg } }}>
+        <Stack.Screen name="(tabs)" options={{ headerShown: false, title: 'Lmaria' }} />
+        <Stack.Screen name="auth" options={{ title: t('auth.sign_in') }} />
+        <Stack.Screen name="species/index" options={{ title: t('fish.species_db') }} />
+        <Stack.Screen name="species/[id]" options={{ title: t('fish.species_db') }} />
+        <Stack.Screen name="calendar" options={{ title: t('fish.calendar') }} />
+        <Stack.Screen name="leisure" options={{ title: t('leisure.title') }} />
+        <Stack.Screen name="regulation" options={{ title: t('fish.regulation') }} />
+        <Stack.Screen name="solunar" options={{ title: t('fish.solunar_cal') }} />
+        <Stack.Screen name="diving" options={{ title: t('dive.title') }} />
+        <Stack.Screen name="logbook" options={{ title: t('logbook.title') }} />
+        <Stack.Screen name="assistant" options={{ title: t('assistant.title') }} />
+        <Stack.Screen name="alerts" options={{ title: t('alerts.title') }} />
+        <Stack.Screen name="notifications" options={{ title: t('alerts.in_app') }} />
+        <Stack.Screen name="post/new" options={{ title: t('community.new_post') }} />
+        <Stack.Screen name="post/[id]" options={{ title: t('community.comments') }} />
+        <Stack.Screen name="observation/new" options={{ title: t('community.new_observation') }} />
+        <Stack.Screen name="group/[id]" options={{ title: t('community.groups') }} />
+        <Stack.Screen name="group/new" options={{ title: t('community.create_group') }} />
+        <Stack.Screen name="user/[id]" options={{ title: t('profile.title') }} />
+        <Stack.Screen name="messages/index" options={{ title: t('community.messages') }} />
+        <Stack.Screen name="messages/[id]" options={{ title: t('community.messages') }} />
+        <Stack.Screen name="settings" options={{ title: t('profile.privacy') }} />
+        <Stack.Screen name="admin" options={{ title: t('admin.title') }} />
+        <Stack.Screen name="hourly" options={{ title: t('home.hourly') }} />
+        <Stack.Screen name="weather" options={{ title: t('weather.title') }} />
+        <Stack.Screen name="mesayed/index" options={{ title: t('spots.title') }} />
+        <Stack.Screen name="mesayed/city/[id]" options={{ title: t('spots.title') }} />
+        <Stack.Screen name="mesayed/[id]" options={{ title: t('spots.title') }} />
+        <Stack.Screen name="mesayed/new" options={{ title: t('spots.add') }} />
+        <Stack.Screen name="mesayed/season" options={{ title: t('season.title') }} />
+        <Stack.Screen name="guide/[id]" options={{ title: t('fish.guides') }} />
+      </Stack>
+    </View>
+  );
+}
+
+export default function RootLayout() {
+  return (
+    <SafeAreaProvider>
+      <AppProvider>
+        <Root />
+      </AppProvider>
+    </SafeAreaProvider>
+  );
+}

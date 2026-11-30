@@ -1,0 +1,19 @@
+node_modules/
+.expo/
+dist/
+web-build/
+*.log
+.env
+.env.*
+!.env.example
+ios/
+android/
+supabase/.temp/
+apps/mobile/dist/
+apps/mobile/expo-env.d.ts
+.claude/settings.local.json
+
+# Google Play / store credentials (never commit)
+*service-account*.json
+*google-services*.json
+api-*.json

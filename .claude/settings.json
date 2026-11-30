@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "allow": [
+      "Bash(npm install*)",
+      "Bash(npm ci*)",
+      "Bash(npm test*)",
+      "Bash(npm run *)",
+      "Bash(npx vitest*)",
+      "Bash(npx tsc*)",
+      "Bash(npx expo*)",
+      "Bash(npx supabase*)",
+      "Bash(deno check*)",
+      "Bash(node supabase/scripts/*)",
+      "Bash(bash supabase/tests/run-local.sh)",
+      "Bash(git status*)",
+      "Bash(git diff*)",
+      "Bash(git add*)",
+      "Bash(git commit*)",
+      "Bash(git push*)",
+      "Bash(git log*)"
+    ],
+    "deny": [
+      "Read(./.env)",
+      "Read(./apps/mobile/.env)",
+      "Read(./supabase/.env)"
+    ]
+  },
+  "env": {
+    "EXPO_NO_TELEMETRY": "1"
+  },
+  "enabledPlugins": {
+    "expo@claude-plugins-official": true
+  }
+}

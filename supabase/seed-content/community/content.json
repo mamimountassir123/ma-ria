@@ -1,0 +1,35 @@
+{
+  "_note": "Contenu de lancement publié par des comptes de l'équipe Lmaria (is_team = true, badge visible). Photos générées par IA, affichées comme images d'illustration. Aucun poids, lieu ni coordonnée : ce ne sont pas des observations.",
+  "accounts": [
+    { "key": "equipe", "username": "lmaria.equipe", "display_name": "Équipe Lmaria", "language": "ar", "techniques": ["general"] },
+    { "key": "surf", "username": "lmaria.surfcasting", "display_name": "Lmaria · Surfcasting", "language": "ar", "techniques": ["surfcasting", "shore"] },
+    { "key": "rochers", "username": "lmaria.rochers", "display_name": "Lmaria · Rochers", "language": "ar", "techniques": ["rock_fishing"] },
+    { "key": "bateau", "username": "lmaria.bateau", "display_name": "Lmaria · Bateau", "language": "ar", "techniques": ["boat"] },
+    { "key": "plongee", "username": "lmaria.plongee", "display_name": "Lmaria · Plongée", "language": "ar", "techniques": ["spearfishing"] }
+  ],
+  "bio": "حساب رسمي ديال فريق Lmaria. التصاور اللي كننشرو هي تصاور توضيحية. — Compte officiel de l'équipe Lmaria. Les photos publiées sont des images d'illustration.",
+  "groups": [
+    { "slug": "surfcasting-maroc", "owner": "surf", "name": "Surfcasting Maroc", "technique": "surfcasting", "description": "الصيد من الشاطئ بالقصبة الطويلة : المونتاج، الطعم، والنصائح. — Pêche du bord à la longue canne : montages, appâts et conseils." },
+    { "slug": "peche-aux-rochers", "owner": "rochers", "name": "Pêche aux rochers", "technique": "rock_fishing", "description": "الصيد من الصخور : السبينينغ، الطعم، والسلامة. — Pêche depuis les rochers : spinning, appâts et sécurité." },
+    { "slug": "peche-en-bateau", "owner": "bateau", "name": "Pêche en bateau", "technique": "boat", "description": "الصيد من الفلوكة والبابور. — Pêche en barque et en bateau." },
+    { "slug": "chasse-sous-marine", "owner": "plongee", "name": "Chasse sous-marine", "technique": "spearfishing", "description": "الغطس والصيد تحت الما. السلامة قبل كلشي : ما تغطسش بوحدك. — Plongée et chasse sous-marine. La sécurité d'abord : jamais seul." }
+  ],
+  "posts": [
+    { "image": "post-01.jpg", "author": "rochers", "group": null, "species": "merou", "technique": "rock_fishing", "type": "text", "body": "الميرو من بين الصخيرات، حصيلة مميزة." },
+    { "image": "post-02.jpg", "author": "surf", "group": null, "species": "sar", "technique": "surfcasting", "type": "text", "body": "نهار زوين على الشاطئ، ورزق الله حاضر." },
+    { "image": "post-03.jpg", "author": "bateau", "group": null, "species": "dorade-royale", "technique": "boat", "type": "text", "body": "الزريقة حاضرة اليوم، الصبر كيعطي النتيجة." },
+    { "image": "post-04.jpg", "author": "surf", "group": "surfcasting-maroc", "species": "sar", "technique": "surfcasting", "type": "text", "body": "نهار زوين بين الصخيرات، شوية ديال الصبر ورزق الله." },
+    { "image": "post-05.jpg", "author": "rochers", "group": null, "species": "loup", "technique": "rock_fishing", "type": "text", "body": "خرجة صباحية مع الدراري، البحر كان زوين والحصيلة الحمد لله 🎣🐟" },
+    { "image": "post-06.jpg", "author": "rochers", "group": "peche-aux-rochers", "species": "courbine", "technique": "rock_fishing", "type": "text", "body": "الحمد لله .. الكوربين (courbine) من الصخور 😊\nيوم زوين بزاف، البحر كان هادئ والظروف كانت مزيانة.\nالله يرزق الجميع 🇲🇦🎣" },
+    { "image": "post-07.jpg", "author": "rochers", "group": null, "species": "merou", "technique": "rock_fishing", "type": "text", "body": "الحمد لله 🎣 الميرو (mérou) زوين 😍\nمعركة زوينة بزاف 💪\nتحية لجميع المولوعين بالصيد البحري فالمغرب 🇲🇦" },
+    { "image": "post-08.jpg", "author": "rochers", "group": "peche-aux-rochers", "species": "dorade-royale", "technique": "rock_fishing", "type": "text", "body": "الحمد لله على رزق الله، الدراد الملكي (الوراد رويال) 🎣\nكانت معركة زوينة فالصنارة 😅\nالله يبارك، ونتمنى الحظ للجميع فالمستقبل 🙏" },
+    { "image": "post-09.jpg", "author": "rochers", "group": null, "species": "loup", "technique": "rock_fishing", "type": "text", "body": "الحمد لله 🎣 اللوب (Bar) زوين!\nمعركة زوينة فالقصبة وشعور رائع 💪\nالبحر اليوم كان مزيان والحركة باينة.\nبالتوفيق لكل الإخوان 🇲🇦🎣" },
+    { "image": "post-10.jpg", "author": "surf", "group": "surfcasting-maroc", "species": "courbine", "technique": "surfcasting", "type": "text", "body": "من أحسن خرجات هاد الموسم، القرب حاضر بقوة." },
+    { "image": "post-11.jpg", "author": "bateau", "group": "peche-en-bateau", "species": null, "technique": "boat", "type": "text", "body": "البحر اليوم عطانا من خيرو، الحمد لله على الرزق." },
+    { "image": "post-12.jpg", "author": "rochers", "group": null, "species": "loup", "technique": "rock_fishing", "type": "text", "body": "الدرعي ديال الصباح، رزق البحر الحمد لله 🎣🐟" },
+    { "image": "post-13.jpg", "author": "plongee", "group": "chasse-sous-marine", "species": "merou", "technique": "spearfishing", "type": "text", "body": "خرجة فالأعماق، تجربة زوينة وحصيلة مميزة." },
+    { "image": "post-14.jpg", "author": "bateau", "group": "peche-en-bateau", "species": "dorade-royale", "technique": "boat", "type": "text", "body": "الزريقة حاضرة اليوم، الصبر والتركيز كيعطيو النتيجة." },
+    { "image": "post-15.jpg", "author": "plongee", "group": null, "species": "seiche", "technique": "spearfishing", "type": "text", "body": "👌 خرجة زوينة اليوم فالبحر، والحصيلة زوينة 🦑🦑👌\nشوية حبار وشوية سيبيا، الحمد لله على رزق البحر 🇲🇦" },
+    { "image": "post-16.jpg", "author": "equipe", "group": null, "species": "dorade-grise", "technique": "rock_fishing", "type": "question", "body": "اللهم بارك 💪\nواحدة زوينة ديال الدرادة الرمادية (dorade grise)\nالجو كان زوين والبحر هادئ والحصيلة مرضية الحمد لله 🐟\nواش كاين شي نصائح على الطعم الأفضل لهاد النوع؟" }
+  ]
+}

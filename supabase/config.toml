@@ -1,0 +1,73 @@
+# Supabase CLI configuration for BHAR (local dev: `supabase start`)
+project_id = "bhar"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public"]
+max_rows = 1000
+
+[db]
+port = 54322
+major_version = 15
+
+[db.seed]
+enabled = true
+sql_paths = ["./seed.sql"]
+
+[realtime]
+enabled = true
+
+[storage]
+enabled = true
+file_size_limit = "50MiB"
+
+[auth]
+enabled = true
+site_url = "http://localhost:8081"
+additional_redirect_urls = ["bhar://", "bhar://auth", "bhar://auth?mode=update", "exp://**", "http://localhost:8081", "https://bhar.app"]
+jwt_expiry = 3600
+enable_refresh_token_rotation = true
+enable_signup = true
+minimum_password_length = 8
+
+[auth.email]
+enable_signup = true
+double_confirm_changes = true
+enable_confirmations = true
+
+# Connexion par numéro de téléphone (code SMS à 6 chiffres). Nécessite un fournisseur SMS (Twilio, MessageBird, Vonage…).
+[auth.sms]
+enable_signup = true
+enable_confirmations = true
+template = "Votre code BHAR : {{ .Code }}"
+max_frequency = "60s"
+
+[auth.sms.twilio]
+enabled = false
+account_sid = "env(SUPABASE_AUTH_SMS_TWILIO_ACCOUNT_SID)"
+message_service_sid = "env(SUPABASE_AUTH_SMS_TWILIO_MESSAGE_SERVICE_SID)"
+auth_token = "env(SUPABASE_AUTH_SMS_TWILIO_AUTH_TOKEN)"
+
+# Google et Apple : activer après avoir créé les identifiants (voir docs/AUTH_PROVIDERS.md).
+[auth.external.google]
+enabled = false
+client_id = "env(SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID)"
+secret = "env(SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET)"
+
+[auth.external.apple]
+enabled = false
+client_id = "env(SUPABASE_AUTH_EXTERNAL_APPLE_CLIENT_ID)"
+secret = "env(SUPABASE_AUTH_EXTERNAL_APPLE_SECRET)"
+
+[functions.marine-forecast]
+verify_jwt = false
+
+[functions.alerts-dispatch]
+verify_jwt = false
+
+[functions.assistant]
+verify_jwt = false
+
+[functions.catch-conditions]
+verify_jwt = true

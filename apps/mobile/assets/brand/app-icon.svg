@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0B6FD6"/><stop offset="1" stop-color="#0A84EA"/></linearGradient>
+  </defs>
+  <rect width="1024" height="1024" fill="#4CC9FE"/>
+  <circle cx="330" cy="330" r="150" fill="#FDBE2D"/>
+  <!-- wave body -->
+  <path fill="#0A5CC2" d="M0 700 C120 670 200 560 280 450 C370 330 500 260 640 280 C770 298 850 380 830 470 C815 535 735 555 695 515 C660 480 685 425 735 440 C710 385 630 375 585 420 C530 475 545 610 620 700 L1024 700 L1024 1024 L0 1024 Z"/>
+  <!-- white crest -->
+  <path fill="#FFFFFF" d="M190 600 C280 450 400 320 560 290 C700 265 820 320 840 430 C845 480 800 525 750 515 C800 490 815 440 790 395 C750 330 650 315 560 345 C430 390 330 480 250 610 Z"/>
+  <rect y="700" width="1024" height="324" fill="url(#sea)"/>
+  <g fill="none" stroke="#4FC3F7" stroke-width="42" stroke-linecap="round">
+    <path d="M110 800 q85 -60 170 0 t170 0 t170 0 t170 0 t140 0"/>
+    <path d="M230 900 q85 -60 170 0 t170 0 t170 0"/>
+  </g>
+</svg>

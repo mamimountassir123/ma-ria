@@ -1,0 +1,234 @@
+# BHAR — Avancement du projet
+
+_Dernière mise à jour : 30/11/2026_
+
+Légende : ✅ implémenté **et testé** · 🟡 implémenté, test partiel/manuel · ⏳ à faire · 🔑 nécessite un compte/clé externe
+
+## Phases
+
+| # | Phase | Statut | Vérification |
+|---|-------|--------|--------------|
+| 1 | Audit de l'environnement | ✅ | Aucun dépôt existant fourni → projet créé de zéro (monorepo npm workspaces). |
+| 2 | Architecture | ✅ | `docs/ARCHITECTURE.md` |
+| 3 | Modèle de données | ✅ | `supabase/migrations/*` — 32 tables, RLS sur toutes |
+| 4 | Backend & authentification | ✅ | 27 tests SQL (RLS, confidentialité, modération, suppression de compte) |
+| 4b | Connexion Google / Apple / téléphone (SMS) | 🟡 🔑 | 23/11/2026 — Apple (iCloud) aussi sur Android (OAuth), URL de retour compatible Expo Go (`Linking.createURL`), messages clairs si un fournisseur n'est pas activé. 20/11/2026 — code + tests unitaires (normalisation +212, backend démo) OK ; test SQL du trigger écrit mais **non exécuté** (PostgreSQL absent) ; fournisseurs à activer dans Supabase (`docs/AUTH_PROVIDERS.md`) ; non testé sur appareil |
+| 5 | Services de données marines | ✅ | `@bhar/core` : Open-Meteo Marine + Forecast, marées, astro — 62 tests unitaires |
+| 6 | Interface principale | 🟡 | Typecheck OK, build Web OK, test navigateur (Chromium) OK. Android/iOS : non lancés ici (pas d'émulateur) |
+| 7 | Pêche, plongée, espèces | ✅/🟡 | Moteurs testés ; écrans vérifiés sur Web |
+| 8 | BHAR Community | 🟡 | Logique serveur testée (SQL) ; écrans testés sur Web en mode démo |
+| 9 | Notifications | 🟡 | Moteur d'alertes testé ; push Expo 🔑 (projet EAS requis) ; job serveur typé (Deno) mais non exécuté contre un vrai projet Supabase |
+| 10 | Administration | 🟡 | Écran + RPC `moderate` testée en SQL |
+| 11 | Tests | ✅ | `npm test`, `npm run test:db`, `deno check`, `expo export` |
+| 12 | Corrections | ✅ | Voir « Problèmes rencontrés » |
+| 13 | Documentation | ✅ | `README.md`, `docs/` |
+
+## Résultats des tests (dernière exécution)
+> Dernière exécution : 20/11/2026 (Windows 11, Node 26.3.1). `npm test`, `npm run typecheck`, `sync:functions`, `expo install --check` (dépendances alignées sur SDK 58.0.26, dernière version) et `expo export -p android -p ios -p web` : OK. `deno check` et `npm run test:db` **non relancés** (Deno et PostgreSQL absents de ce poste) ; les résultats ci-dessous pour la base et les edge functions datent de l'exécution précédente.
+> Dernière exécution : 19/11/2026 (Windows 11, Node 26.3.1). `npm test`, `npm run typecheck`, `sync:functions` et `expo export -p web` : OK. `deno check` et `npm run test:db` **non relancés** (Deno et PostgreSQL absents de ce poste) ; les résultats ci-dessous pour la base et les edge functions datent de l'exécution précédente.
+
+- `packages/core` : **66/66 tests passent** (vitest, dont heures de nourrissage solunaires, photos d'espèces sous licence libre, langues en/dar : clés connues, paramètres conservés, repli en→fr / dar→ar, écran d'accueil traduit à 100 %) + `tsc --noEmit` OK.
+- `apps/mobile` : **20/20 tests** (photos d'espèces intégrées à l'app et créditées ; backend démo : confidentialité, publication différée, blocage, messagerie, consentement, dédoublonnage, suppression de compte ; échappement HTML de la carte).
+- Base de données : **28 groupes d'assertions passent** (dont politique de conservation) sur PostgreSQL 16 (`supabase/tests/run-local.sh`), dont :
+  coordonnées exactes privées, position approximative déterministe, publication différée, compte privé + demandes d'abonnement,
+  blocage, carnet/spots/alertes privés, 3 signalements → masquage auto, outils modérateur audités, suspension, groupes,
+  messagerie (préférences `allow_dm`), règles « vérifiées » impossibles sans source, espèces protégées / tailles légales (uniquement si vérifiées), export et suppression du compte.
+- Edge functions : `deno check` OK (4 fonctions).
+- App : `tsc --noEmit` OK ; `expo export --platform web` OK ; test Chromium : accueil, pêche, assistant, espèces, carte, RTL (`dir=rtl` en arabe).
+
+## Mesayed — spots de pêche communautaires (20/11/2026)
+
+- ✅ Base : migration `20261120000001_mesayed.sql` (villes, spots, position exacte privée, photos, poissons/saisons/appâts déclarés par l'auteur, appâts de référence vérifiés, RLS, validation serveur, modération auditée, signalements, recherche paginée par curseur et par zone visible, export RGPD). Annulation : `supabase/rollbacks/20261120000001_mesayed.down.sql`.
+  Tests `supabase/tests/mesayed_tests.sql` (14 groupes) + annulation/réapplication : **passent sur PGlite** (PostgreSQL en WebAssembly, migrations PostGIS/storage exclues) ; **non relancés** avec `npm run test:db` (pas de PostgreSQL sur ce poste).
+- 🟡 Lecture des photos (`20261120000002_mesayed_storage.sql`, schéma storage Supabase) : non testée hors Supabase.
+- ✅ `@bhar/core/spots.ts` : saisons (calendrier météorologique, heure du Maroc), validation identique au serveur, filtres, lien d'itinéraire — 9 tests. Textes fr + ar (parité testée) ; en/dar en repli.
+- ✅ Backend démo : 5 tests (en attente à la création, confidentialité, modération, filtres, zone, pagination, aucun appât inventé).
+- 🟡 Backend Supabase (`saveFishingSpot`, `searchFishingSpots`…) : typé, **non exécuté contre un vrai projet Supabase**.
+- 🟡 Écrans `app/mesayed/*` (villes + saison actuelle, ville en liste/carte avec filtres, fiche + itinéraire, formulaire avec carte/GPS/photos, poissons par saison, onglet admin « Spots ») : parcours complet testé sur Web (Edge headless, mode démo). Android/iOS non testés.
+- Données : aucune saison ni aucun appât « officiel » saisi (règle « ne jamais inventer »). Le bloc saison affiche les données vérifiées (vides pour l'instant) et, séparément, les signalements des spots publiés, étiquetés « communauté ».
+- Corrigé au passage : `ChipRow` ne s'étire plus en hauteur (bug des filtres géants de la Carte, audit UX n° 2).
+- ✅ « Ghtis » = plongée en apnée (confirmé par l'équipe projet) : libellés fr/ar mis à jour ; un spot « ghtis » renvoie vers le mode plongée & apnée.
+- ✅ Relecture `bhar-reviewer` (20/11/2026) : corrections faites et testées — date de création imposée par le serveur (limite 10/24 h non contournable), approbation refusée si le spot a changé depuis l'affichage (`review_fishing_spot(..., seen)`), coordonnées publiques effacées si la position est supprimée, `reviewed_by` non lisible par les clients (droits par colonne), appâts « vérifiés » avec date obligatoire, messages de carte validés, Leaflet chargé avec contrôle d'intégrité (SRI).
+- 🟡 Photos réencodées en JPEG avant envoi (`expo-image-manipulator`) pour retirer les métadonnées GPS : typé, non testé avec une vraie photo (sélecteur de fichiers non pilotable en test automatique).
+- ✅ `npm run test:db:lite` : migrations + seed + tests Mesayed + annulation/réapplication sur PGlite, sans PostgreSQL installé.
+- ⏳ Annulation : les fichiers photo du bucket ne sont pas supprimés par le script SQL (procédure en tête du fichier de rollback).
+
+## Itération 18 (30/11/2026) — indice de clarté de l'eau (estimation)
+
+- ✅ `packages/core/src/clarity.ts` : indice Bonne / Moyenne / Trouble calculé depuis la vitesse de l'eau au fond (théorie linéaire des vagues), le maximum pondéré des 72 dernières heures, le vent de mer ou de terre, les rafales, la pluie près d'un oued et le type de fond. Il donne aussi une confiance et la liste des raisons. Jamais de mètres de visibilité. Tests unitaires dans `clarity.test.ts`.
+- ✅ Données : `wave_peak_period` est maintenant demandé à Open-Meteo. `past_days` (0 à 3) est accepté par l'app et par `marine-forecast`. La migration `20261130000001_spot_clarity_fields.sql` ajoute `depth_m`, `shore_facing_deg` et `near_river` aux spots (nullables), et le backend lit et écrit ces champs.
+- 🟡 Interface : bloc « Clarté de l'eau (estimation) » (`components/Clarity.tsx`) dans l'écran Plongée et sur la fiche spot. Il montre un badge par jour, 2 à 3 raisons, les limites des données, la confiance, un choix de profondeur (5, 10 ou 15 m) et l'avertissement « estimation calculée ». Les observations des plongeurs sont affichées à côté, séparément, avec un bouton « Signaler la visibilité réelle ». Typecheck OK, mais pas encore vérifié dans un navigateur ni sur un appareil.
+- ✅ Textes fr, ar, en et dar (test de parité au vert). `dive.visibility_unknown` a été réécrit.
+- ⏳ Pas encore de champs de saisie de la profondeur et de l'orientation dans le formulaire de spot. Pas d'indice sur l'accueil. Calibration avec la communauté (étape 2 de la spec) : pas faite.
+- Vérifications : `npm test` (124 tests core et 23 tests mobile), `npm run typecheck` et `deno check supabase/functions/*/index.ts` OK. `npm run test:db` non relancé : le test de la migration n'a pas été exécuté.
+
+## Itération 17 (26/11/2026) — pêche en bateau : spinning et jigging
+
+- ✅ Nouveau guide **« Pêche en bateau : spinning et jigging »** (`guides.ts`, id `boat`) : 4 montages (jig vertical + assist hook, slow jig, casting jig depuis le bateau, spinning depuis le bateau), conseils et **sécurité en bateau** (gilet porté, prévisions, prévenir un proche, téléphone étanche ou VHF, matériel connu de tout l'équipage, hypothermie). Chaque élément cite une page lue le 26/11/2026 (S14–S19 : peche.com ×3, Decathlon ×2, Garmin) ; 4 pages trouvées n'ont pas pu être lues (404 / 403 / refus) et n'ont pas été utilisées. Statut « à valider ». Aucune règle juridique.
+- ✅ 3 nouveaux schémas (jig vertical, slow jig, casting jig depuis le bateau) ; repères uniquement tirés des sources.
+- ✅ Fiche poisson : la technique « bateau » renvoie au guide bateau (`guidesForSpeciesTechniques`, test mis à jour).
+- ✅ Onglet Pêche : section **« 🌊 En mer »** avec la tuile 🚤 Pêche en bateau mise en avant et 🤿 Plongée ; tuiles Surf et Natation retirées de cet onglet (toujours dans Loisirs). Écran Plongée : section « Créneaux de la semaine » retirée (à la demande).
+- Tests : 112 (core) + 23 (app) ; typecheck OK. Vérifié en capture.
+
+## Itération 16 (26/11/2026) — lieux publics sur toute la côte (pêche et plongée)
+
+- ✅ Lieux publics : **51 → 178**, dans **21 villes sur 22** (Oualidia : aucun lieu nommé dans OSM). Extraction Overpass sur tout le Maroc (zones MA + EH) le 26/11/2026, fusionnée avec l'extraction Nominatim : plages, ports et marinas, jetées, digues, **caps / pointes rocheuses** (nouveau), **clubs et sites de plongée** (nouveau). Rattachement à la ville la plus proche jusqu'à 60 km (règle Mesayed).
+- Filtres : uniquement en mer (pas de lac, barrage, piscine, oued) ; clubs de plongée à moins de 10 km d'un lieu côtier ; Ceuta et Melilla exclues ; ports industriels (terminaux à conteneurs, Tanger Med, Nador West Med, ports de commerce, Jorf Lasfar) et libellés génériques retirés ; doublons fusionnés.
+- Plongée : OSM ne référence qu'**1 club** au Maroc (Al Hoceima) et aucun site de plongée — rien n'a été ajouté à la main. Écran Plongée : « Clubs et sites de plongée proches » (≤ 60 km). Mesayed en mode apnée : sites, clubs puis caps en premier.
+- `publicPlacesNear()` ; test des lieux mis à jour (types, 60 km). Tests : 112 (core) + 23 (app) ; typecheck OK. Vérifié en capture (Tanger, Al Hoceima).
+
+## Itération 15 (26/11/2026) — plongeurs partout, marée simplifiée
+
+- ✅ `core/diving.ts` : `diveDays()` — pour chaque jour, les créneaux de jour (lever → coucher du soleil) où le risque plongée du moteur de sécurité est **faible**, le risque le plus haut de la journée, la température de l'eau et les changements de marée. Aucune estimation en plus (ni visibilité, ni note de qualité) ; une heure sans données n'est jamais « sûre ». 2 tests.
+- ✅ Écran Plongée refait : feu « Puis-je plonger ? » + raison + rappel binôme, eau (avec repère de combinaison existant), houle, courant, vent, lever / coucher du soleil ; **changements de marée du jour** (souvent moins de courant) ; **créneaux de la semaine** ; **visibilité = observations des membres seulement** + bouton « Partager la visibilité » ; spots d'apnée, groupes ; sécurité apnée et rappel réglementation chasse (sans règle inventée).
+- ✅ Communauté : raccourci « 🤿 Plongée » (filtre chasse sous-marine). (Bandeau « Plongée maintenant » de l'accueil retiré le 26/11 à la demande ; à la place, tuiles Plongée / Surf / Natation dans l'onglet Pêche, après « Où pêcher ».)
+- ✅ Carte marée de l'accueil **simplifiée** : 2 lignes (la mer monte / descend + prochain changement avec compte à rebours ; heures du jour ▲ ▼) ; courbe et explications dans « Plus d'infos ».
+- ✅ Textes fr / ar / en / dar ; 2 anciens textes plongée manquants en en / dar ajoutés (trouvés par le test de couverture étendu à `dive.`).
+- ⏳ Réseau des plongeurs complet (fiche spot plongée, observations 48 h, profils apnée / surf / nage) : migration de la base à valider (`docs/PROPOSITION_MESAYED_PLONGEURS.md`).
+- Tests : 112 (core) + 23 (app) ; typecheck OK. Vérifié en capture.
+
+## Itération 14 (26/11/2026) — marée du jour, semaine, 15 jours, tuiles Pêche
+
+- ✅ Accueil : carte **« Marée aujourd'hui — المد والجزر »** (`components/TideCard.tsx`) : la mer monte / descend, prochain changement avec compte à rebours, pleines et basses mers du jour (passées grisées), courbe avec repère « maintenant », amplitude ; mention « calculé, pas un annuaire officiel ».
+- ✅ Accueil : tableau de prévisions sur **toute la semaine** (pas de 3 h).
+- ✅ « Voir tout » : **15 jours** (`useForecast(lat, lon, 16)`, appel direct Open-Meteo ; la fonction serveur reste à 7 jours). Vérifié le 26/11 : vent et météo sur 16 jours, mais vagues / niveau de la mer / courant seulement ≈ 9 jours → « — » ensuite, jamais complétés ; note affichée. Mode « chaque heure » limité à 3 jours (72 colonnes) pour la fluidité.
+- ✅ Onglet Pêche : la liste devient des **tuiles** groupées (Où pêcher / Apprendre / Outils) avec une phrase de valeur et des chiffres réels (28 poissons, 51 lieux publics, 5 montages par guide).
+- Textes fr / ar / en / dar (test de couverture étendu à `tidec.` et `fishtile.`). Vérifié en capture.
+- Tests : 110 (core) + 23 (app) ; typecheck OK.
+
+## Itération 13 (26/11/2026) — accueil et onglet Pêche allégés
+
+- ✅ Accueil : le grand bloc « Puis-je sortir ? » devient une **barre de risque d'une ligne** (pastille de couleur + niveau + activité ▾ + ⓘ) ; raison, échelle et aide s'ouvrent sur ⓘ ; l'avertissement « ça change » reste visible (⏱). La sécurité reste en tête de page (règle CLAUDE.md).
+- ✅ Les 4 tuiles (vagues, vent, eau, marée) viennent juste après, puis une ligne météo (→ écran Météo). Lieu + 🔎 + 🎯 sur une ligne ; langues derrière 🌐. Section « prochaine fenêtre » retirée de l'accueil (elle est dans Pêche). Mention « pas un avertissement officiel » une seule fois, en bas.
+- ✅ Onglet Pêche : score + risque + recommandation + prochaine fenêtre sur une ligne ; facteurs, autres fenêtres et avertissements dans « Pourquoi ? ».
+- Le bouton ⚙️ flottant vu sur iPhone est celui des outils de développement d'Expo Go : absent de l'APK et de l'app publiée.
+- Vérifié en capture (fr, ar). Tests : 110 + 23 ; typecheck OK.
+
+## Itération 12 (26/11/2026) — schémas des montages
+
+- ✅ 10 schémas de montage dessinés par l'app (SVG, `components/RigDiagram.tsx`) dans les guides spinning et surfcasting : tresse + fluoro, tête plombée, texan / Carolina, poisson nageur et surface, casting jig, coulissant, paternoster, clipots, autoferrant, arraché conique. Style « schéma annoté » (repères, flèches, cotes). Aucune image copiée.
+- Étiquettes et cotes **uniquement** tirées du texte sourcé de chaque montage (`parts` / `what` de `core/guides.ts`, champ `diagram` ajouté) — aucune mesure ajoutée ; mention « schéma indicatif, pas à l'échelle ». Diamètres en /100 (fr, en) ou en mm (ar, dar), plages numériques protégées en écriture arabe.
+- Étiquettes fr / ar / en / dar (test de couverture étendu à `rigd.`). Vérifié en capture (fr et darija).
+- Tests : 110 (core) + 23 (app) ; typecheck OK.
+
+## Itération 11 (25/11/2026) — écran Météo
+
+- ✅ `packages/core/src/weather.ts` : Open-Meteo Forecast (maintenant, 24 h, 7 jours : température, ressenti, humidité, pluie et probabilité, vent, rafales, UV, lever/coucher du soleil). Valeur absente → null → « indisponible ». Tests `weather.test.ts` (fixture) ; requête réelle vérifiée le 25/11/2026.
+- ✅ Écran `/weather` (bouton « Météo détaillée » sur l'accueil) : conseils du jour (orage, rafales, pluie, UV), lien vers les vigilances officielles DGM, rappel que le feu de risque de l'accueil prime pour la mer. Textes fr/ar/darija/en. Vérifié visuellement sur le Web ; non vérifié sur appareil.
+- 🟡 Seuils des conseils (rafales ≥ 60 km/h, pluie ≥ 60 %) provisoires, « à valider » ; UV ≥ 8 = échelle OMS.
+- ✅ (26/11/2026) Météo simplifiée, moins de texte : écran `/weather` en icônes (tuiles icône + valeur, pastilles d'alerte, 7 jours sur une ligne, phrases complètes repliées dans « Plus d'infos ») ; accueil : ligne météo cliquable sans libellé, tuiles mer compactes ; tableau des prévisions : colonne de libellés en icônes + unité. Les libellés complets restent lus par les lecteurs d'écran. Nouvel élément `IconTile`, clés `weather.official_short` / `weather.sea_short` (fr/ar/darija/en). Typecheck + tests OK, vérifié sur le Web ; non vérifié sur appareil.
+
+### Revue avant publication Android (26/11/2026)
+- ✅ Tests core 112 + mobile 23, typecheck, tests base PGlite (dont rollback) OK ; build Web OK. Aucun secret commité (seule la clé publique `anon` dans `eas.json`). Build de production = Supabase (pas le mode démo).
+- ✅ Corrigé : le fil Communauté ne plante plus si `profiles.is_team` manque (migration du 25/11 **non appliquée en ligne**, constaté le 26/11) ; suppression de compte : les photos des sous-dossiers (`<uid>/spots/…`) sont aussi supprimées ; liens externes (`Linking.openURL`) protégés ; Plongée : garde si l'heure courante est introuvable ; Météo : alignement RTL.
+- 🔑 Avant soumission : `npx supabase db push` ; SMTP (Brevo) + modèle e-mail avec `{{ .Token }}` (sinon la connexion par code e-mail échoue) ; Google activé ; supprimer les comptes/spots d'exemple s'ils ont été créés (`seed-example-spots.mjs --delete`).
+- 🟡 À décider : légendes des 16 posts d'équipe (récits de sorties à la 1re personne sur photos IA) et noms darija non sourcés — à reformuler avant `seed-community.mjs`.
+- 🟡 `npm audit` : 3 vulnérabilités modérées dans l'outillage Expo (`@expo/fingerprint`, build uniquement). `deno check` non lancé (deno absent du poste).
+
+## Itération 10 (25/11/2026) — contenu de lancement de l'équipe Lmaria
+
+- ✅ Migration `20261125000001_team_profiles.sql` : `profiles.is_team` (modifiable seulement par le staff ou le serveur) ; les appels serveur peuvent publier dans un groupe. Annulation testée. Tests `team_tests.sql` (PGlite) OK.
+- ✅ App : badge « Équipe Lmaria » sur les posts des comptes équipe, mention « Image d'illustration » sous leurs photos, puce espèce cliquable (fr/ar/darija/en).
+- 🟡 🔑 Contenu (`supabase/seed-content/community/`) : 5 comptes équipe, 4 groupes (Surfcasting, Rochers, Bateau, Chasse sous-marine), 16 posts avec photos générées par IA (textes incrustés retirés par recadrage), légendes darija sans poids ni lieu. Contenu validé par test ; script `supabase/scripts/seed-community.mjs` non exécuté (clé `service_role` requise, migration à appliquer avant).
+
+- ✅ Connexion : bouton et plugin Apple retirés (choix du projet). Téléphone : choix du pays (Maroc, Algérie, Tunisie, Libye, Égypte, Mauritanie) avec validation des numéros mobiles par pays (tests). Écran vérifié visuellement (Web).
+- 🔑 Diagnostic du projet en ligne (25/11/2026) : seul l'e-mail est activé ; Google et téléphone désactivés dans Supabase. Procédure pas à pas dans `docs/AUTH_PROVIDERS.md` (Google gratuit, numéros de test SMS gratuits).
+- ✅ Google activé en ligne et testé par l’équipe (25/11/2026).
+- ✅ Connexion par **code e-mail sans mot de passe** (création de compte automatique) ; l’écran n’affiche que les modes activés dans Supabase (`/auth/v1/settings`), téléphone masqué tant que Twilio n’est pas configuré. Tests core + démo, écran vérifié (Web).
+- 🔑 À faire : SMTP Brevo + modèles d’e-mail avec `{{ .Token }}` (`docs/AUTH_PROVIDERS.md` § 3), sinon les e-mails n’arrivent qu’à l’équipe Supabase.
+
+## Itération 9 (24/11/2026) — nouveau nom Lmaria / لمارية, logo, spots d'exemple
+
+- ✅ Nom affiché : **Lmaria** (fr/en) / **لمارية** (ar/darija) dans tous les textes `t()`, `app.json` (nom, description, permissions), accueil, connexion, profil, partage. Identifiants techniques inchangés (`slug` `bhar`, schéma `bhar://`, paquet `ma.bhar.app`, projet EAS) pour ne pas casser le build ni les redirections. Tests i18n OK.
+- ✅ Logo (M-vagues, soleil) : icône iOS, icône adaptative Android (avant-plan dans la zone sûre, fond dégradé, monochrome), splash, favicon, `assets/images/logo.png` sur l'accueil et l'écran de connexion. Vérifié visuellement ; non vérifié sur appareil.
+- 🟡 🔑 Comptes et spots **d'exemple** pour la base en ligne (`supabase/examples/`, choix de l'utilisateur) : 4 comptes, 10 spots publiés avec images illustratives, poissons, saisons, appâts — tout signalé « exemple », positions approximatives, script `--delete` pour tout retirer **avant le lancement**. Données validées par test ; script non exécuté (clé `service_role` requise).
+
+## Itération 6 (23/11/2026) — photos et connexion Android
+
+- ✅ Photos des **28 espèces** (11 ajoutées : poulpe, calamar, seiche, courbine, ombrine, tassergal, marbré, dorade grise, mulet, saupe, bonite), Wikimedia Commons sous licence libre, auteur + licence + source dans `core/species_photos.ts`, intégrées à l'app. Test : chaque espèce a une photo créditée et embarquée.
+- 🟡 Écran « poissons de saison » : utilise les photos embarquées (n'affichait rien sur Android). Typecheck OK, non vérifié sur appareil.
+- 🟡 Carte native : `baseUrl` sur la WebView pour que les tuiles OpenStreetMap ne soient plus bloquées sur Android. Non vérifié sur appareil.
+- 🟡 🔑 Connexion : voir ligne 4b. Google ✅ ; SMTP Brevo à configurer ; SMS (payant) reporté (`docs/AUTH_PROVIDERS.md`).
+
+## Itération 9 (24/11/2026) — loisirs (nage, surf, apnée), montages, Mesayed apnée
+
+- ✅ Écran **Loisirs** (`app/leisure.tsx`, tuile 🌴 sur l'accueil) : 🏊 nage et 🤿 apnée avec feu de risque calculé par `safety.ts` (seuils « plongée », les plus prudents — dit à l'écran), eau / vagues / courant / vent, rappel binôme et consignes générales ; 🏄 surf : **données seulement** (houle, période, direction, vent, marée, prochaines heures), aucune note de qualité des vagues inventée. Lien mode plongée et spots d'apnée.
+- ✅ **Montages adaptés** sur la fiche poisson et la fiche spot Mesayed (`components/Rigs.tsx`) : correspondance directe technique → guide sourcé (`guidesForSpeciesTechniques`, `guidesForSpotTechniques`, testés) ; badge « à valider ».
+- ✅ Mesayed : sélecteur **Pêche | Apnée (ghtis)** ; en mode apnée, chaque ville s'ouvre filtrée sur la technique ghtis.
+- ⏳ Réseau des plongeurs (fiche spot plongée détaillée, observations de visibilité 48 h, profils « apnée / surf / nage ») : voir `docs/PROPOSITION_MESAYED_PLONGEURS.md` — demande une migration de la base de production (accord nécessaire).
+- Tests : 96 (core) + 22 (app) ; typecheck OK.
+
+## Itération 8 (24/11/2026) — backend en ligne, lieux publics Mesayed, APK
+
+- ✅ **Projet Supabase en production configuré** (avec l'accord de l'utilisatrice) : 8 migrations + seed appliqués (`db push --remote --include-seed`), 4 edge functions déployées, secret `CRON_SECRET` défini. Vérifié : 28 espèces, 22 villes, 6 régions lisibles avec la clé anon ; `marine-forecast` répond (HTTP 200).
+- ✅ Application connectée (URL + clé **anon** publique dans `eas.json` et `apps/mobile/.env`, ignoré par git) : plus de mode démonstration, donc plus de bandeau ni de faux comptes/publications.
+- ⏳ 🔑 Cron horaire des alertes : il reste à créer les secrets du coffre (`vault.create_secret` de `project_url` et `cron_secret`, même valeur que `CRON_SECRET`) — non fait ici (action refusée par le garde-fou de l'agent).
+- ✅ Mesayed — **lieux publics** : 51 lieux réels nommés (plages, ports, marinas) dans 16 villes, issus d'OpenStreetMap via Nominatim (ODbL, récupérés le 24/11/2026), `core/public_places.ts` + `public_places_data.ts` (généré). Aucune donnée de pêche ajoutée (test). Liste et carte de chaque ville (marqueurs turquoise), boutons « Voir la mer ici » (risque, météo, heures de nourrissage à cet endroit) et « Itinéraire », lien OSM. 6 villes sans lieu nommé dans OSM (Nador, Larache, Tan-Tan, Tarfaya, Boujdour, Rabat rattachée à Salé).
+- Tests : 95 (core) + 20 (app) passent ; typecheck OK.
+
+## Itération 7 (24/11/2026) — lieu libre, météo, échelle de risque à 4 couleurs
+
+- ✅ Recherche de lieu (tout lieu du Maroc, API Geocoding Open-Meteo) + « Ma position » (GPS) : `core/geocode.ts` (URL, analyse, lieu personnalisé rattaché à la région du point de référence le plus proche), testé. Lieu choisi gardé uniquement sur l'appareil ; les formulaires (carnet, observation, publication, Mesayed, assistant) utilisent le point de référence le plus proche (`refPlaceId`).
+- ✅ Feu de sécurité basé sur le niveau de risque : 🟢 faible, 🟡 modéré, 🟠 élevé (sortie déconseillée), 🔴 très élevé (ne sortez pas). Même échelle dans le tableau, les jours et les badges. Seuils de `safety.ts` **inchangés**.
+- ✅ Carte « Puis-je sortir ? » : raison principale visible, météo actuelle (ciel, air, vent, pluie), choix de l'activité directement sur la carte (le risque en dépend), explication de l'échelle et de la houle longue dans « Pourquoi ? ».
+- Vérifié en direct (Mohammédia, 24/11 12:00, vagues 1,36 m / 8,5 s) : bord, surfcasting, général = faible ; rochers, bateau = élevé (2 facteurs modérés : vagues ≥ 1,0 m + énergie de houle ≥ 5 kW/m) ; chasse sous-marine = très élevé.
+
+## Itération 5 (20/11/2026) — préparation au déploiement
+
+- ✅ Photos d'espèces intégrées à l'application (`apps/mobile/assets/species`, 17 JPEG ≈ 2,2 Mo) : corrige l'absence de photos sur Android (Wikimedia refuse les user-agents génériques) et fonctionne hors connexion. Crédits inchangés (`core/species_photos.ts`). Testé.
+- ✅ Dépôt git unique (le dépôt imbriqué `apps/mobile/.git` a été déplacé hors du projet) : nécessaire au build EAS du monorepo.
+- ✅ `eas.json` (profils `preview` = APK, `production` = AAB) ; projet EAS lié.
+- ⏳ Avant publication : voir « Ce qui reste / limites connues ».
+
+## Itération 4 (19/11/2026) — tableau de prévisions, heures de nourrissage, photos, communauté
+
+- ✅ Tableau de prévisions coloré (style tableaux vent/vagues) : une colonne par heure (pas 3 h ou 1 h), lignes ciel, vent, rafales, direction, vagues, période, houle, eau, air, marée, poissons, risque (`components/ForecastTable.tsx`). Les couleurs vent/vagues sont une aide à la lecture, PAS des seuils de sécurité ; la ligne risque vient de `safety.ts`. Version courte (24 h) sur l'accueil, complète dans « Heure par heure ».
+- ✅ « Heures où les poissons mangent » chaque jour : `core/feeding.ts` (périodes solunaires majeures/mineures + lever/coucher du soleil), affichées avec l'avertissement « méthode traditionnelle, sans garantie scientifique ». Testé.
+- ✅ Photos des 17 espèces : Wikimedia Commons uniquement (CC BY, CC BY-SA, domaine public), auteur + licence + lien source affichés (`core/species_photos.ts`, récupéré le 19/11/2026). Testé (licence et source obligatoires). Grille photo dans « Poissons », grande photo dans la fiche, photo d'espèce dans une prise sans photo.
+- ✅ Communauté façon réseau social : grands onglets (Fil / Groupes / Mer en direct), zone « Quoi de neuf ? » + raccourcis (Ma prise / Question / État de la mer), cartes de publication avec avatar, « il y a 2 h », grande photo, étiquettes (espèce, taille, poids, technique), barre J'aime / Commenter / Partager, menu ⋯ (signaler, supprimer, sauvegarder), filtres repliés.
+- ✅ Traductions en/dar étendues (communauté, tableau, nourrissage, observations) ; test de couverture élargi.
+
+## Itération 3 (19/11/2026) — design accessible, étape 1/3
+- ✅ Langues d'interface : français, anglais, arabe, **darija** (écriture arabe, RTL). Sélecteur à 4 boutons (accueil, profil, réglages). Migration `20261119000001_languages.sql` (contrainte `profiles.language`).
+  Traduction en/dar faite écran par écran ; texte manquant → repli fr (anglais) ou ar (darija). Faits : onglets, accueil, sécurité, marée, météo. Darija **à relire par des locuteurs natifs**.
+  Les noms de lieux/espèces/régions n'existent qu'en fr/ar (`baseLang`) ; l'assistant répond en français (en) ou en arabe (dar).
+- ✅ Accueil redessiné pour un public peu lettré : feu de sécurité (vert/orange/rouge/gris) issu de `assessActivity` (la sécurité prime), avertissement si le risque augmente dans les 24 h, 4 tuiles imagées (vagues, vent, eau, marée), grandes tuiles d'action, jours colorés, boutons « ℹ️ Plus d'infos » (explications simples) ; les données détaillées restent accessibles.
+- ✅ Textes et zones tactiles agrandis (≥ 44–48 px), barre d'onglets plus grande.
+- ⏳ Étape 2 : écrans pêche, plongée, carte (espèces et communauté faits en itération 4). ⏳ Étape 3 : profil et autres écrans + traduction en/dar restante.
+
+## Itération 2 (17/11/2026)
+
+- ✅ Traduction arabe de tous les écrans utilisateur (états de mer, niveaux, types de groupes, préférences de messages, niveaux d'expérience, formulaires). L'écran d'administration reste en français (outil interne).
+- ✅ Politique de conservation des données : `purge_expired_data()` + cron quotidien (cache, notifications, jetons push, signalements clos) — testée.
+- ✅ Tests de l'application (backend démo, sécurité HTML de la carte).
+- ✅ Carte : message clair si le fond de carte est inaccessible.
+
+## Ce qui reste / limites connues
+
+1. 🔑 **Projet Supabase** à créer (gratuit) puis `supabase db push` + `supabase functions deploy` — voir `docs/DEPLOYMENT.md`.
+2. 🔑 **EAS** (`eas init`) pour le `projectId` → nécessaire aux notifications push Android/iOS et aux builds stores.
+3. ⏳ Tests sur appareils Android/iOS réels (Expo Go / development build).
+4. ⏳ **Données vérifiées** : tailles légales, espèces protégées, fermetures, calendrier par région → à saisir par un éditeur avec la source officielle (outil admin prêt). Aucune valeur n'a été inventée.
+5. ⏳ **Darija** : 26 appellations collectées avec leurs sources (usage local, confiance faible/moyenne) — à confirmer (INRH, pêcheurs, marchés).
+6. ⏳ Copernicus Marine (courants IBI à meilleure résolution) : compte gratuit requis + extraction côté serveur.
+7. 🟡 Visibilité sous-marine : aucune source fiable gratuite en mètres. On affiche un indice calculé Bonne / Moyenne / Trouble (itération 18) et les observations des plongeurs. Les seuils restent à calibrer avec ces observations.
+8. ⏳ Photos d'espèces : à ajouter avec licence (ex. Wikimedia Commons).
+9. ⏳ Open-Meteo gratuit = **usage non commercial** ; pour un usage commercial, abonnement (clé `OPEN_METEO_API_KEY` côté serveur).
+10. ⏳ Tuiles OpenStreetMap : convenir pour démarrer ; à fort trafic, passer à un fournisseur avec quota gratuit (MapTiler/Stadia).
+
+## Décisions techniques
+
+- **Monorepo** : `packages/core` (logique métier pure TypeScript, zéro dépendance) partagé par l'app (Android/iOS/Web) **et** les edge functions Deno (copie synchronisée vérifiée en CI).
+- **Expo SDK 58 + Expo Router**, une seule base de code pour les 3 plateformes ; RTL instantané via le style `direction` (pas de redémarrage).
+- **Supabase** (Postgres 15 + PostGIS, Auth, Storage, Realtime, Edge Functions, pg_cron) = backend unique.
+- **Confidentialité par construction** : coordonnées exactes dans des tables séparées lisibles uniquement par l'auteur ; coordonnées publiques **calculées par trigger** (le client ne peut pas les écrire).
+- **Sécurité ≠ pêche** : moteur de risque indépendant ; la recommandation finale est toujours plafonnée par le risque.
+- **Aucune donnée inventée** : valeurs absentes = `null` affichées « indisponible » ; marées calculées étiquetées comme telles ; règles/calendrier affichés seulement si « vérifiés » (contrainte SQL).
+- **Mode démo** (sans backend) clairement signalé par un bandeau ; les données marines restent réelles.
+- **Assistant** à règles (gratuit, sans LLM payant), réponses étiquetées fait / prévision / observation / conseil.
+
+## Problèmes rencontrés
+
+- Le bac à sable de développement n'a pas accès à Open-Meteo (proxy) : les tests utilisent des réponses **synthétiques au format Open-Meteo**, clairement identifiées comme fixtures de test. L'app appelle la vraie API.
+- PostGIS indisponible localement : la migration PostGIS est appliquée uniquement sur Supabase (sautée par le script de test local).
+- Garde-fous de triggers qui annulaient la modération automatique → ajout d'un contexte système (`bhar.system`).

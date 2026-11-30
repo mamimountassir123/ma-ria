@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&display=block" rel="stylesheet">
+<style>
+  :root { --deep:#06325A; --turq:#13B5B1; --foam:#9EEBE8; }
+  html,body { margin:0; width:1080px; height:1350px; overflow:hidden; background:var(--deep); font-family:'Cairo','Segoe UI',sans-serif; }
+  #stage { position:absolute; inset:0; overflow:hidden; background:linear-gradient(160deg,#041F3A 0%,#0B3C5D 50%,#1A8F98 100%); }
+  #waves { position:absolute; left:0; bottom:0; width:1080px; height:520px; }
+  #hook { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; color:#fff; text-align:center; font-weight:900; font-size:100px; line-height:1.35; }
+  #hook .em { font-size:150px; margin-top:20px; }
+  #phone { position:absolute; left:60px; top:179px; width:480px; height:992px; border-radius:58px; background:#0B1620; box-shadow:0 30px 80px rgba(0,0,0,.55), inset 0 0 0 3px #2B3A47; }
+  #screen { position:absolute; left:20px; top:20px; width:440px; height:952px; border-radius:42px; overflow:hidden; background:#F4F8FB; }
+  #notch { position:absolute; left:50%; top:30px; width:120px; height:28px; margin-left:-60px; border-radius:16px; background:#0B1620; z-index:5; }
+  .shot { position:absolute; left:0; top:0; transform-origin:0 0; will-change:transform; }
+  #tap { position:absolute; width:96px; height:96px; margin:-48px 0 0 -48px; border-radius:50%; border:7px solid var(--turq); background:rgba(19,181,177,.25); z-index:6; opacity:0; }
+  #caps { position:absolute; left:575px; width:470px; top:179px; height:880px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:22px; text-align:center; color:#fff; }
+  #num { width:96px; height:96px; border-radius:50%; background:var(--turq); color:var(--deep); font-size:56px; font-weight:900; display:flex; align-items:center; justify-content:center; font-family:'Segoe UI',sans-serif; }
+  #title { font-weight:900; font-size:64px; line-height:1.3; text-shadow:0 4px 20px rgba(0,0,0,.35); }
+  #sub { font-weight:700; font-size:40px; line-height:1.4; color:var(--foam); }
+  #note { font-weight:600; font-size:26px; line-height:1.4; color:#FFE2A8; }
+  #illus { position:absolute; left:575px; width:470px; top:1100px; text-align:center; }
+  #illus span { display:inline-block; padding:6px 24px; border-radius:30px; background:rgba(255,255,255,.16); color:#E3F6F5; font-size:28px; font-weight:700; }
+  #end { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; color:#fff; opacity:0; }
+  #end .name { font-size:170px; font-weight:900; line-height:1.05; margin-top:26px; }
+  #end .latin { font-family:'Segoe UI',sans-serif; font-weight:800; letter-spacing:14px; font-size:58px; color:var(--foam); direction:ltr; }
+  #end .slogan { font-size:48px; font-weight:700; margin-top:18px; }
+  #end .cta { margin-top:60px; font-size:84px; font-weight:900; padding:6px 70px 20px; border-radius:80px; background:var(--turq); color:var(--deep); }
+  #end .stores { margin-top:36px; display:flex; gap:26px; direction:ltr; }
+  #end .stores div { font-family:'Segoe UI',sans-serif; font-size:36px; font-weight:700; padding:14px 36px; border-radius:20px; background:#000; border:3px solid rgba(255,255,255,.55); display:flex; align-items:center; gap:14px; }
+  #end .stores small { display:block; font-size:18px; font-weight:600; opacity:.85; letter-spacing:1px; }
+  #end .stores b { display:block; font-size:36px; line-height:1.05; }
+  #end .stores i { font-style:normal; font-size:44px; }
+  #end .find { margin-top:30px; font-size:40px; font-weight:700; color:var(--foam); }
+  #phone { transform-origin:0 0; }
+  /* 9:16 — Reels, Stories, Shorts, TikTok */
+  body.f916, body.f916 html { width:1080px; height:1920px; }
+  body.f916 #waves { height:700px; }
+  body.f916 #caps { left:60px; width:960px; top:90px; height:540px; gap:14px; }
+  body.f916 #title { font-size:74px; }
+  body.f916 #sub { font-size:44px; }
+  body.f916 #illus { left:0; width:1080px; top:1850px; }
+  body.f916 #hook { font-size:118px; }
+  body.f916 #hook .em { font-size:170px; }
+  /* 16:9 — YouTube */
+  body.f169 { width:1920px; height:1080px; }
+  body.f169 #waves { width:1920px; height:420px; }
+  body.f169 #caps { left:800px; width:1040px; top:110px; height:760px; gap:26px; }
+  body.f169 #title { font-size:84px; }
+  body.f169 #sub { font-size:50px; }
+  body.f169 #note { font-size:32px; }
+  body.f169 #illus { left:800px; width:1040px; top:930px; }
+</style></head>
+<body>
+<div id="stage">
+  <svg id="waves" viewBox="0 0 1080 520" preserveAspectRatio="none"></svg>
+  <div id="hook"><div>واش البحر<br>مزيان اليوم؟</div><div class="em">🌊🎣</div></div>
+  <div id="phone"><div id="notch"></div><div id="screen">
+    <img id="a" class="shot"><img id="b" class="shot"><div id="tap"></div>
+  </div></div>
+  <div id="caps"><div id="num"></div><div id="title"></div><div id="sub"></div><div id="note"></div></div>
+  <div id="illus"><span>صور توضيحية</span></div>
+  <div id="end">
+    <svg width="300" height="300" viewBox="0 0 512 512">
+      <defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0B3C5D"/><stop offset="1" stop-color="#1CA3A3"/></linearGradient></defs>
+      <rect width="512" height="512" rx="112" fill="url(#bg)" stroke="rgba(255,255,255,.35)" stroke-width="6"/>
+      <path d="M120 330 C120 190 205 165 256 290 C307 165 392 190 392 330" fill="none" stroke="#FFFFFF" stroke-width="38" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M110 392 q36 -24 73 0 t73 0 t73 0 t73 0" fill="none" stroke="#BFEFEF" stroke-width="16" stroke-linecap="round"/>
+      <path d="M146 430 q27 -18 55 0 t55 0 t55 0" fill="none" stroke="#BFEFEF" stroke-opacity="0.55" stroke-width="14" stroke-linecap="round"/>
+      <circle cx="256" cy="120" r="22" fill="#FFC857"/>
+    </svg>
+    <div class="name">لمارية</div>
+    <div class="latin">LMARIA</div>
+    <div class="slogan">البحر، ساهل.</div>
+    <div class="cta">حمّلها دابا</div>
+    <div class="stores"><div><span><small>متوفرة على</small><b>Google Play</b></span></div><div><span><small>متوفرة على</small><b>App Store</b></span></div></div>
+    <div class="find">قلّب على «لمارية» فالستور</div>
+  </div>
+</div>
+<script>
+const IMG = {
+  home: { src: 'shots2/home.png', h: 9000 }, map: { src: 'shots2/map.png', h: 2532 }, fishing: { src: 'shots2/fishing.png', h: 7800 },
+  species: { src: 'shots2/species.png', h: 5400 }, mesayed: { src: 'shots2/mesayed.png', h: 4500 }, citymap: { src: 'shots2/city-map.png', h: 2532 },
+  spot: { src: 'shots2/spot.png', h: 8100 }, season: { src: 'shots2/season.png', h: 4200 }, form: { src: 'shots2/new.png', h: 5100 },
+};
+const W = 440, H = 952, IW = 1170, TOP = 1266; // TOP = centre vertical de l'écran en haut de page (z = 1)
+const SHOTS = [
+  { img: 'home', from: 3.0, to: 9.5, keys: [[3, 585, TOP, 1], [4.3, 585, TOP, 1], [5.5, 585, 1460, 1.12], [9.5, 585, 1480, 1.14]] },
+  { img: 'home', from: 9.5, to: 15.5, keys: [[9.5, 585, 2860, 1.1], [11.8, 585, 2860, 1.1], [13.1, 585, 4300, 1.0], [15.5, 585, 4300, 1.04]] },
+  { img: 'home', from: 15.5, to: 20.0, keys: [[15.5, 585, 5950, 1.1], [20, 585, 5950, 1.16]] },
+  { img: 'map', from: 20.0, to: 24.5, keys: [[20, 585, TOP, 1], [21, 585, TOP, 1], [22.5, 560, 1180, 1.6], [24.5, 560, 1180, 1.66]] },
+  { img: 'fishing', from: 24.5, to: 29.0, keys: [[24.5, 585, TOP, 1], [25.5, 585, TOP, 1], [26.8, 585, 1480, 1.08], [29, 585, 1480, 1.1]] },
+  { img: 'species', from: 29.0, to: 33.5, keys: [[29, 585, TOP, 1], [30, 585, TOP, 1], [32.2, 585, 2700, 1], [33.5, 585, 2700, 1]] },
+  { img: 'mesayed', from: 33.5, to: 37.0, keys: [[33.5, 585, TOP, 1], [34.2, 585, TOP, 1], [35.8, 585, 3274, 1], [37, 585, 3274, 1]] },
+  { img: 'citymap', from: 37.0, to: 40.5, keys: [[37, 585, TOP, 1], [37.7, 585, TOP, 1], [39, 700, 1170, 1.8], [40.5, 700, 1170, 1.85]] },
+  { img: 'spot', from: 40.5, to: 45.5, keys: [[40.5, 585, TOP, 1], [41.3, 585, TOP, 1], [42.3, 585, 600, 1.25], [43.1, 585, 600, 1.25], [44.1, 700, 1040, 1.3], [45.5, 700, 1040, 1.32]] },
+  { img: 'season', from: 45.5, to: 48.5, keys: [[45.5, 585, TOP, 1], [46.2, 585, TOP, 1], [47.3, 585, 1840, 1.1], [48.5, 585, 1840, 1.1]] },
+  { img: 'spot', from: 48.5, to: 51.0, keys: [[48.5, 585, 3700, 1], [49.2, 585, 3700, 1], [50.2, 600, 3780, 1.15], [51, 600, 3780, 1.17]] },
+  { img: 'form', from: 51.0, to: 55.2, keys: [[51, 585, TOP, 1], [51.7, 585, TOP, 1], [52.6, 663, 1127, 1.35], [55.2, 663, 1127, 1.38]] },
+];
+const TAPS = [
+  { img: 'home', t: 6.1, x: 1006, y: 1053 },
+  { img: 'mesayed', t: 36.4, x: 860, y: 4235 },
+  { img: 'citymap', t: 39.6, x: 725, y: 1095 },
+  { img: 'spot', t: 44.4, x: 986, y: 1040 },
+  { img: 'form', t: 53.2, x: 960, y: 1127 },
+];
+const CAPS = [
+  { from: 3.3, to: 9.5, n: 1, title: 'الضو كيقولك واش تخرج للبحر', sub: 'أخضر، صفر، ليموني ولا حمر', note: 'حساب ديال التطبيق، ماشي تحذير رسمي' },
+  { from: 9.5, to: 15.5, n: 2, title: 'الموج، الريح، الما والمد', sub: 'ساعة بساعة، 6 أيام قدام' },
+  { from: 15.5, to: 20.0, n: 3, title: 'الوقت فاش كياكل الحوت', sub: 'حسب القمر والشمس' },
+  { from: 20.0, to: 24.5, n: 4, title: 'خريطة البحر ديال المغرب', sub: 'الموج والريح فكل جهة' },
+  { from: 24.5, to: 29.0, n: 5, title: 'نصايح على حساب نوع الصيد', sub: 'من الصخر، من الشط، بالقارب' },
+  { from: 29.0, to: 33.5, n: 6, title: '28 نوع ديال الحوت', sub: 'بالتصاور والسميات ديالهم' },
+  { from: 33.5, to: 40.5, n: 7, title: 'المصايد ديال كل مدينة', sub: 'من السعيدية حتى للداخلة' },
+  { from: 40.5, to: 45.5, n: 8, title: 'الوصف، طريقة الصيد والتصاور', sub: 'بالقصبة، بالسبينينغ، بالسيرفكاستينغ' },
+  { from: 45.5, to: 51.0, n: 9, title: 'شنو كيتصاد فهاد الموسم', sub: 'والطعم اللي كيبغي كل حوت' },
+  { from: 51.0, to: 55.2, n: 10, title: 'زيد المصايد ديالك', sub: 'وشاركهم مع الصيادة' },
+];
+const ILLUS = [33.5, 55.2]; // écrans avec données illustratives (spots, saisons, formulaire)
+const PHONE_IN = 3.0, PHONE_OUT = 55.0, END_IN = 55.5;
+// Format : ?f=45 (1080x1350, fil FB/IG), ?f=916 (1080x1920, Reels/Stories/Shorts), ?f=169 (1920x1080, YouTube)
+const FMT = new URLSearchParams(location.search).get('f') || '45';
+const LAYOUT = {
+  '45': { W: 1080, H: 1350, px: 60, py: 179, ps: 1, es: 1 },
+  '916': { W: 1080, H: 1920, px: 264, py: 690, ps: 1.15, es: 1.1 },
+  '169': { W: 1920, H: 1080, px: 250, py: 76, ps: 0.93, es: 0.8 },
+}[FMT];
+document.body.classList.add('f' + FMT);
+document.documentElement.style.width = document.body.style.width = LAYOUT.W + 'px';
+document.documentElement.style.height = document.body.style.height = LAYOUT.H + 'px';
+document.getElementById('phone').style.left = LAYOUT.px + 'px';
+document.getElementById('phone').style.top = LAYOUT.py + 'px';
+document.getElementById('waves').setAttribute('viewBox', `0 0 ${LAYOUT.W} 520`);
+
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const ease = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+const ramp = (t, a, b) => ease(clamp((t - a) / (b - a), 0, 1));
+function camAt(shot, t) {
+  const k = shot.keys;
+  if (t <= k[0][0]) return k[0].slice(1);
+  for (let i = 0; i < k.length - 1; i++) {
+    const [t0, ...c0] = k[i], [t1, ...c1] = k[i + 1];
+    if (t <= t1) { const e = ease((t - t0) / (t1 - t0)); return c0.map((v, j) => v + (c1[j] - v) * e); }
+  }
+  return k[k.length - 1].slice(1);
+}
+function place(el, shot, t) {
+  const [cx, cy, z] = camAt(shot, t);
+  const s = (W / IW) * z, ih = IMG[shot.img].h;
+  let tx = W / 2 - cx * s, ty = H / 2 - cy * s;
+  tx = clamp(tx, W - IW * s, 0); ty = clamp(ty, H - ih * s, 0);
+  if (el.dataset.img !== shot.img) { el.src = IMG[shot.img].src; el.dataset.img = shot.img; }
+  el.style.width = IW + 'px';
+  el.style.transform = `translate(${tx}px,${ty}px) scale(${s})`;
+  return { tx, ty, s };
+}
+function waves(t) {
+  let d = '';
+  for (let i = 0; i < 4; i++) {
+    const y = 160 + i * 95, amp = 16 + i * 6, ph = t * (0.9 + i * 0.25) + i;
+    let p = `M0 ${y}`;
+    for (let x = 0; x <= LAYOUT.W; x += 30) p += ` L${x} ${(y + Math.sin(x / 140 + ph) * amp).toFixed(1)}`;
+    d += `<path d="${p}" stroke="rgba(158,235,232,${(0.10 + i * 0.04).toFixed(2)})" stroke-width="${4 + i}" fill="none"/>`;
+  }
+  return d;
+}
+window.render = (t) => {
+  document.getElementById('waves').innerHTML = waves(t);
+  const hook = document.getElementById('hook');
+  const hin = ramp(t, 0.1, 0.7), hout = ramp(t, 2.5, 3.0);
+  hook.style.opacity = hin * (1 - hout);
+  hook.style.transform = `translateY(${(1 - hin) * 50 - hout * 100}px) scale(${0.92 + 0.08 * hin})`;
+
+  const phone = document.getElementById('phone');
+  const pin = ramp(t, PHONE_IN, PHONE_IN + 0.8), pout = ramp(t, PHONE_OUT, PHONE_OUT + 0.6);
+  phone.style.transform = `translateY(${(1 - pin) * (LAYOUT.H + 50) + pout * (LAYOUT.H + 50)}px) scale(${LAYOUT.ps})`;
+  document.getElementById('illus').style.opacity = ramp(t, ILLUS[0], ILLUS[0] + 0.4) * (1 - ramp(t, ILLUS[1] - 0.4, ILLUS[1]));
+
+  const a = document.getElementById('a'), b = document.getElementById('b');
+  let cur = SHOTS.findIndex((s) => t < s.to); if (cur < 0) cur = SHOTS.length - 1;
+  const shot = SHOTS[cur];
+  const geo = place(a, shot, t); a.style.opacity = 1;
+  const prev = SHOTS[cur - 1];
+  const fade = prev ? clamp((t - shot.from) / 0.35, 0, 1) : 1;
+  if (prev && fade < 1) { place(b, prev, t); b.style.opacity = 1 - fade; b.style.zIndex = 2; a.style.zIndex = 1; } else b.style.opacity = 0;
+
+  const tap = document.getElementById('tap');
+  const tp = TAPS.find((x) => x.img === shot.img && t >= x.t - 0.05 && t <= x.t + 0.6);
+  if (tp) {
+    const p = clamp((t - tp.t) / 0.6, 0, 1);
+    tap.style.left = (geo.tx + tp.x * geo.s) + 'px'; tap.style.top = (geo.ty + tp.y * geo.s) + 'px';
+    tap.style.opacity = (1 - p) * 0.95; tap.style.transform = `scale(${0.5 + p * 0.9})`;
+  } else tap.style.opacity = 0;
+
+  const num = document.getElementById('num'), title = document.getElementById('title'), sub = document.getElementById('sub'), note = document.getElementById('note');
+  const c = CAPS.find((x) => t >= x.from && t < x.to);
+  if (c) {
+    const last = c === CAPS[CAPS.length - 1];
+    const cin = ramp(t, c.from + 0.05, c.from + 0.5), cout = last ? ramp(t, PHONE_OUT - 0.2, PHONE_OUT + 0.3) : ramp(t, c.to - 0.3, c.to);
+    const sin = ramp(t, c.from + 0.4, c.from + 0.9);
+    num.textContent = c.n; title.textContent = c.title; sub.textContent = c.sub; note.textContent = c.note || '';
+    num.style.opacity = cin * (1 - cout); num.style.transform = `scale(${0.6 + 0.4 * cin})`;
+    title.style.opacity = cin * (1 - cout); title.style.transform = `translateY(${(1 - cin) * 36}px)`;
+    sub.style.opacity = sin * (1 - cout); sub.style.transform = `translateY(${(1 - sin) * 26}px)`;
+    note.style.opacity = sin * (1 - cout);
+  } else { num.style.opacity = 0; title.style.opacity = 0; sub.style.opacity = 0; note.style.opacity = 0; }
+
+  const end = document.getElementById('end');
+  const ein = ramp(t, END_IN, END_IN + 0.7);
+  end.style.opacity = ein; end.style.transform = `scale(${(0.9 + 0.1 * ein) * LAYOUT.es})`;
+  end.querySelector('.find').style.opacity = ramp(t, END_IN + 1.6, END_IN + 2.1);
+  end.querySelector('.cta').style.transform = `scale(${1 + 0.04 * Math.sin(Math.max(0, t - END_IN - 1) * 5)})`;
+  end.querySelector('.stores').style.opacity = ramp(t, END_IN + 1, END_IN + 1.5);
+};
+window.ready = async () => {
+  await document.fonts.ready;
+  await Promise.all(Object.values(IMG).map((i) => new Promise((ok) => { const im = new Image(); im.onload = ok; im.onerror = ok; im.src = i.src; })));
+  render(0);
+  return true;
+};
+</script>
+</body></html>

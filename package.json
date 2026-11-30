@@ -1,0 +1,24 @@
+{
+  "name": "bhar",
+  "private": true,
+  "version": "0.1.0",
+  "description": "BHAR — La mer, en toute simplicité. Plateforme marine, pêche, plongée et communauté (Android, iOS, Web).",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "test": "npm run test -w @bhar/core && npm run test -w mobile",
+    "test:db": "bash supabase/tests/run-local.sh",
+    "typecheck": "npm run typecheck -w @bhar/core && npm run typecheck -w mobile",
+    "web": "npm run web -w mobile",
+    "build:web": "npm run build:web -w mobile",
+    "sync:functions": "rm -rf supabase/functions/_shared/core && cp -r packages/core/src supabase/functions/_shared/core",
+    "seed:generate": "node supabase/scripts/generate-seed.ts > supabase/seed.sql",
+    "test:db:lite": "node supabase/tests/run-pglite.mjs"
+  },
+  "type": "module",
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.2.17"
+  }
+}
