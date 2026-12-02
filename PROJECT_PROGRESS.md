@@ -53,6 +53,12 @@ Légende : ✅ implémenté **et testé** · 🟡 implémenté, test partiel/man
 - ✅ `npm run test:db:lite` : migrations + seed + tests Mesayed + annulation/réapplication sur PGlite, sans PostgreSQL installé.
 - ⏳ Annulation : les fichiers photo du bucket ne sont pas supprimés par le script SQL (procédure en tête du fichier de rollback).
 
+## Itération 19 (02/12/2026) — campagne vidéo et annonce « guide malin »
+
+- ✅ Onglet Pêche, section « تعلم » : tuile **« الدليل الذكي » annoncée « فكرة جاية — قريبا »** (fr « Idée à venir — bientôt »). Non cliquable, grisée, bordure pointillée : la fonction (espèce + technique + matériel → appât, hameçon, fil) **n'existe pas encore**. Clés i18n fr, ar, darija, en ; typecheck et tests OK ; écran vérifié (Web).
+- ✅ Campagne vidéo 2026 (7 épisodes 9:16 + compilation, nouveau logo, vraies captures du 2/12) : `marketing/videos/`, sources dans `marketing/campagne-2026/`. Non publiée.
+- ⏳ Voix off darija : textes prêts (`marketing/campagne-2026/VOIX.md`, 81 répliques), enregistrement par de vraies voix à organiser.
+
 ## Itération 18 (30/11/2026) — indice de clarté de l'eau (estimation)
 
 - ✅ `packages/core/src/clarity.ts` : indice Bonne / Moyenne / Trouble calculé depuis la vitesse de l'eau au fond (théorie linéaire des vagues), le maximum pondéré des 72 dernières heures, le vent de mer ou de terre, les rafales, la pluie près d'un oued et le type de fond. Il donne aussi une confiance et la liste des raisons. Jamais de mètres de visibilité. Tests unitaires dans `clarity.test.ts`.
