@@ -58,3 +58,44 @@ for (let n = 1; n <= 7; n++) {
 md += `**Total : ${total} répliques.**\n`;
 fs.writeFileSync(path.join(__dirname, '..', 'VOIX.md'), md, 'utf8');
 console.log('VOIX.md', total, 'répliques');
+
+// Version par personnage : une personne = un personnage = un fichier audio, répliques lues dans l'ordre.
+const VOICE = {
+  'Si Hamid': 'homme, 50–60 ans, posé, chaleureux, un peu taquin',
+  'Simo': 'homme, 20–25 ans, rapide, enthousiaste, rit facilement',
+  'Karim': 'homme, 30 ans, calme, sérieux, rassurant',
+  'Yassine': 'homme, 20–25 ans, détendu, très souriant',
+  'Poisson loup': 'voix comique plutôt grave',
+  'Poisson dorade': 'voix comique plutôt aiguë, moqueuse',
+  'N': 'voix claire, rythme moyen, ton de conseil d’ami (pas publicitaire)',
+};
+const by = {};
+for (let n = 1; n <= 7; n++) {
+  load(n).subs.forEach(([a, b, ar, fr], i) => { const k = SPK[n][i]; (by[k] = by[k] || []).push({ n, i: i + 1, ar, fr, d: b - a }); });
+}
+let pm = `# Voix off — script par personnage
+
+Une personne = un personnage = **un fichier audio**. Lisez vos répliques **dans l'ordre de la liste**.
+
+**Règles d'enregistrement (importantes pour le découpage automatique) :**
+1. Dites seulement le texte en darija (pas le numéro ; le français sert juste à comprendre le sens).
+2. **2 secondes de silence** entre deux répliques. Pas de longue pause au milieu d'une réplique.
+3. Erreur ? Attendez 2 secondes et **refaites toute la réplique**, puis notez son numéro (ex. « Simo n°5 refaite »).
+4. Pièce calme (pas de télé, ventilateur, discussion). Téléphone à 15–20 cm de la bouche, mode avion.
+5. Vous pouvez dire la phrase avec vos mots de darija, **sans changer le sens**. Les phrases de sécurité restent telles quelles.
+6. Envoyez le fichier avec le nom indiqué (m4a, mp3 ou wav ; évitez les vocaux WhatsApp, trop compressés).
+
+`;
+for (const k of ['Si Hamid', 'Simo', 'Karim', 'Yassine', 'Poisson loup', 'Poisson dorade', 'N']) {
+  const list = by[k] || [];
+  const name = k === 'N' ? 'Narrateur (voix off)' : k;
+  pm += `## ${name} — ${list.length} répliques — fichier : \`${FILE[k]}.m4a\`\n\nVoix : ${VOICE[k]}.\n\n`;
+  pm += '| # | Épisode | Darija (à dire) | Sens en français | Durée max |\n|---|---|---|---|---|\n';
+  list.forEach((x, j) => {
+    pm += `| ${j + 1} | ép. ${x.n} n°${x.i} | **${x.ar.replace(/p{Extended_Pictographic}/gu, '').replace(/s+/g, ' ').trim().replace(/|/g, '/')}** |\|/g, '/')}** | ${x.fr.replace(/\|/g, '/')} | ${x.d.toFixed(1)} s |\n`;
+  });
+  pm += '\n';
+}
+pm += 'Les deux poissons peuvent être faits par la même personne, mais en deux fichiers séparés (`loup.m4a` et `dorade.m4a`).\n';
+fs.writeFileSync(path.join(__dirname, '..', 'VOIX-PAR-PERSONNAGE.md'), pm, 'utf8');
+console.log('VOIX-PAR-PERSONNAGE.md', Object.entries(by).map(([k, v]) => `${k} ${v.length}`).join(', '));
