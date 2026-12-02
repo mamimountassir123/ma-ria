@@ -92,7 +92,8 @@ for (const k of ['Si Hamid', 'Simo', 'Karim', 'Yassine', 'Poisson loup', 'Poisso
   pm += `## ${name} — ${list.length} répliques — fichier : \`${FILE[k]}.m4a\`\n\nVoix : ${VOICE[k]}.\n\n`;
   pm += '| # | Épisode | Darija (à dire) | Sens en français | Durée max |\n|---|---|---|---|---|\n';
   list.forEach((x, j) => {
-    pm += `| ${j + 1} | ép. ${x.n} n°${x.i} | **${x.ar.replace(/p{Extended_Pictographic}/gu, '').replace(/s+/g, ' ').trim().replace(/|/g, '/')}** |\|/g, '/')}** | ${x.fr.replace(/\|/g, '/')} | ${x.d.toFixed(1)} s |\n`;
+    const spoken = x.ar.replace(/\p{Extended_Pictographic}/gu, '').replace(/\s+/g, ' ').trim(); // les emojis ne se lisent pas
+    pm += `| ${j + 1} | ép. ${x.n} n°${x.i} | **${spoken.replace(/\|/g, '/')}** | ${x.fr.replace(/\|/g, '/')} | ${x.d.toFixed(1)} s |\n`;
   });
   pm += '\n';
 }

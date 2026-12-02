@@ -74,8 +74,8 @@ Voix : voix comique plutôt aiguë, moqueuse.
 
 | # | Épisode | Darija (à dire) | Sens en français | Durée max |
 |---|---|---|---|---|
-| 1 | ép. 2 n°2 | **لا، خليهم يتسناو شوية! 😂** | Non, qu'ils attendent un peu ! 😂 | 3.7 s |
-| 2 | ép. 3 n°2 | **شوف هاد الطعم! 😂** | Regarde-moi cet appât ! 😂 | 3.0 s |
+| 1 | ép. 2 n°2 | **لا، خليهم يتسناو شوية!** | Non, qu'ils attendent un peu ! 😂 | 3.7 s |
+| 2 | ép. 3 n°2 | **شوف هاد الطعم!** | Regarde-moi cet appât ! 😂 | 3.0 s |
 | 3 | ép. 3 n°10 | **ولّا كيفهم هادا!** | Il commence à comprendre, celui-là ! | 4.8 s |
 
 ## Narrateur (voix off) — 55 répliques — fichier : `narrateur.m4a`
@@ -91,7 +91,7 @@ Voix : voix claire, rythme moyen, ton de conseil d’ami (pas publicitaire).
 | 5 | ép. 1 n°9 | **الصيد من الشط: رد بالك** | Pêche du bord : prudence | 4.1 s |
 | 6 | ép. 1 n°10 | **هادشي كيعاونك تختار الطريقة والبلاصة** | De quoi choisir sa technique et son coin | 4.1 s |
 | 7 | ép. 1 n°12 | **لمارية، البحر ساهل.** | Lmaria, la mer en toute simplicité. | 3.6 s |
-| 8 | ép. 2 n°4 | **الأوقات القوية 🐟🐟 والمتوسطة 🐟** | Périodes fortes 🐟🐟 et moyennes 🐟 | 4.5 s |
+| 8 | ép. 2 n°4 | **الأوقات القوية والمتوسطة** | Périodes fortes 🐟🐟 et moyennes 🐟 | 4.5 s |
 | 9 | ép. 2 n°5 | **الصباح والعشية: طلوع وغروب الشمس** | Matin et soir : lever et coucher du soleil | 4.1 s |
 | 10 | ép. 2 n°6 | **محسوبة بالشمس والقمر** | Calculées avec le soleil et la lune | 3.9 s |
 | 11 | ép. 2 n°7 | **مؤشر النشاط: ضعيف، متوسط ولا ملائم** | Indice d'activité : faible, modéré ou favorable | 4.3 s |
