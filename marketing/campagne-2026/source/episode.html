@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ar">
+<head>
+<meta charset="utf-8">
+<title>Episode Lmaria</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: #0E3B6E; font-family: 'Segoe UI', Tahoma, sans-serif; }
+  svg.layer, #phone, #fade { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+  #phone { display: none; }
+  #frame { position: absolute; left: 190px; top: 150px; width: 700px; height: 1400px; border-radius: 86px; background: #0B1B24;
+           box-shadow: 0 50px 110px rgba(0,0,0,.5), inset 0 0 0 4px #2A3E48; padding: 22px; }
+  #screen { position: relative; width: 656px; height: 1356px; border-radius: 66px; overflow: hidden; background: #F3F7F9; }
+  #screen img { position: absolute; left: 0; top: 0; width: 656px; opacity: 0; }
+  #hl { position: absolute; border: 8px solid #F28C28; border-radius: 26px; box-shadow: 0 0 0 9999px rgba(14,59,110,.28); display: none; }
+  #fade { background: #000; opacity: 0; pointer-events: none; }
+  text { font-family: 'Segoe UI', Tahoma, sans-serif; }
+</style>
+</head>
+<body>
+<svg class="layer" id="bg" viewBox="0 0 1080 1920"></svg>
+<div id="phone"><div id="frame"><div id="screen"><div id="hl"></div></div></div></div>
+<svg class="layer" id="fg" viewBox="0 0 1080 1920"></svg>
+<div id="fade"></div>
+<script src="characters.js"></script>
+<script src="engine.js"></script>
+<script>
+  const ep = new URLSearchParams(location.search).get('ep') || '4';
+  const s = document.createElement('script');
+  s.src = `ep${ep}.js`;
+  s.onload = () => {
+    const screen = document.getElementById('screen');
+    (window.EP.shots || []).forEach((k) => {
+      const im = document.createElement('img'); im.src = `shots-v/${k}.png`; im.dataset.k = k; screen.insertBefore(im, screen.firstChild);
+    });
+    window.loaded = true;
+  };
+  document.body.appendChild(s);
+</script>
+</body>
+</html>

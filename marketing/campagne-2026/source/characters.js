@@ -93,25 +93,25 @@ function simo(o = {}) {
   </g>`;
 }
 
-/** Nadia : apnéiste formée, combinaison noire et bleue, masque sur le front, palmes. */
-function nadia(o = {}) {
+/** Karim : apnéiste formé, combinaison noire et bleue, masque sur le front, palmes, barbe courte. */
+function karim(o = {}) {
   const sk = PAL.skin1, suit = '#1E2530';
   return `<g transform="translate(0 ${o.bob || 0})">
     ${legs(suit, PAL.ocean, { fins: true })}
     ${arm(-1, o.armL || 0, suit, sk)}
-    <rect x="-80" y="-470" width="160" height="250" rx="50" fill="${suit}" stroke="${PAL.ink}" stroke-width="4"/>
-    <path d="M-80 -400 Q0 -360 80 -400" stroke="${PAL.ocean}" stroke-width="14" fill="none"/>
-    <path d="M-70 -300 L-70 -230 M70 -300 L70 -230" stroke="${PAL.turquoise}" stroke-width="8"/>
+    <rect x="-84" y="-472" width="168" height="250" rx="50" fill="${suit}" stroke="${PAL.ink}" stroke-width="4"/>
+    <path d="M-84 -400 Q0 -360 84 -400" stroke="${PAL.ocean}" stroke-width="14" fill="none"/>
+    <path d="M-72 -300 L-72 -230 M72 -300 L72 -230" stroke="${PAL.turquoise}" stroke-width="8"/>
     ${arm(1, o.armR || 0, suit, sk)}
-    <circle cx="0" cy="-688" r="40" fill="#2A1A14" stroke="${PAL.ink}" stroke-width="4"/>
     ${headBase(sk)}
-    <path d="M-96 -600 Q-100 -690 0 -690 Q100 -690 96 -600 Q70 -650 0 -650 Q-70 -650 -96 -600 Z" fill="#2A1A14" stroke="${PAL.ink}" stroke-width="4"/>
+    <path d="M-92 -560 Q-90 -480 0 -486 Q90 -480 92 -560 Q60 -520 0 -522 Q-60 -520 -92 -560 Z" fill="#2A1A14" opacity=".85"/>
+    <path d="M-96 -610 Q-96 -692 0 -694 Q96 -692 96 -610 Q60 -650 0 -648 Q-60 -650 -96 -610 Z" fill="#2A1A14" stroke="${PAL.ink}" stroke-width="4"/>
     ${eyes(o)}
-    <path d="M-58 -638 l38 2 M20 -636 l38 -2" stroke="#2A1A14" stroke-width="7" stroke-linecap="round"/>
-    ${mouth(o.mouth, -540)}
+    <path d="M-60 -638 l40 -2 M20 -640 l40 2" stroke="#2A1A14" stroke-width="8" stroke-linecap="round"/>
+    ${mouth(o.mouth, -538)}
     <rect x="-104" y="-668" width="208" height="16" rx="8" fill="${PAL.ocean}" stroke="${PAL.ink}" stroke-width="3"/>
-    <rect x="-62" y="-700" width="124" height="52" rx="22" fill="${PAL.softTurq}" stroke="${PAL.ink}" stroke-width="5" opacity=".95"/>
-    <path d="M0 -700 v52" stroke="${PAL.ink}" stroke-width="4"/>
+    <rect x="-62" y="-704" width="124" height="52" rx="22" fill="${PAL.softTurq}" stroke="${PAL.ink}" stroke-width="5" opacity=".95"/>
+    <path d="M0 -704 v52" stroke="${PAL.ink}" stroke-width="4"/>
   </g>`;
 }
 

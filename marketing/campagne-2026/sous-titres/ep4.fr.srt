@@ -1,0 +1,47 @@
+1
+00:00:01,200 --> 00:00:06,400
+Il y a du poisson aujourd'hui, allez !
+
+2
+00:00:07,000 --> 00:00:11,400
+Tu veux encore pêcher ? Regarde la mer, mon frère !
+
+3
+00:00:13,100 --> 00:00:15,100
+Même elle me dit non !
+
+4
+00:00:15,300 --> 00:00:17,500
+Avant de sortir, regarde Lmaria !
+
+5
+00:00:17,800 --> 00:00:22,100
+La couleur du risque, et pourquoi
+
+6
+00:00:22,400 --> 00:00:25,900
+Orange ou rouge : on ne sort pas
+
+7
+00:00:26,200 --> 00:00:29,900
+Vagues, vent et rafales
+
+8
+00:00:30,200 --> 00:00:34,100
+Période et direction des vagues, heure par heure
+
+9
+00:00:34,400 --> 00:00:38,300
+La marée : montante ou descendante, et quand
+
+10
+00:00:38,600 --> 00:00:42,700
+Avant de partir, regardez les jours suivants
+
+11
+00:00:43,200 --> 00:00:47,600
+La mer ne va pas s’enfuir.
+
+12
+00:00:48,400 --> 00:00:52,000
+Lmaria, la mer en toute simplicité. Calcul Lmaria, pas un avertissement officiel.

@@ -38,7 +38,7 @@ Rien n'est produit avant votre accord sur ce document. Aucune modification du co
 |---|---|---|
 | **Si Hamid** | pêcheur expérimenté, prudent, toujours le téléphone à la main | 50 ans, moustache, bonnet de laine bleu marine, veste orange |
 | **Simo** | jeune pêcheur pressé, fan de spinning | 22 ans, casquette à l'envers, sweat turquoise |
-| **Nadia** | apnéiste formée, très sérieuse sur la sécurité | combinaison noire et bleue, masque sur le front |
+| **Karim** | apnéiste formé, très sérieux sur la sécurité | combinaison noire et bleue, masque sur le front, barbe courte |
 | **Yassine** | surfeur | planche, cheveux bouclés |
 | **Deux poissons** (un loup et une dorade) | commentent la scène sous l'eau | ronds, expressifs |
 
@@ -103,11 +103,11 @@ Règles respectées : aucun appât ni taille d'hameçon inventé dans les écran
 
 | Temps | Image | Dialogue | Sous-titre FR |
 |---|---|---|---|
-| 0–6 s | Nadia et son binôme préparent palmes et bouée | — | — |
+| 0–6 s | Karim et son binôme préparent palmes et bouée | — | — |
 | 6–11 s | Le binôme regarde l'eau marron et agitée | Binôme : واش غادي تنزل دابا؟ حتى الرؤية ما واضحة! | Tu descends maintenant ? On ne voit même rien ! |
-| 11–14 s | Nadia sort le téléphone | Nadia : نشوفو لمارية قبل. | On regarde Lmaria d'abord. |
+| 11–14 s | Karim sort le téléphone | Karim : نشوفو لمارية قبل. | On regarde Lmaria d'abord. |
 | 14–38 s | Vrais écrans : risque plongée, vagues et période, vent, courant (modèle), marées, **clarté estimée « trouble »** et observations des plongeurs, fenêtres de la semaine | Voix off : الخطر، الموج، الريح، التيار، المد والجزر، وتقدير ديال صفاء الما. هادي تقديرات، ماشي قياس. | Risque, vagues, vent, courant, marée, et une estimation de la clarté de l'eau : des estimations, pas des mesures. |
-| 38–45 s | Ils choisissent un autre jour (couleur verte) ; Nadia montre le pouce au binôme | Nadia : ماشي بوحدك، وديما مع صاحبك المكوّن. | Jamais seul, toujours avec un binôme formé. |
+| 38–45 s | Ils choisissent un autre jour (couleur verte) ; Karim montre le pouce au binôme | Karim : ماشي بوحدك، وديما مع صاحبك المكوّن. | Jamais seul, toujours avec un binôme formé. |
 | 45–50 s | Logo + mention « لمارية ما كتضمنش السلامة » | | Lmaria ne garantit pas la sécurité. |
 
 Règles respectées : pas de visibilité en mètres ni de mesure de courant inventée ; plongée jamais seule ; quand une donnée manque, l'écran montre « indisponible ».
