@@ -12,11 +12,31 @@ const ffmpeg = require(path.join(NM, 'ffmpeg-static'));
 const si = args.indexOf('--stills');
 const stills = si >= 0 ? args[si + 1].split(',').map(Number) : null;
 const FPS = 30;
+const thumbOnly = args.includes('--thumb');
 const ROOT = path.resolve(__dirname, '..');
 const VIDEOS = path.resolve(ROOT, '..', 'videos');
 
 const srtTime = (s) => { const ms = Math.round(s * 1000); const h = Math.floor(ms / 3600000), m = Math.floor(ms / 60000) % 60, sec = Math.floor(ms / 1000) % 60;
   return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')},${String(ms % 1000).padStart(3, '0')}`; };
+
+async function thumb(page, EP) {
+  // miniature : image de l'épisode + titre
+  await page.evaluate((t, title) => {
+    window.render(t);
+    document.getElementById('fade').style.opacity = 0;
+    document.getElementById('fg').innerHTML = '';
+    document.getElementById('fg').insertAdjacentHTML('beforeend', `<g><rect x="40" y="1480" width="1000" height="330" rx="50" fill="#0E3B6E" opacity=".94"/>
+      <rect x="40" y="1480" width="16" height="330" rx="8" fill="#F28C28"/>
+      <text x="540" y="1625" text-anchor="middle" font-size="${Math.min(88, Math.floor(820 / (title[0].length * .52)))}" font-weight="900" fill="#fff" direction="rtl">${title[0]}</text>
+      <text x="540" y="1730" text-anchor="middle" font-size="54" fill="#BFEDEF" direction="ltr">${title[1]}</text></g>`);
+  }, EP.thumbAt, EP.title);
+  const thumbDir = path.join(ROOT, 'miniatures'); fs.mkdirSync(thumbDir, { recursive: true });
+  const thumbV = path.join(thumbDir, `ep${EPN}-1080x1920.jpg`);
+  await page.screenshot({ path: thumbV, type: 'jpeg', quality: 90 });
+  execFileSync(ffmpeg, ['-nostdin', '-y', '-loglevel', 'error', '-i', thumbV, '-filter_complex',
+    '[0]scale=1280:720:force_original_aspect_ratio=increase,crop=1280:720,boxblur=24[b];[0]scale=-1:720[f];[b][f]overlay=(W-w)/2:0', path.join(thumbDir, `ep${EPN}-1280x720.jpg`)]);
+
+}
 
 (async () => {
   const browser = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 120000, args: ['--allow-file-access-from-files', '--disable-gpu'] });
@@ -35,6 +55,7 @@ const srtTime = (s) => { const ms = Math.round(s * 1000); const h = Math.floor(m
   }
 
   const name = `lmaria-${EP.slug}-9x16`;
+  if (thumbOnly) { await thumb(page, EP); await browser.close(); return; }
   const silent = path.join(tmp, `${name}-sans-son.mp4`);
   const ff = spawn(ffmpeg, ['-y', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'mjpeg', '-i', '-',
     '-c:v', 'libx264', '-preset', 'medium', '-crf', '20', '-pix_fmt', 'yuv420p', '-r', String(FPS), '-an', silent], { stdio: ['pipe', 'ignore', 'pipe'] });
@@ -52,22 +73,8 @@ const srtTime = (s) => { const ms = Math.round(s * 1000); const h = Math.floor(m
   ff.stdin.end();
   if ((await new Promise((r) => ff.on('close', r))) !== 0) { console.error(err.slice(-2000)); process.exit(1); }
 
-  // miniature : image de l'épisode + titre
-  await page.evaluate((t, title) => {
-    window.render(t);
-    document.getElementById('fade').style.opacity = 0;
-    document.getElementById('fg').insertAdjacentHTML('beforeend', `<g><rect x="40" y="1480" width="1000" height="330" rx="50" fill="#0E3B6E" opacity=".94"/>
-      <rect x="40" y="1480" width="16" height="330" rx="8" fill="#F28C28"/>
-      <text x="540" y="1625" text-anchor="middle" font-size="${Math.min(92, Math.floor(900 / (title[0].length * .5)))}" font-weight="900" fill="#fff" direction="rtl">${title[0]}</text>
-      <text x="540" y="1730" text-anchor="middle" font-size="54" fill="#BFEDEF" direction="ltr">${title[1]}</text></g>`);
-  }, EP.thumbAt, EP.title);
-  const thumbDir = path.join(ROOT, 'miniatures'); fs.mkdirSync(thumbDir, { recursive: true });
-  const thumbV = path.join(thumbDir, `ep${EPN}-1080x1920.jpg`);
-  await page.screenshot({ path: thumbV, type: 'jpeg', quality: 90 });
+  await thumb(page, EP);
   await browser.close();
-  execFileSync(ffmpeg, ['-nostdin', '-y', '-loglevel', 'error', '-i', thumbV, '-filter_complex',
-    '[0]scale=1280:720:force_original_aspect_ratio=increase,crop=1280:720,boxblur=24[b];[0]scale=-1:720[f];[b][f]overlay=(W-w)/2:0', path.join(thumbDir, `ep${EPN}-1280x720.jpg`)]);
-
   // musique originale + assemblage, son normalisé (-14 LUFS)
   const musicDir = path.join(ROOT, 'musique'); fs.mkdirSync(musicDir, { recursive: true });
   const wav = path.join(tmp, `ep${EPN}.wav`);

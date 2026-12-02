@@ -19,6 +19,8 @@ const LIST = [
   { name: 'hourly', url: '/hourly', h: 2400, wait: 9000 },
   { name: 'solunar', url: '/solunar', h: 1600, wait: 7000 },
   { name: 'fishing', url: '/fishing', h: 2800, wait: 9000 },
+  { name: 'fishing-surfcasting', url: '/fishing', h: 1600, wait: 9000, clickHas: 'السيرف' },
+  { name: 'fishing-shore', url: '/fishing', h: 1600, wait: 9000, clickHas: 'الصيد من الشط' },
   { name: 'diving', url: '/diving', h: 3000, wait: 10000 },
   { name: 'swim', url: '/leisure?mode=swim', h: 2200, wait: 9000 },
   { name: 'surf', url: '/leisure?mode=surf', h: 2200, wait: 9000 },
@@ -26,6 +28,7 @@ const LIST = [
   { name: 'map', url: '/map', h: 844, wait: 10000 },
   { name: 'community', url: '/community', h: 2400, wait: 9000 },
   { name: 'mesayed', url: '/mesayed', h: 2000, wait: 6000 },
+  { name: 'season', url: '/mesayed/season', h: 2600, wait: 8000 },
   { name: 'species', url: '/species', h: 2000, wait: 6000 },
   { name: 'species-dorade', url: '/species/dorade-royale', h: 3000, wait: 6000 },
   { name: 'guide-surfcasting', url: '/guide/surfcasting', h: 3000, wait: 6000 },
@@ -52,6 +55,10 @@ const srv = http.createServer((req, res) => {
     if (s.click) {
       await page.evaluate((w) => { const el = [...document.querySelectorAll('[role="button"]')].find((e) => (e.textContent || '').trim() === w); if (el) el.click(); }, s.click);
       await wait(1200);
+    }
+    if (s.clickHas) {
+      const ok = await page.evaluate((w) => { const el = [...document.querySelectorAll('[role="button"],[role="radio"],[role="tab"]')].find((e) => (e.textContent || '').trim().startsWith(w)); if (el) el.click(); return !!el; }, s.clickHas);
+      console.log('  clic', s.clickHas, ok); await wait(2500);
     }
     const len = (await page.evaluate(() => document.body.innerText)).length;
     await page.screenshot({ path: path.join(SHOTS, s.name + '.png') });

@@ -148,3 +148,16 @@ Les 7 épisodes bout à bout (≈ 5 min 30), avec un générique de début et de
 3. **Musique** : vous fournissez un morceau libre de droits, ou boucle synthétique simple ?
 4. **Voix** : voix de synthèse (immédiat) ou vrais comédiens plus tard ?
 5. Ordre de production : je propose de commencer par l'**épisode 4** (sécurité, le plus important), puis 1, 2, 6, 5, 3 et 7.
+
+## 8. Notes de production (2/12/2026)
+
+- Validé par le porteur du projet : scénarios ; pas de personnage féminin (Nadia remplacée par **Karim**, apnéiste formé) ;
+  musique faite par nous ; **pas de voix off** (dialogues en bulles et légendes darija + français).
+- Captures réelles de la branche `ma-ria` le 2/12/2026 à Mohammedia. Les couleurs de risque montrées sont celles
+  affichées ce jour-là : rochers « خطير » (orange), surfcasting faible (vert), bord de mer modéré (jaune),
+  natation et plongée « خطير بزاف » (rouge), clarté de l'eau estimée « مكدر » (trouble, confiance faible).
+- Épisode 3 : les « appâts partagés par les pêcheurs » ne sont pas montrés, l'écran saison de Mesayed est encore vide.
+  Remplacé par le détail des montages du guide (marqués « à valider »). Le guide malin reste un **concept** affiché
+  « فكرة جاية — قريبا / Bientôt », sans aucune recommandation chiffrée.
+- Confidentialité : le pseudo d'un utilisateur réel (observation de plongée) et une publication de la communauté
+  sont floutés dans les captures.

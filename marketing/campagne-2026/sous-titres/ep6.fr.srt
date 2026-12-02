@@ -1,0 +1,47 @@
+1
+00:00:00,800 --> 00:00:03,600
+Les vagues sont belles !
+
+2
+00:00:03,800 --> 00:00:06,300
+Mais moi je veux nager...
+
+3
+00:00:08,400 --> 00:00:11,900
+C'est bien pour toi, pas pour moi !
+
+4
+00:00:12,100 --> 00:00:14,500
+On regarde Lmaria.
+
+5
+00:00:14,800 --> 00:00:19,500
+Surf : houle, période, direction, vent et marée
+
+6
+00:00:19,800 --> 00:00:23,500
+Les prochaines heures
+
+7
+00:00:23,800 --> 00:00:28,100
+Baignade : un autre écran, un autre risque
+
+8
+00:00:28,400 --> 00:00:32,500
+Vagues, température de l'eau, courant et vent
+
+9
+00:00:32,800 --> 00:00:36,700
+Ne jamais se baigner seul
+
+10
+00:00:37,000 --> 00:00:41,300
+Bonnes vagues pour le surf ≠ bonne baignade
+
+11
+00:00:41,900 --> 00:00:46,800
+Je nagerai un autre jour.
+
+12
+00:00:47,600 --> 00:00:51,400
+Lmaria, la mer en toute simplicité. Baignez-vous là où il y a un sauveteur.

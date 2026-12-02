@@ -1,0 +1,323 @@
+1
+00:00:01,200 --> 00:00:05,100
+Aujourd'hui je pêche au spinning !
+
+2
+00:00:05,500 --> 00:00:09,300
+Mais regarde les vagues et le vent !
+
+3
+00:00:11,800 --> 00:00:14,100
+Le vent m'a renvoyé le leurre !
+
+4
+00:00:14,300 --> 00:00:16,500
+Avant de sortir, regarde Lmaria.
+
+5
+00:00:16,800 --> 00:00:21,100
+Vagues : hauteur, période et direction
+
+6
+00:00:21,400 --> 00:00:25,300
+Vent, rafales et direction
+
+7
+00:00:25,600 --> 00:00:29,500
+La marée
+
+8
+00:00:29,800 --> 00:00:34,100
+Surfcasting : risque faible aujourd’hui
+
+9
+00:00:34,400 --> 00:00:38,500
+Pêche du bord : prudence
+
+10
+00:00:38,800 --> 00:00:42,900
+De quoi choisir sa technique et son coin
+
+11
+00:00:43,400 --> 00:00:48,000
+Chaque technique a son moment.
+
+12
+00:00:48,800 --> 00:00:52,400
+Lmaria, la mer en toute simplicité.
+
+13
+00:00:57,830 --> 00:01:01,030
+Tu vas manger aujourd'hui ?
+
+14
+00:01:01,230 --> 00:01:04,930
+Non, qu'ils attendent un peu ! 😂
+
+15
+00:01:05,330 --> 00:01:08,130
+Le poisson a ses heures !
+
+16
+00:01:08,430 --> 00:01:12,930
+Périodes fortes 🐟🐟 et moyennes 🐟
+
+17
+00:01:13,230 --> 00:01:17,330
+Matin et soir : lever et coucher du soleil
+
+18
+00:01:17,630 --> 00:01:21,530
+Calculées avec le soleil et la lune
+
+19
+00:01:21,830 --> 00:01:26,130
+Indice d'activité : faible, modéré ou favorable
+
+20
+00:01:26,430 --> 00:01:30,530
+Une estimation, pas une garantie
+
+21
+00:01:31,130 --> 00:01:35,830
+Cette fois il est venu à l'heure !
+
+22
+00:01:36,630 --> 00:01:40,230
+Lmaria, la mer en toute simplicité. Estimation, pas une garantie.
+
+23
+00:01:41,230 --> 00:01:46,530
+Avec cet appât je vais prendre la dorade !
+
+24
+00:01:46,930 --> 00:01:49,930
+Regarde-moi cet appât ! 😂
+
+25
+00:01:50,330 --> 00:01:53,930
+Chaque poisson a sa façon d'être pêché.
+
+26
+00:01:54,230 --> 00:01:58,330
+Chaque poisson a sa fiche
+
+27
+00:01:58,630 --> 00:02:02,930
+Habitat, alimentation et techniques
+
+28
+00:02:03,230 --> 00:02:07,530
+Montages adaptés — à valider
+
+29
+00:02:07,830 --> 00:02:12,130
+Montages expliqués en schéma
+
+30
+00:02:12,430 --> 00:02:16,730
+Quand l'utiliser et avec quel matériel
+
+31
+00:02:17,130 --> 00:02:24,730
+Bientôt : un guide malin qui proposera appât, hameçon et fil.
+
+32
+00:02:25,230 --> 00:02:30,030
+Il commence à comprendre, celui-là !
+
+33
+00:02:30,830 --> 00:02:34,630
+Lmaria, la mer en toute simplicité. Guide malin : concept à venir.
+
+34
+00:02:35,830 --> 00:02:41,030
+Il y a du poisson aujourd'hui, allez !
+
+35
+00:02:41,630 --> 00:02:46,030
+Tu veux encore pêcher ? Regarde la mer, mon frère !
+
+36
+00:02:47,730 --> 00:02:49,730
+Même elle me dit non !
+
+37
+00:02:49,930 --> 00:02:52,130
+Avant de sortir, regarde Lmaria !
+
+38
+00:02:52,430 --> 00:02:56,730
+La couleur du risque, et pourquoi
+
+39
+00:02:57,030 --> 00:03:00,530
+Orange ou rouge : on ne sort pas
+
+40
+00:03:00,830 --> 00:03:04,530
+Vagues, vent et rafales
+
+41
+00:03:04,830 --> 00:03:08,730
+Période et direction des vagues, heure par heure
+
+42
+00:03:09,030 --> 00:03:12,930
+La marée : montante ou descendante, et quand
+
+43
+00:03:13,230 --> 00:03:17,330
+Avant de partir, regardez les jours suivants
+
+44
+00:03:17,830 --> 00:03:22,230
+La mer ne va pas s’enfuir.
+
+45
+00:03:23,030 --> 00:03:26,630
+Lmaria, la mer en toute simplicité. Calcul Lmaria, pas un avertissement officiel.
+
+46
+00:03:32,630 --> 00:03:36,930
+Tu descends maintenant ? On ne voit même rien !
+
+47
+00:03:37,130 --> 00:03:40,130
+On regarde Lmaria d'abord.
+
+48
+00:03:40,430 --> 00:03:44,530
+Le risque pour la plongée
+
+49
+00:03:44,830 --> 00:03:49,130
+Houle et période, eau, vent et courant
+
+50
+00:03:49,430 --> 00:03:53,330
+Les changements de marée
+
+51
+00:03:53,630 --> 00:03:58,330
+Clarté de l'eau : une estimation, pas une mesure
+
+52
+00:03:58,630 --> 00:04:02,530
+Les observations des plongeurs
+
+53
+00:04:02,830 --> 00:04:06,930
+Ne jamais plonger seul
+
+54
+00:04:07,430 --> 00:04:12,430
+Jamais seul, toujours avec un binôme formé.
+
+55
+00:04:13,230 --> 00:04:17,030
+Lmaria, la mer en toute simplicité. Lmaria ne garantit pas la sécurité.
+
+56
+00:04:17,830 --> 00:04:20,630
+Les vagues sont belles !
+
+57
+00:04:20,830 --> 00:04:23,330
+Mais moi je veux nager...
+
+58
+00:04:25,430 --> 00:04:28,930
+C'est bien pour toi, pas pour moi !
+
+59
+00:04:29,130 --> 00:04:31,530
+On regarde Lmaria.
+
+60
+00:04:31,830 --> 00:04:36,530
+Surf : houle, période, direction, vent et marée
+
+61
+00:04:36,830 --> 00:04:40,530
+Les prochaines heures
+
+62
+00:04:40,830 --> 00:04:45,130
+Baignade : un autre écran, un autre risque
+
+63
+00:04:45,430 --> 00:04:49,530
+Vagues, température de l'eau, courant et vent
+
+64
+00:04:49,830 --> 00:04:53,730
+Ne jamais se baigner seul
+
+65
+00:04:54,030 --> 00:04:58,330
+Bonnes vagues pour le surf ≠ bonne baignade
+
+66
+00:04:58,930 --> 00:05:03,830
+Je nagerai un autre jour.
+
+67
+00:05:04,630 --> 00:05:08,430
+Lmaria, la mer en toute simplicité. Baignez-vous là où il y a un sauveteur.
+
+68
+00:05:09,030 --> 00:05:11,930
+Découvrez Lmaria
+
+69
+00:05:12,230 --> 00:05:15,930
+Accueil : tout sur un seul écran
+
+70
+00:05:16,230 --> 00:05:19,930
+La mer, maintenant
+
+71
+00:05:20,230 --> 00:05:23,930
+Prévisions de la semaine
+
+72
+00:05:24,230 --> 00:05:27,930
+Vagues et vent, heure par heure
+
+73
+00:05:28,230 --> 00:05:31,930
+Les marées
+
+74
+00:05:32,230 --> 00:05:35,930
+Activité des poissons (estimation)
+
+75
+00:05:36,230 --> 00:05:39,930
+Pêche : le risque selon la technique
+
+76
+00:05:40,230 --> 00:05:43,930
+Carte : vagues, vent et courants
+
+77
+00:05:44,230 --> 00:05:47,930
+Communauté : partagez avec les pêcheurs
+
+78
+00:05:48,230 --> 00:05:51,930
+Surf
+
+79
+00:05:52,230 --> 00:05:55,930
+Baignade
+
+80
+00:05:56,230 --> 00:05:59,930
+Plongée et chasse sous-marine
+
+81
+00:06:00,630 --> 00:06:04,630
+Lmaria, la mer en toute simplicité.

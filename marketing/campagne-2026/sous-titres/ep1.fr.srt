@@ -1,0 +1,47 @@
+1
+00:00:01,200 --> 00:00:05,100
+Aujourd'hui je pêche au spinning !
+
+2
+00:00:05,500 --> 00:00:09,300
+Mais regarde les vagues et le vent !
+
+3
+00:00:11,800 --> 00:00:14,100
+Le vent m'a renvoyé le leurre !
+
+4
+00:00:14,300 --> 00:00:16,500
+Avant de sortir, regarde Lmaria.
+
+5
+00:00:16,800 --> 00:00:21,100
+Vagues : hauteur, période et direction
+
+6
+00:00:21,400 --> 00:00:25,300
+Vent, rafales et direction
+
+7
+00:00:25,600 --> 00:00:29,500
+La marée
+
+8
+00:00:29,800 --> 00:00:34,100
+Surfcasting : risque faible aujourd’hui
+
+9
+00:00:34,400 --> 00:00:38,500
+Pêche du bord : prudence
+
+10
+00:00:38,800 --> 00:00:42,900
+De quoi choisir sa technique et son coin
+
+11
+00:00:43,400 --> 00:00:48,000
+Chaque technique a son moment.
+
+12
+00:00:48,800 --> 00:00:52,400
+Lmaria, la mer en toute simplicité.
