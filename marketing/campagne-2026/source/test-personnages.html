@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>Personnages Lmaria</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: #0E3B6E; font-family: 'Segoe UI', Tahoma, sans-serif; color: #fff; }
+  header { height: 210px; display: flex; align-items: center; justify-content: center; gap: 28px; }
+  header .badge { width: 132px; height: 132px; border-radius: 34px; background: #fff; display: flex; align-items: center; justify-content: center; }
+  header .badge img { width: 116px; }
+  header h1 { font-size: 64px; font-weight: 900; line-height: 1; }
+  header p { font-size: 30px; color: #BFEDEF; margin-top: 10px; direction: ltr; text-align: right; }
+  svg { display: block; }
+  .tag { font-weight: 800; }
+</style>
+</head>
+<body>
+<header>
+  <div><h1>شخصيات لمارية</h1><p>Les personnages de Lmaria</p></div>
+  <div class="badge"><img src="logo.png" alt=""></div>
+</header>
+<svg id="s" width="1080" height="1710" viewBox="0 0 1080 1710"></svg>
+<script src="characters.js"></script>
+<script>
+const W = 1080;
+const label = (x, y, ar, fr, sub, w = 290) => `
+  <g transform="translate(${x} ${y})">
+    <rect x="${-w / 2}" y="-34" width="${w}" height="${sub ? 112 : 84}" rx="24" fill="#0E3B6E" opacity=".92"/>
+    <text x="0" y="12" text-anchor="middle" font-size="40" font-weight="900" fill="#fff">${ar}</text>
+    <text x="0" y="50" text-anchor="middle" font-size="24" fill="#BFEDEF" direction="ltr">${fr}</text>
+    ${sub ? `<text x="0" y="84" text-anchor="middle" font-size="22" fill="#F28C28" direction="ltr">${sub}</text>` : ''}
+  </g>`;
+const bubble = (x, y, w, ar, fr, tail) => `
+  <g transform="translate(${x} ${y})">
+    <rect x="${-w / 2}" y="-70" width="${w}" height="140" rx="40" fill="#fff" stroke="#1B2B3A" stroke-width="5"/>
+    <path d="M${tail} 66 l-10 50 l40 -50 z" fill="#fff" stroke="#1B2B3A" stroke-width="5"/>
+    <rect x="${tail - 14}" y="60" width="60" height="12" fill="#fff"/>
+    <text x="0" y="-8" text-anchor="middle" font-size="44" font-weight="900" fill="#0E3B6E">${ar}</text>
+    <text x="0" y="42" text-anchor="middle" font-size="28" fill="#1673B8" direction="ltr">${fr}</text>
+  </g>`;
+let s = `
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7FD3F0"/><stop offset="1" stop-color="#D9F4FA"/></linearGradient>
+    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1673B8"/><stop offset="1" stop-color="#0E3B6E"/></linearGradient>
+    <clipPath id="c1"><rect x="40" y="0" width="1000" height="980" rx="44"/></clipPath>
+    <clipPath id="c2"><rect x="40" y="1010" width="320" height="680" rx="36"/></clipPath>
+    <clipPath id="c3"><rect x="380" y="1010" width="320" height="680" rx="36"/></clipPath>
+    <clipPath id="c4"><rect x="720" y="1010" width="320" height="680" rx="36"/></clipPath>
+  </defs>
+  <g clip-path="url(#c1)">
+    <rect x="0" y="0" width="${W}" height="980" fill="url(#sky)"/>
+    <circle cx="840" cy="140" r="70" fill="#FFD66B"/>
+    <rect x="0" y="380" width="${W}" height="240" fill="url(#sea)"/>
+    <path d="M0 400 q60 -30 120 0 t120 0 t120 0 t120 0 t120 0 t120 0 t120 0 t120 0 t120 0 v20 h-1080 z" fill="#BFEDEF" opacity=".8"/>
+    <path d="M0 600 Q540 560 1080 600 V980 H0 Z" fill="#F1D9A7"/>
+    <g transform="translate(330 850) scale(.8)">${siHamid({ armR: 70, mouth: 'open', look: .6 })}</g>
+    <g transform="translate(760 850) scale(.8)">${simo({ armR: 40, armL: 20, mouth: 'grin', look: -.6 })}</g>
+    ${bubble(330, 170, 520, 'ولكن شوف الموج والريح!', 'Mais regarde les vagues et le vent !', 0)}
+    ${label(330, 910, 'سي حميد', 'Si Hamid · pêcheur prudent', null, 380)}
+    ${label(760, 910, 'سيمو', 'Simo · fan de spinning', null, 380)}
+  </g>
+  <g clip-path="url(#c2)">
+    <rect x="40" y="1010" width="320" height="680" fill="#D9F4FA"/>
+    <rect x="40" y="1300" width="320" height="400" fill="url(#sea)"/>
+    <g transform="translate(200 1560) scale(.56)">${nadia({ armL: 30, armR: 150, mouth: 'smile' })}</g>
+    ${label(200, 1622, 'نادية', 'Nadia · apnéiste')}
+  </g>
+  <g clip-path="url(#c3)">
+    <rect x="380" y="1010" width="320" height="680" fill="#FFF3DD"/>
+    <path d="M380 1440 Q540 1400 700 1440 V1700 H380 Z" fill="#F1D9A7"/>
+    <g transform="translate(590 1560) scale(.56)">${yassine({ armR: 110, mouth: 'grin' })}</g>
+    ${label(540, 1622, 'ياسين', 'Yassine · surfeur')}
+  </g>
+  <g clip-path="url(#c4)">
+    <rect x="720" y="1010" width="320" height="680" fill="#1673B8"/>
+    <rect x="720" y="1010" width="320" height="680" fill="url(#sea)" opacity=".6"/>
+    <circle cx="790" cy="1100" r="10" fill="#BFEDEF" opacity=".7"/><circle cx="820" cy="1060" r="6" fill="#BFEDEF" opacity=".7"/><circle cx="960" cy="1350" r="8" fill="#BFEDEF" opacity=".7"/>
+    <g transform="translate(860 1220) scale(.62)">${fish('loup', { mouth: 'open' })}</g>
+    <g transform="translate(870 1440) scale(.62)">${fish('dorade', { flip: true })}</g>
+    <path d="M720 1600 q40 -40 80 0 t80 0 t80 0 t80 0 V1700 H720 Z" fill="#F1D9A7" opacity=".9"/>
+    ${label(880, 1622, 'الحوت', 'Le loup et la dorade')}
+  </g>`;
+document.getElementById('s').innerHTML = s;
+</script>
+</body>
+</html>
