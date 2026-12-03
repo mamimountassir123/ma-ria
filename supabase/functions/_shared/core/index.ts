@@ -22,3 +22,8 @@ export * from './guides.ts';
 export * from './geocode.ts';
 export * from './public_places.ts';
 export * from './weather.ts';
+export * from './week.ts';
+export * from './search.ts';
+export * from './smart_guide_data.ts';
+export * from './fishing_profiles.ts';
+export * from './smart_guide.ts';

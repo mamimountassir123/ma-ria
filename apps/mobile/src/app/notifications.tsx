@@ -17,9 +17,13 @@ function Inner() {
   return (
     <Screen refreshing={refreshing} onRefresh={load} title={t('alerts.in_app')}>
       {list.length === 0 ? <Empty text={t('alerts.empty')} /> : list.map((n) => (
-        <Card key={n.id} onPress={() => { backend.markNotificationRead(n.id).then(load); if (n.data?.postId) router.push(`/post/${n.data.postId}`); }} style={!n.read_at ? { borderColor: C.ocean } : undefined}>
+        <Card key={n.id} onPress={() => {
+          backend.markNotificationRead(n.id).then(load).catch(() => {});
+          if (n.data?.type === 'message' && n.data.conversation_id) router.push(`/messages/${n.data.conversation_id}`);
+          else if (n.data?.postId) router.push(`/post/${n.data.postId}`);
+        }} style={!n.read_at ? { borderColor: C.ocean } : undefined}>
           <Row style={{ justifyContent: 'space-between' }}>
-            <Badge label={n.kind === 'alert_safety' ? t('alerts.kind_safety') : n.kind === 'alert_preference' ? t('alerts.kind_pref') : n.kind} fg={n.kind === 'alert_safety' ? C.danger : C.ocean} bg={n.kind === 'alert_safety' ? C.dangerBg : C.foam} />
+            <Badge label={n.kind === 'alert_safety' ? t('alerts.kind_safety') : n.kind === 'alert_preference' ? t('alerts.kind_pref') : n.data?.type === 'message' ? t('notif.message') : n.kind} fg={n.kind === 'alert_safety' ? C.danger : C.ocean} bg={n.kind === 'alert_safety' ? C.dangerBg : C.foam} />
             <Muted>{new Date(n.created_at).toLocaleString()}</Muted>
           </Row>
           <Txt style={{ fontWeight: '700', marginTop: 4 }}>{n.title}</Txt>

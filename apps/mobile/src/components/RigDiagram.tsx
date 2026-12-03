@@ -404,6 +404,110 @@ function draw(id: RigDiagramId, t: Tx, lang: string): { h: number; body: React.R
           <Label text={t('rigd.heavy_sinker')} px={X + 10} py={350} tx={200} ty={345} />
         </G>
       ) };
+    // --- Guide malin V2 : montages ajoutés avec leurs sources (smart_guide_data.ts) ---
+    case 'pulley':
+      return { h: 430, body: (
+        <G>
+          <Ground y={380} />
+          <Line x1={X} y1={40} x2={X} y2={150} stroke={LINE} strokeWidth={2.5} />
+          <Swivel x={X} y={160} />
+          <Line x1={X} y1={169} x2={X} y2={300} stroke={LINE} strokeWidth={1.6} />
+          <Snap x={X} y={300} />
+          <Sinker x={X} y={332} />
+          <Path d={`M${X} 151 q60 20 90 120 q10 60 40 90`} fill="none" stroke={SNOOD} strokeWidth={1.8} />
+          <Hook x={X + 130} y={350} size={0.8} />
+          <Label text={t('rigd.main_line')} px={X + 2} py={80} tx={200} ty={70} />
+          <Label text={t('rigd.pulley_swivel')} px={X - 6} py={160} tx={14} ty={130} bold />
+          <Label text={t('rigd.snood')} px={X + 70} py={210} tx={230} ty={190} />
+          <Label text={t('rigd.sinker')} px={X - 12} py={350} tx={14} ty={300} />
+          <SvgText fontFamily={FONT} x={180} y={418} fontSize={12} fontWeight="700" fill={INK} textAnchor="middle">{t('rigd.rock_ground')}</SvgText>
+        </G>
+      ) };
+    case 'high_snood':
+      return { h: 430, body: (
+        <G>
+          <Ground y={380} />
+          <Line x1={X} y1={40} x2={X} y2={330} stroke={LINE} strokeWidth={2.5} />
+          <Bead x={X} y={176} /><Rect x={X - 6} y={184} width={12} height={14} rx={3} fill={METAL} /><Bead x={X} y={206} />
+          <Path d={`M${X + 6} 191 q40 20 60 70`} fill="none" stroke={SNOOD} strokeWidth={1.8} />
+          <Hook x={X + 66} y={262} size={0.9} />
+          <Snap x={X} y={330} />
+          <Sinker x={X} y={360} grapnel />
+          <Label text={t('rigd.main_line')} px={X + 2} py={90} tx={200} ty={80} />
+          <Label text={t('rigd.swivel_beads')} px={X - 6} py={191} tx={14} ty={160} bold />
+          <Label text={t('rigd.bait_above')} px={X + 70} py={280} tx={210} ty={250} bold max={16} />
+          <Label text={t('rigd.grapnel_rough')} px={X - 14} py={392} tx={14} ty={300} />
+        </G>
+      ) };
+    case 'float':
+      return { h: 430, body: (
+        <G>
+          <Path d={`M0 110 q30 -10 60 0 t60 0 t60 0 t60 0 t60 0 t60 0`} fill="none" stroke={LINE} strokeWidth={1.4} />
+          <Ground y={390} />
+          <Line x1={X} y1={30} x2={X} y2={84} stroke={LINE} strokeWidth={1.6} />
+          <Rect x={X - 3} y={76} width={6} height={6} rx={1} fill={INK} />
+          <Path d={`M${X} 86 q-12 14 -9 30 q4 12 9 12 q5 0 9 -12 q3 -16 -9 -30 z`} fill="#FF7043" stroke="#BF360C" strokeWidth={1} />
+          <Line x1={X} y1={128} x2={X} y2={330} stroke={LINE} strokeWidth={1.6} />
+          {[180, 196, 212].map((y) => <Circle key={y} cx={X} cy={y} r={4} fill={LEAD} />)}
+          <Swivel x={X} y={250} />
+          <Hook x={X} y={330} size={0.9} />
+          <DimV x={X - 30} y1={350} y2={385} text="≈ 20 cm" />
+          <Label text={t('rigd.stopfloat')} px={X + 4} py={79} tx={200} ty={50} />
+          <Label text={t('rigd.float')} px={X + 10} py={106} tx={200} ty={100} bold />
+          <Label text={t('rigd.shot')} px={X + 6} py={196} tx={200} ty={185} />
+          <Label text={t('rigd.leader')} px={X + 4} py={290} tx={200} ty={285} />
+          <Label text={t('rigd.depth_set')} px={X + 10} py={360} tx={200} ty={335} bold max={18} />
+        </G>
+      ) };
+    case 'egi':
+      return { h: 400, body: (
+        <G>
+          <Line x1={X} y1={30} x2={X} y2={150} stroke={BRAID} strokeWidth={2} />
+          <Path d={`M${X - 5} 150 l10 4 l-10 4 l10 4 l-10 4`} fill="none" stroke={INK} strokeWidth={1.2} />
+          <Line x1={X} y1={172} x2={X} y2={250} stroke={LINE} strokeWidth={2.5} />
+          <Snap x={X} y={250} />
+          <G transform={`rotate(25 ${X} 290)`}>
+            <Path d={`M${X} 282 q50 -12 90 0 q6 8 0 16 q-40 12 -90 0 z`} fill="#F06292" stroke="#AD1457" strokeWidth={1} />
+            <Circle cx={X + 12} cy={288} r={3} fill={INK} />
+            {[-8, -4, 0, 4, 8].map((d) => <Line key={d} x1={X + 90} y1={290} x2={X + 102} y2={290 + d * 1.4} stroke={METAL} strokeWidth={1.2} />)}
+          </G>
+          <Path d={`M60 330 q30 -60 60 0 q30 60 60 0`} fill="none" stroke={C.ocean} strokeWidth={1.4} strokeDasharray="4 4" />
+          <Label text={t('rigd.braid')} px={X + 2} py={80} tx={200} ty={70} />
+          <Label text={t('rigd.fluoro_leader')} px={X + 2} py={210} tx={200} ty={200} />
+          <Label text={t('rigd.egi')} px={X + 40} py={320} tx={220} ty={270} bold max={14} />
+          <SvgText fontFamily={FONT} x={14} y={380} fontSize={12} fontWeight="700" fill={C.ocean}>{t('rigd.egi_anim')}</SvgText>
+        </G>
+      ) };
+    case 'rotten_bottom':
+      return { h: 430, body: (
+        <G>
+          <Ground y={380} />
+          <Line x1={X} y1={40} x2={X} y2={200} stroke={LINE} strokeWidth={2.5} />
+          <Swivel x={X} y={210} />
+          <Line x1={X} y1={219} x2={X} y2={330} stroke={LINE} strokeWidth={0.8} strokeDasharray="3 2" />
+          <Sinker x={X} y={330} />
+          <Path d={`M${X} 210 q60 30 80 120 q10 30 40 40`} fill="none" stroke={SNOOD} strokeWidth={1.8} />
+          <Hook x={X + 120} y={356} size={0.8} />
+          <Label text={t('rigd.main_line')} px={X + 2} py={90} tx={200} ty={80} />
+          <Label text={t('rigd.weak_link')} px={X - 2} py={270} tx={14} ty={240} bold max={15} />
+          <Label text={t('rigd.snood')} px={X + 72} py={280} tx={230} ty={250} />
+          <Label text={t('rigd.sinker')} px={X - 12} py={350} tx={14} ty={330} />
+        </G>
+      ) };
+    case 'trolling':
+      return { h: 360, body: (
+        <G>
+          <Path d={`M0 90 q30 -6 60 0 t60 0 t60 0 t60 0 t60 0 t60 0`} fill="none" stroke={LINE} strokeWidth={1.4} />
+          <Boat x={20} y={90} />
+          <Line x1={88} y1={72} x2={110} y2={50} stroke={METAL} strokeWidth={2} />
+          <Path d={`M110 50 Q200 120 280 230`} fill="none" stroke={LINE} strokeWidth={1.6} />
+          <Path d={`M280 230 q15 -6 40 0 l8 -6 l0 14 l-8 -6 q-25 8 -40 0 z`} fill="#26A69A" stroke="#00695C" strokeWidth={1} />
+          <Ground y={320} />
+          <DimV x={300} y1={240} y2={318} text="2–5 m" />
+          <SvgText fontFamily={FONT} x={14} y={130} fontSize={12} fontWeight="700" fill={INK}>→ {t('rigd.troll_speed')}</SvgText>
+          <Label text={t('rigd.troll_depth')} px={280} py={230} tx={20} ty={200} bold max={22} />
+        </G>
+      ) };
   }
 }
 

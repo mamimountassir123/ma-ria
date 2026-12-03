@@ -272,6 +272,19 @@ export const SPECIES: Species[] = [
     ['general'],
     ['Pleine eau, près des côtes, en bancs ; peut entrer dans les estuaires.', 'مياه مفتوحة قرب السواحل، في أسراب؛ قد تدخل المصبات.'],
     ['Petits poissons en bancs, calmars et crevettes.', 'أسماك صغيرة في أسراب، كلمار وقمرون.'], false, [], 'fishbase', ACCESSED2),
+
+  // --- Ajoutées le 2026-12-03 (ordre éditorial du Guide malin V2). Habitat / alimentation : FishBase (à confirmer).
+  // Nom arabe : aucun nom arabe standard trouvé dans une source fiable pour la bogue, le barracuda et la
+  // liche → nom scientifique affiché (rien d'inventé). Noms locaux : voir fishing_profiles (guide FAO/INRH).
+  sp('bogue', 'Bogue', 'Boops boops', 'Boops boops', [], ['shore', 'rock_fishing'],
+    ['Plateau ou pélagique côtier sur fonds variés (sable, vase, roches, algues) ; grégaire, monte en surface surtout la nuit.', 'على الرصيف القاري أو قرب السطح فوق قيعان متنوعة؛ يعيش في جماعات ويصعد إلى السطح خاصة ليلا.'],
+    ['Omnivore, se nourrit surtout de crustacés, aussi planctophage.', 'آكل لكل شيء، يتغذى أساسا على القشريات وأيضا على العوالق.'], true, [], 'fishbase', '2026-12-03'),
+  sp('barracuda', 'Barracuda européen', 'Sphyraena sphyraena', 'Sphyraena sphyraena', [], ['shore', 'boat'],
+    ['Pélagique au-dessus de fonds rocheux et sableux, de la côte jusqu\'à 100 m ; les jeunes plus près du fond.', 'سطحي فوق القيعان الصخرية والرملية، من الساحل حتى 100 متر؛ الصغار أقرب إلى القاع.'],
+    ['Surtout des poissons, moins souvent céphalopodes et crustacés.', 'يتغذى أساسا على الأسماك، وبدرجة أقل على رأسيات الأرجل والقشريات.'], true, [], 'fishbase', '2026-12-03'),
+  sp('liche', 'Liche', 'Lichia amia', 'Lichia amia', [], ['shore'],
+    ['Adultes en eaux côtières, y compris les estuaires ; les juvéniles entrent souvent dans les estuaires.', 'البالغون في المياه الساحلية بما فيها المصبات؛ الصغار يدخلون المصبات غالبا.'],
+    ['Surtout des poissons ; les juvéniles préfèrent les crustacés.', 'يتغذى أساسا على الأسماك؛ الصغار يفضلون القشريات.'], true, [], 'fishbase', '2026-12-03'),
 ];
 
 export const speciesById = (id: string) => SPECIES.find((s) => s.id === id) ?? null;

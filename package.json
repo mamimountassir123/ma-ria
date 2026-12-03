@@ -15,7 +15,8 @@
     "build:web": "npm run build:web -w mobile",
     "sync:functions": "rm -rf supabase/functions/_shared/core && cp -r packages/core/src supabase/functions/_shared/core",
     "seed:generate": "node supabase/scripts/generate-seed.ts > supabase/seed.sql",
-    "test:db:lite": "node supabase/tests/run-pglite.mjs"
+    "test:db:lite": "node supabase/tests/run-pglite.mjs",
+    "profiles:generate": "node scripts/generate-fishing-profiles.mjs docs/sources/guide-malin packages/core/src/fishing_profiles_data.ts && npm run sync:functions"
   },
   "type": "module",
   "devDependencies": {

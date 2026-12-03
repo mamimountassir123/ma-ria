@@ -74,6 +74,7 @@ function QuickActions() {
 
 function HomeContent({ f }: { f: MarineForecast }) {
   const { t, lang, place, technique, setTechnique } = useApp();
+  const [advanced, setAdvanced] = useState(false);
   const i = currentHourIndex(f.hours);
   const h = f.hours[i];
   const ctx = { lat: place.lat, lon: place.lon, utcOffsetSeconds: f.utcOffsetSeconds };
@@ -148,8 +149,14 @@ function HomeContent({ f }: { f: MarineForecast }) {
 
       {/* 3. Colour forecast table: the whole week */}
       <Section title={`📊 ${t('home.forecast_week')}`}>
-        <ForecastTable f={f} lat={place.lat} lon={place.lon} technique={technique} stepH={3} fromIndex={i} />
-        <Muted style={{ marginTop: S.xs }}>{t('table.swipe')}</Muted>
+        <ChipRow>
+          <Chip label={t('week.advanced')} active={advanced} onPress={() => setAdvanced(!advanced)} />
+        </ChipRow>
+        <ForecastTable f={f} lat={place.lat} lon={place.lon} technique={technique} stepH={3} fromIndex={i} intel={advanced}
+          onSelect={(k) => router.push(`/week?ts=${f.hours[k].ts}`)} />
+        <Muted style={{ marginTop: S.xs }}>{t('table.swipe')} {t('week.tap_hint')}</Muted>
+        <Gap h={S.sm} />
+        <Button icon="🧭" label={t('week.open')} onPress={() => router.push('/week')} />
         <Gap h={S.sm} />
         <Button kind="secondary" icon="📊" label={t('home.see_all')} onPress={() => router.push('/hourly')} />
       </Section>

@@ -26,7 +26,8 @@ describe('i18n', () => {
     expect(homeKeys.filter((k) => !(k in DICTIONARIES.dar))).toEqual([]);
     expect(t('en', 'risk.high')).toBe('High');
     expect(t('dar', 'profile.export_data')).toBe(t('ar', 'profile.export_data')); // dar → ar fallback
-    expect(t('en', 'profile.export_data')).toBe(t('fr', 'profile.export_data')); // en → fr fallback
+    expect(t('en', 'profile.export_data')).toBe('Export my data'); // profile now translated (03/12/2026)
+    expect(t('en', 'admin.title')).toBe(t('fr', 'admin.title')); // en → fr fallback
     expect(isRTL('dar')).toBe(true);
     expect(isRTL('en')).toBe(false);
     expect(baseLang('dar')).toBe('ar');
@@ -82,9 +83,9 @@ describe('moderation', () => {
 });
 
 describe('species & regulations', () => {
-  it('has the 13 priority species with French + scientific names', () => {
+  it('has the 16 priority species with French + scientific names', () => {
     const pri = SPECIES.filter((s) => s.priority);
-    expect(pri).toHaveLength(13);
+    expect(pri).toHaveLength(16);
     pri.forEach((s) => { expect(s.frName).toBeTruthy(); expect(s.scientificName).toMatch(/^[A-Z][a-z]+ [a-z]+$/); });
   });
   it('every darija name cites at least one source and is not marked verified', () => {
@@ -132,5 +133,15 @@ describe('logbook stats', () => {
     expect(s.avgWaveOnCatch).toBe(1);
     expect(s.byWaveBand['0.5-1']).toBe(1);
     expect(s.byTide.rising).toBe(1);
+  });
+});
+
+import { cleanSearch } from '../src/search.ts';
+describe('member search input (cleanSearch)', () => {
+  it('keeps names in any script and removes filter / LIKE characters', () => {
+    expect(cleanSearch('@mami_99')).toBe('mami_99');
+    expect(cleanSearch('  يوسف  الصياد ')).toBe('يوسف الصياد');
+    expect(cleanSearch(`a,b)%*\\'"(c`)).toBe('abc');
+    expect(cleanSearch('x'.repeat(80)).length).toBe(40);
   });
 });

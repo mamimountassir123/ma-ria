@@ -183,6 +183,8 @@ export interface Backend {
   myRoles(): Promise<Role[]>;
   // profiles
   getProfile(id: string): Promise<Profile | null>;
+  /** Members whose username or display name contains `query` (≥ 2 characters); suspended accounts excluded. */
+  searchProfiles(query: string): Promise<Profile[]>;
   updateMyProfile(p: Partial<Profile>): Promise<void>;
   getStats(id: string): Promise<ProfileStats>;
   followState(id: string): Promise<'none' | 'pending' | 'accepted'>;

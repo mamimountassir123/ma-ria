@@ -3,7 +3,7 @@
  * by a permanent banner. Everything lives in memory (lost on reload). Marine data are NOT
  * simulated: they always come from Open-Meteo.
  */
-import { SPECIES, REGULATION_SEED, CALENDAR_SEED, type Lang, type RegulationRecord, type CalendarEntry, publicLocation, matchesSpot, validateSpot, type BBox, type FishingSeason, normalizePhone, isValidOtp, isValidEmail, isValidEmailOtp } from '@bhar/core';
+import { cleanSearch, SPECIES, REGULATION_SEED, CALENDAR_SEED, type Lang, type RegulationRecord, type CalendarEntry, publicLocation, matchesSpot, validateSpot, type BBox, type FishingSeason, normalizePhone, isValidOtp, isValidEmail, isValidEmailOtp } from '@bhar/core';
 import type {
   AppNotification, Backend, CatchEntry, Comment, Conversation, DataSource, FeedFilters, Group, Message, NewObservation, NewPost,
   OAuthProvider, OAuthResult, Observation, Post, Profile, ProfileStats, Report, ReportReason, Role, Session, Spot, StoredAlertRule,
@@ -135,6 +135,12 @@ export class DemoBackend implements Backend {
 
   // profiles
   async getProfile(pid: string) { const p = this.profiles.find((x) => x.id === pid) ?? null; return p && this.session && this.blocked(p.id, this.session.userId) ? null : p; }
+  async searchProfiles(query: string) {
+    const q = cleanSearch(query).toLowerCase();
+    if (q.length < 2) return [];
+    return this.profiles.filter((p) => !p.is_suspended && !(this.session && this.blocked(p.id, this.session.userId))
+      && (p.username.toLowerCase().includes(q) || (p.display_name ?? '').toLowerCase().includes(q))).slice(0, 20);
+  }
   async updateMyProfile(p: Partial<Profile>) { Object.assign(this.profiles.find((x) => x.id === this.me())!, p, { id: this.me() }); }
   async getStats(pid: string): Promise<ProfileStats> {
     return { followers: this.follows.filter((f) => f.b === pid && f.status === 'accepted').length, following: this.follows.filter((f) => f.a === pid && f.status === 'accepted').length, posts: this.posts.filter((p) => p.author_id === pid && !p.is_removed).length };

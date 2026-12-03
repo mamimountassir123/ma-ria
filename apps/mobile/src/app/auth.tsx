@@ -26,6 +26,16 @@ export default function Auth() {
   const [msg, setMsg] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  // "Resend the code": Supabase refuses a new code within 60 s (max_frequency), so the button waits.
+  const RESEND_S = 60;
+  const [resendAt, setResendAt] = useState(0);
+  const [nowTick, setNowTick] = useState(Date.now());
+  useEffect(() => {
+    if (!resendAt || nowTick >= resendAt) return;
+    const id = setInterval(() => setNowTick(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, [resendAt, nowTick]);
+  const resendLeft = Math.max(0, Math.ceil((resendAt - nowTick) / 1000));
   const [countryId, setCountryId] = useState('MA');
   const country = phoneCountryById(countryId) ?? PHONE_COUNTRIES[0];
   const countryName = (c: (typeof PHONE_COUNTRIES)[number]) => (baseLang(lang) === 'ar' ? c.name.ar : lang === 'en' ? c.name.en : c.name.fr);
@@ -40,6 +50,9 @@ export default function Auth() {
     if (/error sending .*email/i.test(m)) return setErr(t('auth.email_send_failed'));
     if (/provider is not enabled|unsupported provider/i.test(m)) return setErr(t('auth.provider_disabled'));
     if (/token has expired|invalid.*(otp|token)/i.test(m)) return setErr(t('auth.code_wrong'));
+    if (/only request this after|security purposes|over_request_rate|rate limit/i.test(m)) return setErr(t('auth.too_soon'));
+    if (/invalid login credentials/i.test(m)) return setErr(t('auth.invalid_credentials'));
+    if (/email not confirmed/i.test(m)) return setErr(t('auth.email_not_confirmed'));
     setErr(m);
   };
   const run = async (fn: () => Promise<void>) => {
@@ -74,7 +87,16 @@ export default function Auth() {
     if (!isValidEmail(e)) throw new Error('auth.email_invalid');
     await backend.sendEmailOtp(e, lang);
     setEmailSentTo(e); setCode('');
+    setResendAt(Date.now() + RESEND_S * 1000); setNowTick(Date.now());
     setMsg(t('auth.email_code_sent', { email: e }));
+  });
+
+  const resendEmailCode = () => run(async () => {
+    if (!emailSentTo || resendLeft > 0) return;
+    await backend.sendEmailOtp(emailSentTo, lang);
+    setCode('');
+    setResendAt(Date.now() + RESEND_S * 1000); setNowTick(Date.now());
+    setMsg(t('auth.resent', { email: emailSentTo }));
   });
 
   const verifyEmailCode = () => run(async () => {
@@ -170,6 +192,10 @@ export default function Auth() {
               {feedback}
               <Button label={t('auth.verify')} onPress={verifyEmailCode} disabled={busy} />
               <Gap h={S.sm} />
+              <Button
+                label={resendLeft > 0 ? t('auth.resend_in', { s: resendLeft }) : t('auth.resend')}
+                kind="secondary" small onPress={resendEmailCode} disabled={busy || resendLeft > 0} />
+              <Gap h={S.xs} />
               <Button label={t('auth.change_email')} kind="ghost" small onPress={() => switchMode('code')} disabled={busy} />
             </>
           )}

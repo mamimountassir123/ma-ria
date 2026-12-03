@@ -11,7 +11,7 @@ export type GuideId = 'spinning' | 'surfcasting' | 'boat';
 export interface GuideText { fr: string; ar: string }
 export interface GuideSource { id: string; title: string; url: string; accessed: string }
 export interface GuideItem { text: GuideText; sources: string[] }
-export type RigDiagramId = 'vertical_jig' | 'slow_jig' | 'boat_cast' | 'braid_leader' | 'jighead' | 'texas' | 'hardbait' | 'metal_jig' | 'sliding' | 'paternoster' | 'clipots' | 'self_hooking' | 'shock_leader';
+export type RigDiagramId = 'pulley' | 'high_snood' | 'float' | 'egi' | 'rotten_bottom' | 'trolling' | 'vertical_jig' | 'slow_jig' | 'boat_cast' | 'braid_leader' | 'jighead' | 'texas' | 'hardbait' | 'metal_jig' | 'sliding' | 'paternoster' | 'clipots' | 'self_hooking' | 'shock_leader';
 
 export interface GuideRig {
   name: GuideText;

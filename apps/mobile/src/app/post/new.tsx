@@ -45,6 +45,18 @@ function Inner() {
     const clean = await Promise.all(r.assets.map(reencodePhoto));
     setMedia([...media, ...clean.map((c) => ({ uri: c.uri, kind: 'image' as const, mime: c.mime }))].slice(0, 4));
   };
+  // Camera: same re-encoding (drops GPS metadata) as photos from the gallery.
+  const shoot = async () => {
+    setErr(null);
+    try {
+      const perm = await ImagePicker.requestCameraPermissionsAsync();
+      if (!perm.granted) { setErr(t('post.camera_denied')); return; }
+      const r = await ImagePicker.launchCameraAsync({ mediaTypes: ['images'], quality: 0.75, exif: false });
+      if (r.canceled) return;
+      const clean = await Promise.all(r.assets.map(reencodePhoto));
+      setMedia([...media, ...clean.map((c) => ({ uri: c.uri, kind: 'image' as const, mime: c.mime }))].slice(0, 4));
+    } catch (e) { setErr((e as Error).message); }
+  };
   const useGps = async () => {
     const { status } = await Location.requestForegroundPermissionsAsync();
     if (status !== 'granted') return;
@@ -108,7 +120,8 @@ function Inner() {
       {vis === 'exact' ? <Muted style={{ color: C.warn, marginBottom: S.sm }}>{t('post.exact_warning')}</Muted> : null}
       <Switch label={t('community.delay_publish')} value={delay} onChange={setDelay} />
       <Row style={{ gap: S.sm, marginVertical: S.sm }}>
-        <Button small kind="ghost" label={`🖼 ${t('ui.media')}`} onPress={pick} />
+        <Button small kind="ghost" label={t('post.camera')} onPress={shoot} disabled={media.length >= 4} />
+        <Button small kind="ghost" label={t('post.gallery')} onPress={pick} disabled={media.length >= 4} />
         {media.map((m) => m.kind === 'image' ? <Image key={m.uri} source={{ uri: m.uri }} style={{ width: 54, height: 54, borderRadius: 6 }} /> : <Txt key={m.uri}>🎬</Txt>)}
       </Row>
       {err ? <Txt style={{ color: C.danger }}>{err}</Txt> : null}

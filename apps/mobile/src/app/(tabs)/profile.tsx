@@ -21,7 +21,7 @@ export default function ProfileTab() {
         <Card>
           <H2>{profile?.display_name ?? profile?.username ?? '…'}</H2>
           <Muted>@{profile?.username} · {session.email}</Muted>
-          {roles.length ? <Row style={{ gap: 6, marginTop: 4 }}>{roles.map((r) => <Badge key={r} label={r} fg={C.white} bg={C.deep} />)}</Row> : null}
+          {roles.length ? <Row style={{ gap: 6, marginTop: 4 }}>{roles.map((r) => <Badge key={r} label={t('role.' + r)} fg={C.white} bg={C.deep} />)}</Row> : null}
           <Gap h={S.sm} />
           <Row>
             <Stat label={t('profile.followers')} value={String(stats?.followers ?? 0)} />
@@ -46,7 +46,7 @@ export default function ProfileTab() {
       </Card>
       {session ? <Button kind="ghost" label={t('profile.sign_out')} onPress={() => backend.signOut()} /> : null}
       <Gap />
-      <Muted style={{ fontSize: 11, textAlign: 'center' }}>{t('app.name')} — {t('app.slogan')} · Données marines : Open-Meteo (CC BY 4.0) · Cartes : © OpenStreetMap</Muted>
+      <Muted style={{ fontSize: 11, textAlign: 'center' }}>{t('app.name')} — {t('app.slogan')} · {t('profile.credits')}</Muted>
     </Screen>
   );
 }

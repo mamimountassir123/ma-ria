@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
-import { Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { assessSafety, compass, currentHourIndex, feedingAt, feedingForDay, formatLocalDate, type MarineForecast, type Technique } from '@bhar/core';
+import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { assessSafety, compass, currentHourIndex, feedingAt, feedingForDay, formatLocalDate, slotIndicators, WEEK_ACTIVITIES, type MarineForecast, type SlotIndicators, type Technique } from '@bhar/core';
 import { Arrow } from '@/components/charts';
 import { LIGHT, riskLight } from '@/components/ui';
 import { useApp } from '@/lib/app-context';
@@ -12,10 +12,11 @@ const HEAD = 30;
 const LABEL_W = 96;
 const NOW_BG = '#E6F1FD';
 const ZEBRA = '#F8FBFD';
+const SEL_BG = '#FFF4D6';
 
 const n = (v: number | null | undefined, d = 0) => (v == null ? '—' : v.toFixed(d));
 
-type Col = { i: number; h: MarineForecast['hours'][number]; date: string; risk: ReturnType<typeof assessSafety>['level']; feed: ReturnType<typeof feedingAt>; prevSea: number | null };
+type Col = { i: number; h: MarineForecast['hours'][number]; date: string; risk: ReturnType<typeof assessSafety>['level']; feed: ReturnType<typeof feedingAt>; prevSea: number | null; x: SlotIndicators | null };
 type RowDef = {
   key: string; icon: string; label: string; unit?: string; groupEnd?: boolean;
   render: (c: Col) => React.ReactNode; a11y?: (c: Col) => string;
@@ -35,8 +36,13 @@ function Pill({ text, bg, fg }: { text: string; bg: string; fg: string }) {
  * (snaps on columns). Fixed label column with icon + name + unit, day pills, "now" column
  * highlighted, values shown as soft coloured pills. The risk row comes from the safety engine.
  */
-export function ForecastTable({ f, lat, lon, technique, stepH = 3, fromIndex = 0, maxCols }: {
+export function ForecastTable({ f, lat, lon, technique, stepH = 3, fromIndex = 0, maxCols, intel = false, onSelect, selected }: {
   f: MarineForecast; lat: number; lon: number; technique: Technique; stepH?: number; fromIndex?: number; maxCols?: number;
+  /** Adds the 7-day marine indicators (energy, wavelength, steepness, current, clarity, difficulty, confidence). */
+  intel?: boolean;
+  /** Tap on a column → index of that hour (details). */
+  onSelect?: (index: number) => void;
+  selected?: number;
 }) {
   const { t, lang } = useApp();
   const nowIdx = currentHourIndex(f.hours);
@@ -54,11 +60,12 @@ export function ForecastTable({ f, lat, lon, technique, stepH = 3, fromIndex = 0
         risk: assessSafety(f.hours, i, technique).level,
         feed: feedingAt(h.ts, feedCache.get(date)!.periods, stepH * 3600000),
         prevSea: f.hours[i - 1]?.seaLevel ?? null,
+        x: intel ? slotIndicators(f, i) : null,
       });
       if (maxCols && out.length >= maxCols) break;
     }
     return out;
-  }, [f, lat, lon, technique, stepH, fromIndex, maxCols]);
+  }, [f, lat, lon, technique, stepH, fromIndex, maxCols, intel]);
 
   const label = (k: string) => t(k).replace(/\s*(km\/h|°C|\bm\b|\bs\b|كم\/س|م|ث)$/u, '');
   const dirCell = (deg: number | null, color: string) => (
@@ -107,6 +114,28 @@ export function ForecastTable({ f, lat, lon, technique, stepH = 3, fromIndex = 0
       a11y: (c) => t('risk.' + c.risk),
     },
   ];
+  if (intel) {
+    const dot = (lvl: string) => {
+      const l = LIGHT[riskLight(lvl)];
+      return <View style={[s.riskPill, { backgroundColor: l.bg, borderColor: l.fg }]}><View style={[s.riskDot, { backgroundColor: l.fg }]} /></View>;
+    };
+    const CLAR: Record<string, string> = { good: '🟢', moderate: '🟡', turbid: '🟤', unavailable: '·' };
+    const CONF: Record<string, string> = { high: '●●●', medium: '●●○', low: '●○○' };
+    rows.push(
+      { key: 'energy', icon: '⚡', label: t('week.row.energy'), unit: 'kW/m', render: (c) => <Text style={s.val}>{n(c.x?.waveEnergy, 1)}</Text> },
+      { key: 'length', icon: '📏', label: t('week.row.length'), unit: 'm', render: (c) => <Text style={s.val}>{n(c.x?.wavelength)}</Text> },
+      { key: 'steep', icon: '📐', label: t('week.row.steep'), unit: 'H/L', groupEnd: true, render: (c) => <Text style={s.small}>{c.x?.steepness ? `1/${Math.round(1 / c.x.steepness)}` : '—'}</Text> },
+      { key: 'cur', icon: '🌀', label: t('week.row.current'), unit: 'km/h', render: (c) => <Text style={s.val}>{n(c.x?.currentSpeed, 1)}</Text> },
+      { key: 'cdir', icon: '➡️', label: t('week.row.cdir'), groupEnd: true, render: (c) => dirCell(c.x?.currentDirection ?? null, C.deep), a11y: (c) => compass(c.x?.currentDirection ?? null, lang) },
+      { key: 'clar', icon: '💧', label: t('week.row.clarity'), groupEnd: true, render: (c) => <Text style={{ fontSize: 15 }}>{CLAR[c.x?.clarity.level ?? 'unavailable']}</Text>, a11y: (c) => t('clarity.level.' + (c.x?.clarity.level ?? 'unavailable')) },
+      ...WEEK_ACTIVITIES.map((a, k): RowDef => ({
+        key: 'd_' + a, icon: ({ rock_fishing: '🪨', boat: '🚤', diving: '🤿', swimming: '🏊' } as const)[a], label: t('week.act.' + a),
+        groupEnd: k === WEEK_ACTIVITIES.length - 1,
+        render: (c) => dot(c.x?.difficulty[a] ?? 'unknown'), a11y: (c) => t('risk.' + (c.x?.difficulty[a] ?? 'unknown')),
+      })),
+      { key: 'conf', icon: '📶', label: t('week.row.conf'), render: (c) => <Text style={s.small}>{CONF[c.x?.confidence ?? 'low']}</Text>, a11y: (c) => t('week.conf.' + (c.x?.confidence ?? 'low')) },
+    );
+  }
 
   const days = cols.reduce<{ date: string; n: number }[]>((g, c) => {
     if (g.length && g[g.length - 1].date === c.date) g[g.length - 1].n++;
@@ -152,10 +181,11 @@ export function ForecastTable({ f, lat, lon, technique, stepH = 3, fromIndex = 0
               const isNow = c.i === nowIdx;
               const first = k > 0 && cols[k - 1].date !== c.date;
               return (
-                <View key={c.i} style={[s.hourCell, isNow && { backgroundColor: NOW_BG }, first && s.dayStart]}>
+                <Pressable key={c.i} disabled={!onSelect} onPress={() => onSelect?.(c.i)} accessibilityRole={onSelect ? 'button' : undefined}
+                  style={[s.hourCell, isNow && { backgroundColor: NOW_BG }, c.i === selected && s.selCell, first && s.dayStart]}>
                   <Text style={[s.hourText, isNow && { color: C.ocean }]}>{c.h.time.slice(11, 13)}h</Text>
                   {isNow ? <Text style={s.nowText} numberOfLines={1}>{t('tidec.now')}</Text> : null}
-                </View>
+                </Pressable>
               );
             })}
           </View>
@@ -165,10 +195,10 @@ export function ForecastTable({ f, lat, lon, technique, stepH = 3, fromIndex = 0
                 const isNow = c.i === nowIdx;
                 const first = k > 0 && cols[k - 1].date !== c.date;
                 return (
-                  <View key={c.i} accessible={!!r.a11y} accessibilityLabel={r.a11y?.(c)}
-                    style={[s.cell, { backgroundColor: isNow ? NOW_BG : rowBg(rk) }, r.groupEnd && s.groupEnd, first && s.dayStart]}>
+                  <Pressable key={c.i} disabled={!onSelect} onPress={() => onSelect?.(c.i)} accessible={!!r.a11y} accessibilityLabel={r.a11y?.(c)}
+                    style={[s.cell, { backgroundColor: c.i === selected ? SEL_BG : isNow ? NOW_BG : rowBg(rk) }, r.groupEnd && s.groupEnd, first && s.dayStart]}>
                     {r.render(c)}
-                  </View>
+                  </Pressable>
                 );
               })}
             </View>
@@ -219,6 +249,8 @@ const s = StyleSheet.create({
   nowText: { fontSize: 9, fontWeight: '800', color: C.ocean },
   cell: { width: COL, height: ROW, alignItems: 'center', justifyContent: 'center' },
   val: { fontSize: 14, fontWeight: '800', color: C.text },
+  small: { fontSize: 11, fontWeight: '800', color: C.text },
+  selCell: { backgroundColor: SEL_BG },
   empty: { color: '#C5D2DD', fontSize: 16 },
   pill: { minWidth: 38, height: 26, paddingHorizontal: 6, borderRadius: 13, alignItems: 'center', justifyContent: 'center' },
   pillText: { fontSize: 13, fontWeight: '800' },
