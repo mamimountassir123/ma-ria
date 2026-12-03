@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
-import { View } from 'react-native';
-import { Stack } from 'expo-router';
+import { Platform, View } from 'react-native';
+import { Stack, router } from 'expo-router';
+import * as Notifications from 'expo-notifications';
 import * as SplashScreen from 'expo-splash-screen';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
@@ -19,6 +20,16 @@ function Root() {
     // Demo / no-server fallback: evaluate alert rules on-device (server job does it in production)
     if (backend.mode === 'demo') evaluateRulesLocally(backend, lang).catch(() => {});
   }, [session, backend, lang]);
+  // Tapping a push notification: a message opens its conversation.
+  useEffect(() => {
+    if (Platform.OS === 'web') return;
+    const open = (data: Record<string, unknown> | undefined) => {
+      if (data?.type === 'message' && typeof data.conversation_id === 'string') router.push(`/messages/${data.conversation_id}`);
+    };
+    const sub = Notifications.addNotificationResponseReceivedListener((r) => open(r.notification.request.content.data as Record<string, unknown>));
+    Notifications.getLastNotificationResponseAsync().then((r) => { if (r) open(r.notification.request.content.data as Record<string, unknown>); }).catch(() => {});
+    return () => sub.remove();
+  }, []);
   if (!ready) return <View style={{ flex: 1, backgroundColor: C.deep }} />;
   return (
     // `direction` flips every flex row instantly (Android, iOS, Web) — full RTL without app restart
@@ -43,7 +54,9 @@ function Root() {
         <Stack.Screen name="observation/new" options={{ title: t('community.new_observation') }} />
         <Stack.Screen name="group/[id]" options={{ title: t('community.groups') }} />
         <Stack.Screen name="group/new" options={{ title: t('community.create_group') }} />
+        <Stack.Screen name="user/search" options={{ title: t('usersearch.title') }} />
         <Stack.Screen name="user/[id]" options={{ title: t('profile.title') }} />
+        <Stack.Screen name="week" options={{ title: t('week.title') }} />
         <Stack.Screen name="messages/index" options={{ title: t('community.messages') }} />
         <Stack.Screen name="messages/[id]" options={{ title: t('community.messages') }} />
         <Stack.Screen name="settings" options={{ title: t('profile.privacy') }} />
@@ -55,6 +68,7 @@ function Root() {
         <Stack.Screen name="mesayed/[id]" options={{ title: t('spots.title') }} />
         <Stack.Screen name="mesayed/new" options={{ title: t('spots.add') }} />
         <Stack.Screen name="mesayed/season" options={{ title: t('season.title') }} />
+        <Stack.Screen name="smart-guide" options={{ title: t('sg.title') }} />
         <Stack.Screen name="guide/[id]" options={{ title: t('fish.guides') }} />
       </Stack>
     </View>

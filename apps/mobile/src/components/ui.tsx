@@ -202,22 +202,38 @@ export function LinkRow({ label, icon, onPress, sub }: { label: string; icon?: s
 }
 
 /** The four interface languages, written in their own script so anyone can find theirs. */
+/** Language choice as a drop-down list: the current language, then the list opens on tap. */
 export function LanguagePicker() {
   const { lang, setLang, t } = useApp();
+  const [open, setOpen] = React.useState(false);
+  const current = LANGS.find((l) => l.id === lang) ?? LANGS[0];
   return (
     <View accessibilityLabel={t('lang.title')}>
-      <Row style={{ gap: S.sm }}>
-        {LANGS.map((l) => (
-          <Pressable
-            key={l.id}
-            onPress={() => setLang(l.id)}
-            accessibilityRole="button"
-            accessibilityState={{ selected: lang === l.id }}
-            style={[st.langBtn, lang === l.id && st.langBtnActive]}>
-            <Text style={[st.langText, lang === l.id && { color: C.white }]}>{l.label}</Text>
-          </Pressable>
-        ))}
-      </Row>
+      <Pressable
+        onPress={() => setOpen(!open)}
+        accessibilityRole="combobox"
+        accessibilityState={{ expanded: open }}
+        accessibilityLabel={`${t('lang.title')} : ${current.label}`}
+        style={st.langSelect}>
+        <Text style={{ fontSize: 18 }}>🌐</Text>
+        <Text style={[st.langText, { flex: 1 }]}>{current.label}</Text>
+        <Text style={st.langCaret}>{open ? '▴' : '▾'}</Text>
+      </Pressable>
+      {open ? (
+        <View style={st.langList} accessibilityRole="menu">
+          {LANGS.map((l, k) => (
+            <Pressable
+              key={l.id}
+              onPress={() => { setLang(l.id); setOpen(false); }}
+              accessibilityRole="menuitem"
+              accessibilityState={{ selected: lang === l.id }}
+              style={({ pressed }) => [st.langItem, k > 0 && st.langItemSep, lang === l.id && st.langItemActive, pressed && { backgroundColor: C.foam }]}>
+              <Text style={[st.langText, { flex: 1 }, lang === l.id && { color: C.ocean }]}>{l.label}</Text>
+              {lang === l.id ? <Text style={[st.langText, { color: C.ocean }]}>✓</Text> : null}
+            </Pressable>
+          ))}
+        </View>
+      ) : null}
     </View>
   );
 }
@@ -309,8 +325,12 @@ export function ActionTile({ icon, label, onPress, color = C.ocean }: { icon: st
 }
 
 export const st = StyleSheet.create({
-  langBtn: { minHeight: 44, minWidth: 72, paddingHorizontal: S.md, borderRadius: R.sm, borderWidth: 2, borderColor: C.border, backgroundColor: C.card, alignItems: 'center', justifyContent: 'center' },
-  langBtnActive: { backgroundColor: C.ocean, borderColor: C.ocean },
+  langSelect: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: S.sm, paddingHorizontal: S.md, borderRadius: R.sm, borderWidth: 2, borderColor: C.border, backgroundColor: C.card },
+  langCaret: { fontSize: 16, fontWeight: '900', color: C.muted },
+  langList: { marginTop: 4, borderRadius: R.sm, borderWidth: 1, borderColor: C.border, backgroundColor: C.card, overflow: 'hidden' },
+  langItem: { minHeight: 48, flexDirection: 'row', alignItems: 'center', paddingHorizontal: S.md },
+  langItemSep: { borderTopWidth: 1, borderTopColor: C.border },
+  langItemActive: { backgroundColor: '#E6F1FD' },
   langText: { fontSize: 16, fontWeight: '700', color: C.text },
   infoBtn: { alignSelf: 'flex-start', minHeight: 40, justifyContent: 'center', paddingHorizontal: S.md, borderRadius: 999, backgroundColor: C.foam },
   infoBtnText: { fontSize: 15, fontWeight: '700', color: C.ocean },

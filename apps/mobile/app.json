@@ -2,7 +2,7 @@
   "expo": {
     "name": "Lmaria",
     "slug": "bhar",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "bhar",
@@ -13,7 +13,8 @@
       "supportsTablet": true,
       "infoPlist": {
         "NSLocationWhenInUseUsageDescription": "Lmaria utilise votre position uniquement si vous choisissez de l'associer à une publication ou une observation.",
-        "NSPhotoLibraryUsageDescription": "Lmaria accède à vos photos pour publier vos prises."
+        "NSPhotoLibraryUsageDescription": "Lmaria accède à vos photos pour publier vos prises.",
+        "NSCameraUsageDescription": "Lmaria utilise l'appareil photo uniquement quand vous prenez une photo à publier."
       }
     },
     "android": {
@@ -66,7 +67,7 @@
         {
           "photosPermission": "Lmaria accède à vos photos pour publier vos prises.",
           "microphonePermission": false,
-          "cameraPermission": false
+          "cameraPermission": "Lmaria utilise l'appareil photo uniquement quand vous prenez une photo à publier."
         }
       ]
     ],

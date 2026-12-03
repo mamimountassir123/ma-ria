@@ -30,6 +30,9 @@ for (const f of fs.readdirSync(path.join(ROOT, 'migrations')).sort()) {
 await run('seed.sql', 'seed.sql');
 await run('mesayed_tests.sql', 'tests/mesayed_tests.sql');
 await run('team_tests.sql', 'tests/team_tests.sql');
+await run('message_notifications_tests.sql', 'tests/message_notifications_tests.sql');
+await run('rollback notifications messages', 'rollbacks/20261203000001_message_notifications.down.sql');
+await run('réapplication notifications messages', 'migrations/20261203000001_message_notifications.sql');
 await run('rollback équipe', 'rollbacks/20261125000001_team_profiles.down.sql');
 await run('réapplication équipe', 'migrations/20261125000001_team_profiles.sql');
 await run('rollback Mesayed', 'rollbacks/20261120000001_mesayed.down.sql');

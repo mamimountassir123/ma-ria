@@ -5,6 +5,15 @@ import { buildMapHtml } from '../src/components/mapHtml';
 const login = async () => { const b = new DemoBackend(); await b.signIn('test@bhar.ma', 'motdepasse'); return b; };
 
 describe('DemoBackend (mode démo)', () => {
+  it('searches members by name or @username (2 letters minimum)', async () => {
+    const b = new DemoBackend();
+    expect(await b.searchProfiles('h')).toEqual([]);
+    expect((await b.searchProfiles('@demo_has')).map((p) => p.username)).toEqual(['demo_hassan']);
+    expect((await b.searchProfiles('HASSAN')).map((p) => p.username)).toEqual(['demo_hassan']);
+    expect((await b.searchProfiles('demo')).length).toBe(2);
+    expect(await b.searchProfiles('%,(')).toEqual([]);
+  });
+
   it('requires a session for personal data', async () => {
     const b = new DemoBackend();
     await expect(b.listCatches()).rejects.toThrow('auth.required');

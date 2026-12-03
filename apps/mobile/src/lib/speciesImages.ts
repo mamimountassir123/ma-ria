@@ -35,6 +35,9 @@ const LOCAL: Record<string, ImageSourcePropType> = {
   'mulet': require('../../assets/species/mulet.jpg'),
   'saupe': require('../../assets/species/saupe.jpg'),
   'bonite': require('../../assets/species/bonite.jpg'),
+  'bogue': require('../../assets/species/bogue.jpg'),
+  'barracuda': require('../../assets/species/barracuda.jpg'),
+  'liche': require('../../assets/species/liche.jpg'),
 };
 
 export function speciesImage(id: string, fallbackUrl?: string | null): ImageSourcePropType | null {

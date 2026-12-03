@@ -69,6 +69,7 @@ export default function Community() {
       <Row style={{ justifyContent: 'space-between', marginBottom: S.sm }}>
         <Text style={s.h1}>👥 {t('tab.community')}</Text>
         <Row style={{ gap: S.xs }}>
+          <Pressable onPress={() => router.push('/user/search')} accessibilityRole="button" accessibilityLabel={t('usersearch.title')} style={s.iconBtn}><Text style={{ fontSize: 24 }}>🔎</Text></Pressable>
           <Pressable onPress={go('/messages')} accessibilityRole="button" accessibilityLabel={t('community.messages')} style={s.iconBtn}><Text style={{ fontSize: 24 }}>✉️</Text></Pressable>
           <Pressable onPress={() => router.push('/notifications')} accessibilityRole="button" accessibilityLabel={t('alerts.in_app')} style={s.iconBtn}><Text style={{ fontSize: 24 }}>🔔</Text></Pressable>
         </Row>
@@ -100,11 +101,13 @@ export default function Community() {
           </View>
 
           {/* simple scope chips; everything else under "Filter" */}
+          {/* One choice only in this row: "Plongée" is a shortcut for the spearfishing filter, so it is
+              exclusive with All / Following / Saved and "All" clears it (it used to stay stuck). */}
           <ChipRow>
-            <Chip label={`🌍 ${t('common.all')}`} active={scope === 'all'} onPress={() => setScope('all')} />
-            <Chip label={`⭐ ${t('profile.following')}`} active={scope === 'following'} onPress={() => setScope('following')} />
-            <Chip label={`🔖 ${t('community.saved')}`} active={scope === 'saved'} onPress={() => setScope('saved')} />
-            <Chip label={'🤿 ' + t('community.divers')} active={technique === 'spearfishing'} onPress={() => setTechnique(technique === 'spearfishing' ? null : 'spearfishing')} />
+            <Chip label={`🌍 ${t('common.all')}`} active={scope === 'all' && technique !== 'spearfishing'} onPress={() => { setScope('all'); if (technique === 'spearfishing') setTechnique(null); }} />
+            <Chip label={`⭐ ${t('profile.following')}`} active={scope === 'following' && technique !== 'spearfishing'} onPress={() => { setScope('following'); if (technique === 'spearfishing') setTechnique(null); }} />
+            <Chip label={`🔖 ${t('community.saved')}`} active={scope === 'saved' && technique !== 'spearfishing'} onPress={() => { setScope('saved'); if (technique === 'spearfishing') setTechnique(null); }} />
+            <Chip label={'🤿 ' + t('community.divers')} active={technique === 'spearfishing'} onPress={() => { if (technique === 'spearfishing') setTechnique(null); else { setTechnique('spearfishing'); setScope('all'); } }} />
           </ChipRow>
           <MoreInfo label={`🔎 ${t('community.filters')}${region || technique || type ? ' •' : ''}`}>
             <Muted>{t('community.filter_region')}</Muted>

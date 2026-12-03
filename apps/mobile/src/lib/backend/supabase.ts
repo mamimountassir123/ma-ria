@@ -3,7 +3,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Platform } from 'react-native';
 import * as WebBrowser from 'expo-web-browser';
 import * as Linking from 'expo-linking';
-import { validateSpot, type BBox, type CalendarEntry, type FishingSeason, type Lang, type RegulationRecord, type Species, type VerifiedField, type LocalName } from '@bhar/core';
+import { cleanSearch, validateSpot, type BBox, type CalendarEntry, type FishingSeason, type Lang, type RegulationRecord, type Species, type VerifiedField, type LocalName } from '@bhar/core';
 import { config } from '../config';
 import type {
   AppNotification, AuthMethods, Backend, CatchEntry, Comment, Conversation, DataSource, FeedFilters, Group, Message, NewObservation, NewPost,
@@ -188,6 +188,15 @@ export class SupabaseBackend implements Backend {
   // ---------- profiles ----------
   async getProfile(id: string) {
     return must(await this.sb.from('profiles').select('*').eq('id', id).maybeSingle()) as Profile | null;
+  }
+  async searchProfiles(query: string) {
+    const q = cleanSearch(query);
+    if (q.length < 2) return [];
+    const rows = must(await this.sb.from('profiles').select('*')
+      .or(`username.ilike.%${q}%,display_name.ilike.%${q}%`)
+      .eq('is_suspended', false)
+      .order('username').limit(20)) as Profile[];
+    return rows;
   }
   async updateMyProfile(p: Partial<Profile>) {
     const { id: _i, is_suspended: _s, ...rest } = p;

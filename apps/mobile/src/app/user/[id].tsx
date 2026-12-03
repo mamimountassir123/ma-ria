@@ -37,7 +37,7 @@ export default function UserScreen() {
         <Muted>@{p.username}{p.city ? ` · ${p.city}` : ''}{p.is_private ? ' · 🔒' : ''}</Muted>
         {p.bio ? <Txt style={{ marginTop: S.sm }}>{p.bio}</Txt> : null}
         <Row style={{ gap: 6, marginTop: S.sm }}>{p.techniques.map((x) => <Badge key={x} label={t('tech.' + x)} fg={C.ocean} bg={C.foam} />)}</Row>
-        {p.experience_level ? <Muted>{t('profile.level')} : {p.experience_level}</Muted> : null}
+        {p.experience_level ? <Muted>{t('profile.level')} : {t('exp.' + p.experience_level)}</Muted> : null}
         <Gap h={S.sm} />
         <Row>
           <Stat label={t('profile.followers')} value={String(stats?.followers ?? 0)} />

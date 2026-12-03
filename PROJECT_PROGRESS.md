@@ -1,6 +1,6 @@
 # BHAR — Avancement du projet
 
-_Dernière mise à jour : 30/11/2026_
+_Dernière mise à jour : 03/12/2026_
 
 Légende : ✅ implémenté **et testé** · 🟡 implémenté, test partiel/manuel · ⏳ à faire · 🔑 nécessite un compte/clé externe
 
@@ -52,6 +52,32 @@ Légende : ✅ implémenté **et testé** · 🟡 implémenté, test partiel/man
 - 🟡 Photos réencodées en JPEG avant envoi (`expo-image-manipulator`) pour retirer les métadonnées GPS : typé, non testé avec une vraie photo (sélecteur de fichiers non pilotable en test automatique).
 - ✅ `npm run test:db:lite` : migrations + seed + tests Mesayed + annulation/réapplication sur PGlite, sans PostgreSQL installé.
 - ⏳ Annulation : les fichiers photo du bucket ne sont pas supprimés par le script SQL (procédure en tête du fichier de rollback).
+
+## Itération 21 (03/12/2026) — Guide malin V2 + fiches espèces « manuel de pêche » (branche `guide-malin-v2`)
+
+- ✅ Moteur `core/smart_guide.ts` (+ données `smart_guide_data.ts`) : poisson + technique (13) + lieu (7) + heure réelle de la prévision 7 jours → montage, matériel, présentation, raisons, conditions à éviter, données manquantes, confiance. Ordre : sécurité `safety.ts` d'abord (seuils **inchangés** ; risque élevé ⇒ aucun montage ; roches exposées + vagues au-delà du repère « modéré » ⇒ non recommandé), classes calme / modérée / forte = seuils de sécurité de l'activité (« repère Lmaria », propre à cette pêche), houle puissante prise en compte comme dans `safety.ts`. Vent par rapport à la côte seulement si l'orientation est connue (sinon non interprété) ; vent de terre jamais présenté comme sûr (avertissement officiel G24/G25 en bateau). Aucune interpolation : créneaux = heures de la prévision ; comparaison de créneaux. Courant en profondeur toujours « indisponible ». 43 tests (`smart_guide.test.ts`) dont intégrité : chaque règle cite une source connue. Vagues ou vent indisponibles ⇒ statut « sécurité inconnue », aucun montage.
+- ✅ Règles sourcées : sources S1–S19 existantes + 23 nouvelles (G1–G30 : seamar.ma, pecheurmaroc.ma, NOJO 2025, peche.com, Decathlon, guides officiels nautiques…) avec zone géographique affichée (un repère français n'est pas présenté comme règle marocaine). 6 nouveaux montages avec schémas : poulie, empile haute, flotteur (et pelote), turlutte (egi), plomb cassant, traîne. Statut « à valider ».
+- 🟡 Écran `/smart-guide` (assistant 5 étapes : poisson avec photos, technique, lieu + côté de la mer + fond + profondeur, jour/heure, niveau) et carte « Votre montage recommandé » ; tuile « Guide malin » activée dans l'onglet Pêche. Vérifié sur le Web (Chromium, prévisions réelles Mohammedia). Android/iOS non testés.
+- ✅ Fiches pêche `fishing_profiles_data.ts` (GÉNÉRÉ par `npm run profiles:generate` depuis `docs/sources/guide-malin/*.json`, qui gardent la citation mot pour mot de chaque fait) pour 22 espèces : 289 faits relevés le 03/12/2026 dans 50 sources (FAO/INRH 1998, GFCM/INRH 2010, FishBase/SeaLifeBase, études INRH, arrêtés, seamar.ma…), chacun avec source, zone, confiance, date, statut `to_verify`. Méthodes de pêche commerciale exclues. Mois de calendrier seulement s'ils sont explicitement donnés ; donnée sans région = « indicatif ».
+- 🟡 Fiche espèce refaite (A identification + noms locaux relevés · B habitat · C conditions par technique · D régime naturel ≠ appâts · E techniques et montages · F calendrier Atlantique / Méditerranée sur 4 lignes · Réglementation repliable, vérifiée seulement · sources). Liste des espèces : ordre éditorial P1/P2/P3 + céphalopodes à part, filtres technique / côte (sur données sourcées). Vérifié sur le Web.
+- ✅ Espèces ajoutées : bogue, barracuda européen, liche (photos Wikimedia Commons créditées ; nom arabe standard non trouvé pour bogue et liche → nom scientifique affiché). Seed régénéré (`test:db:lite` OK) — **pas appliqué en ligne**.
+- ⏳ Données encore grises : aucune source ne donne hameçon / fil / bas de ligne par espèce au Maroc ; mois de pêche documentés pour très peu d'espèces ; textes réglementaires trouvés (mérou : arrêté 1534-95 ; zone Oued Amtter–Tamrabet : arrêté 336-14) **non affichés** tant qu'ils ne sont pas vérifiés (en vigueur ? applicables à la pêche de loisir ?).
+- ✅ Relecture `bhar-reviewer` (03/12/2026) : 2 bloquants et 10 importants corrigés et testés — risque inconnu ⇒ aucun montage ; orientation de la côte demandée aussi en bateau (avertissement officiel G24) ; sources de la fiche toutes listées ; notes et réserves des calendriers affichées ; pêche artisanale 1934 retirée de la « saison canne » ; source secondaire ⇒ « possible », jamais « favorable » ; graphies arabes non sourcées retirées (noms locaux, barracuda) ; clarté étiquetée « estimation calculée par Lmaria, à vérifier sur place » + raisons ; céphalopodes visibles dans la liste ; étape « niveau » retirée (sans effet) ; montage général signalé comme tel ; traduction de l’avertissement « roches exposées » ; mise en page RTL.
+- ⏳ Préférences « appâts / matériel disponibles, niveau, distance de lancer » : pas demandées tant qu’aucune règle sourcée ne les utilise.
+- Tests : 174 (core) + 24 (app) ; typecheck OK ; `test:db:lite` OK ; build Web OK ; écrans vérifiés sur le Web (fr et ar).
+
+## Itération 20 (03/12/2026) — retours des testeurs + semaine en mer (7 jours)
+
+- ✅ Profil en anglais : ~100 textes qui retombaient sur le français traduits (profil, réglages, alertes, carnet, messages, connexion, niveaux, rôles, crédits). Test i18n mis à jour.
+- ✅ Connexion par code e-mail : bouton « Renvoyer le code » avec compte à rebours 60 s (limite Supabase) ; messages clairs pour « trop tôt », « mot de passe incorrect », « e-mail non confirmé ». 🔑 Si les codes n'arrivent pas : SMTP (Brevo) non configuré → l'e-mail par défaut de Supabase n'envoie qu'aux membres de l'équipe du projet (`docs/AUTH_PROVIDERS.md` § 3).
+- ✅ Notifications de messages : migration `20261203000001_message_notifications.sql` (notification in-app par message reçu, dédoublonnée, sauf blocage) + test SQL + annulation/réapplication (PGlite). 🟡 Push Expo via `pg_net` : non testable hors Supabase ; **migration non appliquée en ligne** (`npx supabase db push` à faire). 🔑 Android : vérifier les identifiants FCM V1 dans EAS, sinon aucun push n'arrive. Appui sur la notification → conversation.
+- ✅ Langues : liste déroulante au lieu de 4 boutons (accueil, profil, réglages). Vérifié sur le Web (360 px).
+- ✅ Carte marée : horaires et amplitude sous la courbe retirés ; courbe, prochaine pleine/basse mer et mention « calculé, non officiel » gardées.
+- 🟡 Communauté : bouton « Prendre une photo » (appareil photo, même réencodage sans GPS) ; permission caméra ajoutée dans `app.json` → **nécessite un nouvel APK**. Non testé sur appareil.
+- ✅ Communauté : la puce « Plongée » n'est plus cochable en même temps que Tous / Abonnés / Enregistrés, « Tous » la désélectionne.
+- ✅ Recherche de membres (🔎 dans l'en-tête Communauté, écran `/user/search`) : nom ou @utilisateur, comptes suspendus exclus, saisie nettoyée (`core/search.ts`, testé) ; tests backend démo.
+- ✅ Semaine en mer (`core/week.ts`, écran `/week`, 6 tests) : pour chaque heure des 7 jours — énergie des vagues, longueur d'onde et cambrure (calculées), clarté / fond remué (indice existant, estimation), courant de surface (modèle), courant en profondeur **indisponible** (aucune source), difficulté nage / plongée / rochers / bateau = niveau du moteur `safety.ts` (vagues ou vent manquants → « inconnu », sauf danger déjà élevé), surf = données seulement, confiance selon l'échéance. Résumé par jour, comparaison de la semaine (« moins difficile » ≠ sûr), périodes sans données. Tableau : option « Indicateurs avancés », toucher une heure → détail. Vérifié sur le Web avec données réelles (Salé). Aucun seuil ajouté.
+- Tests : 131 (core) + 24 (app) ; typecheck OK ; PGlite OK ; build Web OK.
 
 ## Itération 19 (02/12/2026) — campagne vidéo et annonce « guide malin »
 

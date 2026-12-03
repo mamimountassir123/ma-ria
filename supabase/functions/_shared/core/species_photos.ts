@@ -208,6 +208,28 @@ export const SPECIES_PHOTOS: Record<string, SpeciesPhoto> = {
     license: "Public domain",
     licenseUrl: null,
     sourceUrl: "https://commons.wikimedia.org/wiki/File:Sarda_sarda.jpg"
+  },
+  // Récupérées sur Wikimedia Commons (API imageinfo) le 2026-12-03.
+  bogue: {
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a3/Boops_boops_France.jpg/960px-Boops_boops_France.jpg",
+    author: "jujurenoult",
+    license: "CC BY 4.0",
+    licenseUrl: "https://creativecommons.org/licenses/by/4.0",
+    sourceUrl: "https://commons.wikimedia.org/wiki/File:Boops_boops_France.jpg"
+  },
+  barracuda: {
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6b/Sphyraena_sphyraena_%28Barracudas%29_%2822471310912%29.jpg/960px-Sphyraena_sphyraena_%28Barracudas%29_%2822471310912%29.jpg",
+    author: "Lars Behnke",
+    license: "CC BY 2.0",
+    licenseUrl: "https://creativecommons.org/licenses/by/2.0",
+    sourceUrl: "https://commons.wikimedia.org/wiki/File:Sphyraena_sphyraena_(Barracudas)_(22471310912).jpg"
+  },
+  liche: {
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f3/Lichia_amia_1.jpg/960px-Lichia_amia_1.jpg",
+    author: "Brian Gratwicke",
+    license: "CC BY 2.0",
+    licenseUrl: "https://creativecommons.org/licenses/by/2.0",
+    sourceUrl: "https://commons.wikimedia.org/wiki/File:Lichia_amia_1.jpg"
   }
 };
 

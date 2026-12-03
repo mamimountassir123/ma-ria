@@ -1,6 +1,6 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { formatLocalDate, type MarineForecast, type TideEvent, type TideInfo } from '@bhar/core';
+import { type MarineForecast, type TideEvent, type TideInfo } from '@bhar/core';
 import { TideCurve } from '@/components/charts';
 import { MoreInfo, Muted } from '@/components/ui';
 import { useApp } from '@/lib/app-context';
@@ -28,16 +28,13 @@ function NextTile({ e, high, t }: { e: TideEvent | null; high: boolean; t: T }) 
 
 /**
  * "État de la mer": tide state now (rising / falling, current level), next high and low water,
- * tide times for today and tomorrow, and the curve of the coming hours.
+ * and the curve of the coming hours (with the high / low markers).
  * Everything comes from the modelled sea level (Open-Meteo, computed tide events) — not an
  * official tide table, which the details say.
  */
 export function SeaStateCard({ f, tide }: { f: MarineForecast; tide: TideInfo }) {
-  const { t, lang } = useApp();
+  const { t } = useApp();
   const now = Date.now();
-  const off = f.utcOffsetSeconds * 1000;
-  const today = new Date(now + off).toISOString().slice(0, 10);
-  const tomorrow = new Date(now + off + 86400000).toISOString().slice(0, 10);
   const rising = tide.state === 'rising';
   const nextHigh = tide.events.find((e) => e.ts > now && e.type === 'high') ?? null;
   const nextLow = tide.events.find((e) => e.ts > now && e.type === 'low') ?? null;
@@ -46,7 +43,6 @@ export function SeaStateCard({ f, tide }: { f: MarineForecast; tide: TideInfo })
   const win = f.hours.filter((x) => x.ts >= now - 6 * 3600000 && x.ts <= now + 30 * 3600000);
   const points = win.map((x) => ({ ts: x.ts, time: x.time, y: x.seaLevel }));
   const cur = f.hours.reduce<(typeof f.hours)[number] | null>((b, x) => (x.ts <= now && (!b || x.ts > b.ts) ? x : b), null);
-  const days = [today, tomorrow].map((d) => ({ d, ev: tide.events.filter((e) => e.time.startsWith(d)) })).filter((x) => x.ev.length);
 
   return (
     <View style={s.card} accessible={false}>
@@ -84,27 +80,8 @@ export function SeaStateCard({ f, tide }: { f: MarineForecast; tide: TideInfo })
         </View>
       ) : null}
 
-      {/* 4. Tide times (today, tomorrow) */}
-      {days.length ? (
-        <View style={{ marginTop: S.sm }}>
-          <Text style={s.section}>{t('seastate.times')}</Text>
-          {days.map(({ d, ev }) => (
-            <View key={d} style={{ marginTop: S.xs }}>
-              <Text style={s.dayLabel}>{d === today ? t('common.today') : t('common.tomorrow')} · {formatLocalDate(d, lang)}</Text>
-              {ev.map((e) => (
-                <View key={e.ts} style={[s.timeRow, e.ts < now && { opacity: 0.45 }]}>
-                  <Text style={[s.timeIcon, { color: e.type === 'high' ? C.ocean : C.muted }]}>{e.type === 'high' ? '▲' : '▼'}</Text>
-                  <Text style={s.timeType}>{t(e.type === 'high' ? 'tide.high' : 'tide.low')}</Text>
-                  <Text style={s.timeHeight}>{e.height.toFixed(2)} m</Text>
-                  <Text style={s.timeValue}>{e.time.slice(11, 16)}</Text>
-                </View>
-              ))}
-            </View>
-          ))}
-        </View>
-      ) : null}
-
-      {tide.range !== null ? <Muted style={{ marginTop: S.sm }}>{t('tide.range')} ≈ {tide.range.toFixed(2)} m</Muted> : null}
+      {/* Tide times list and range removed under the curve (request of 03/12/2026): the curve keeps the
+          high / low markers, and "next high / next low" stay above. */}
       <MoreInfo>
         <Muted>{t('help.tide')}</Muted>
         <Muted style={{ fontSize: 12 }}>{t('tide.not_waves')} {t('tide.datum')} {t('tide.computed')}</Muted>
@@ -132,10 +109,4 @@ const s = StyleSheet.create({
   tileSub: { fontSize: 12, color: C.muted, fontWeight: '600' },
   curveBox: { marginTop: S.md, borderRadius: R.md, backgroundColor: '#F7FAFD', paddingTop: S.sm },
   section: { fontSize: 14, fontWeight: '800', color: C.deep, paddingHorizontal: S.sm },
-  dayLabel: { fontSize: 12, fontWeight: '800', color: C.muted, paddingHorizontal: S.sm, marginTop: S.xs },
-  timeRow: { flexDirection: 'row', alignItems: 'center', gap: S.sm, paddingVertical: 6, paddingHorizontal: S.sm, borderBottomWidth: 1, borderBottomColor: '#EEF3F7' },
-  timeIcon: { fontSize: 14, width: 18, textAlign: 'center', fontWeight: '900' },
-  timeType: { flex: 1, fontSize: 15, fontWeight: '700', color: C.text },
-  timeHeight: { fontSize: 13, color: C.muted, width: 64, textAlign: 'right' },
-  timeValue: { fontSize: 17, fontWeight: '900', color: C.deep, width: 56, textAlign: 'right' },
 });

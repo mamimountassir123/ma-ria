@@ -86,6 +86,7 @@ export default function Fishing() {
         <View style={st.grid}>
           <FeatureTile icon="🚤" title={t('fish.guide_boat')} desc={t('fishtile.boat', { n: guideById('boat')?.rigs.length ?? 0 })} onPress={() => router.push('/guide/boat')} highlight />
           <FeatureTile icon="🤿" title={t('fish.diving')} desc={t('fishtile.diving')} onPress={() => router.push('/diving')} />
+          <FeatureTile icon="🧭" title={t('week.title')} desc={t('week.tile')} onPress={() => router.push('/week')} />
         </View>
       </Section>
       <Section title={'📚 ' + t('fishtile.learn')}>
@@ -95,8 +96,7 @@ export default function Fishing() {
           <FeatureTile icon="🏖️" title={t('fish.guide_surfcasting')} desc={t('fishtile.guide', { n: guideById('surfcasting')?.rigs.length ?? 0 })} onPress={() => router.push('/guide/surfcasting')} />
           <FeatureTile icon="⚖️" title={t('fish.regulation')} desc={t('fishtile.regulation')} onPress={() => router.push('/regulation')} />
           <FeatureTile icon="📅" title={t('fish.calendar')} desc={t('fishtile.calendar')} onPress={() => router.push('/calendar')} />
-          {/* Fonction pas encore développée : annoncée comme telle, non cliquable. */}
-          <SoonTile icon="🧠" title={t('fishtile.smart_guide_title')} desc={t('fishtile.smart_guide')} badge={t('common.soon')} />
+          <FeatureTile icon="🧠" title={t('fishtile.smart_guide_title')} desc={t('fishtile.smart_guide')} onPress={() => router.push('/smart-guide')} highlight />
         </View>
       </Section>
       <Section title={'🧰 ' + t('fishtile.tools')}>
@@ -123,22 +123,7 @@ function FeatureTile({ icon, title, desc, onPress, highlight }: { icon: string; 
   );
 }
 
-/** Announced feature that does not exist yet: dashed, greyed, "soon" badge, not pressable. */
-function SoonTile({ icon, title, desc, badge }: { icon: string; title: string; desc: string; badge: string }) {
-  return (
-    <View accessible accessibilityRole="text" accessibilityState={{ disabled: true }} accessibilityLabel={`${title}. ${badge}. ${desc}`} style={[st.tile, st.tileSoon]}>
-      <View style={st.soonBadge}><Text style={st.soonText} numberOfLines={1}>{badge}</Text></View>
-      <Text style={{ fontSize: 34, opacity: 0.6 }}>{icon}</Text>
-      <Text style={[st.tileTitle, { color: C.muted }]} numberOfLines={2}>{title}</Text>
-      <Text style={st.tileDesc} numberOfLines={3}>{desc}</Text>
-    </View>
-  );
-}
-
 const st = StyleSheet.create({
-  tileSoon: { borderStyle: 'dashed', borderColor: C.warn, backgroundColor: C.warnBg },
-  soonBadge: { alignSelf: 'flex-start', backgroundColor: C.warn, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2, marginBottom: 4 },
-  soonText: { color: C.white, fontSize: 11, fontWeight: '900' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -5 },
   tile: { flexBasis: '46%', flexGrow: 1, minHeight: 132, margin: 5, padding: S.md, borderRadius: R.md, backgroundColor: C.card, borderWidth: 1, borderColor: C.border },
   tileHi: { backgroundColor: C.ocean, borderColor: C.ocean },
