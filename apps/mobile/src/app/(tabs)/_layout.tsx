@@ -22,7 +22,8 @@ export default function TabsLayout() {
   return (
     <Tabs>
       <TabSlot style={{ flex: 1 }} />
-      <TabList style={[s.bar, { paddingBottom: Math.max(insets.bottom, 6) }]}>
+      {/* Routes des onglets seulement : la barre visible est FloatingNav (racine), présente sur tous les écrans. */}
+      <TabList style={{ display: 'none' }}>
         <TabTrigger name="index" href="/" asChild><TabButton icon="🌊" label={t('tab.home')} onTap={emitHomeTap} /></TabTrigger>
         <TabTrigger name="map" href="/map" asChild><TabButton icon="🗺️" label={t('tab.map')} /></TabTrigger>
         <TabTrigger name="fishing" href="/fishing" asChild><TabButton icon="🎣" label={t('tab.fishing')} /></TabTrigger>

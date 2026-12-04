@@ -8,6 +8,7 @@ import { StatusBar } from 'expo-status-bar';
 import { AppProvider, useApp } from '@/lib/app-context';
 import { registerForPush, evaluateRulesLocally } from '@/lib/notifications';
 import { notificationHref } from '@/lib/notifRoute';
+import { FloatingNav } from '@/components/FloatingNav';
 import { C, IS_DARK } from '@/lib/theme';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -75,6 +76,7 @@ function Root() {
         <Stack.Screen name="apnea/index" options={{ title: t('apg.title') }} />
         <Stack.Screen name="apnea/[id]" options={{ title: t('apg.title') }} />
       </Stack>
+      <FloatingNav />
     </View>
   );
 }

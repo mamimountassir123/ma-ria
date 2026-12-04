@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LANGS, type DataProvenance } from '@bhar/core';
 import { C, MAX_W, R, S } from '@/lib/theme';
 import { useApp } from '@/lib/app-context';
+import { NAV_SPACE } from '@/components/FloatingNav';
 
 export function DemoBanner() {
   const { backend, t } = useApp();
@@ -33,7 +34,7 @@ export function Screen({ children, refreshing, onRefresh, scroll = true, title, 
       <View style={[st.screen, { paddingTop: insets.top }]}>
         <DemoBanner />
         {header}
-        <View style={[st.inner, { flex: 1 }]}>{children}</View>
+        <View style={[st.inner, { flex: 1, paddingBottom: NAV_SPACE + Math.max(insets.bottom, 6) + 8 }]}>{children}</View>
       </View>
     );
   }
@@ -41,7 +42,7 @@ export function Screen({ children, refreshing, onRefresh, scroll = true, title, 
     <View style={[st.screen, { paddingTop: insets.top }]}>
       <DemoBanner />
       <ScrollView
-        contentContainerStyle={[st.inner, { paddingBottom: 96 + insets.bottom }]}
+        contentContainerStyle={[st.inner, { paddingBottom: NAV_SPACE + Math.max(insets.bottom, 6) + 24 }]}
         refreshControl={onRefresh ? <RefreshControl refreshing={!!refreshing} onRefresh={onRefresh} /> : undefined}
         keyboardShouldPersistTaps="handled">
         {header}

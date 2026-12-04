@@ -53,6 +53,11 @@ Légende : ✅ implémenté **et testé** · 🟡 implémenté, test partiel/man
 - ✅ `npm run test:db:lite` : migrations + seed + tests Mesayed + annulation/réapplication sur PGlite, sans PostgreSQL installé.
 - ⏳ Annulation : les fichiers photo du bucket ne sont pas supprimés par le script SQL (procédure en tête du fichier de rollback).
 
+## Itération 25 (04/12/2026) — barre de navigation flottante (v1.4.0)
+
+- 🟡 Barre du bas remplacée par une « pilule » flottante (bouts arrondis, icônes seules, point sous l'onglet actif, nom lu par les lecteurs d'écran) montée à la racine (`components/FloatingNav.tsx`) : visible sur **tous** les écrans, y compris les pages ouvertes depuis un onglet (espèces, guides, messages…), jamais cachée. Onglet actif aussi sur les écrans enfants (`lib/navTabs.ts`, testé). Les écrans réservent l'espace en bas (`Screen`). Appui sur Accueil : retour, rechargement, haut de page. Vérifié sur le Web ; Android/iOS non testés.
+- Tests : 194 (core) + 26 (app) ; typecheck OK.
+
 ## Itération 24 (04/12/2026) — l'information d'abord, les conseils ensuite (v1.3.1)
 
 - 🟡 Choix de la propriétaire : les écrans montrent d'abord l'information ; les conseils sont en bas, repliés sur une ligne (composant `AdviceBox`, « 💡 Conseils »). Appliqué à : guide Apnée & chasse (conditions en premier, règles de sécurité repliées), fiches discipline / style (compétences, risques, précautions repliés), Plongée, Loisirs (nage, apnée, surf), fiche spot. Les niveaux de risque (information calculée par `safety.ts`) restent visibles en haut. Accueil, Pêche, Météo, Semaine, fiches espèces : déjà dans cet ordre. Vérifié sur le Web (Chrome headless).
