@@ -6,7 +6,7 @@
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "bhar",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
     "description": "Lmaria (لمارية) — La mer, en toute simplicité. Conditions marines, pêche, plongée et communauté.",
     "ios": {
       "bundleIdentifier": "ma.lmaria.app",

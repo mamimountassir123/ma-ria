@@ -95,7 +95,7 @@ export default function SmartGuide() {
     );
     return (
       <Screen>
-        <Card style={{ backgroundColor: C.deep }}>
+        <Card style={{ backgroundColor: C.deepBg }}>
           <Text style={{ color: C.white, fontSize: 22, fontWeight: '900' }}>🧠 {t('sg.title')}</Text>
           <Text style={{ color: '#E3F2FD', marginTop: 4, lineHeight: 20 }}>{t('sg.intro')}</Text>
         </Card>
@@ -246,7 +246,7 @@ function Result({ rec, sp, name }: { rec: Recommendation; sp: Species; name: str
 
   return (
     <>
-      <Card style={{ backgroundColor: C.deep }}>
+      <Card style={{ backgroundColor: C.deepBg }}>
         <Row style={{ gap: S.md, flexWrap: 'nowrap' }}>
           {img ? <Image source={img} style={{ width: 72, height: 72, borderRadius: 10 }} accessibilityLabel={sp.frName} /> : null}
           <View style={{ flex: 1 }}>

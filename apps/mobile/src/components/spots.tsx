@@ -18,7 +18,7 @@ export const speciesName = (id: string, lang: Lang) => {
 export const cityName = (id: string, lang: Lang) => cityById(id)?.name[baseLang(lang)] ?? id;
 
 export const statusColor = (s: SpotStatus) =>
-  s === 'published' ? { fg: C.ok, bg: '#E3F5EA' } : s === 'rejected' ? { fg: C.danger, bg: '#FDE7E7' } : { fg: C.warn, bg: '#FFF3DD' };
+  s === 'published' ? { fg: C.ok, bg: C.okBg } : s === 'rejected' ? { fg: C.danger, bg: C.dangerBg } : { fg: C.warn, bg: C.warmBg };
 
 /** Confirmation that works on Android, iOS and Web. */
 export function confirmAction(title: string, okLabel: string, cancelLabel: string, onOk: () => void) {

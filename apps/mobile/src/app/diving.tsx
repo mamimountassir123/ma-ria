@@ -85,7 +85,7 @@ export default function Diving() {
         <Button icon="📍" label={t('leisure.apnea_spots')} onPress={() => router.push('/mesayed?mode=ghtis')} />
         <View style={{ height: S.sm }} />
         <Button kind="secondary" icon="👥" label={t('dive.groups')} onPress={() => router.push('/community')} />
-        <Card style={{ marginTop: S.md, backgroundColor: '#FFF3DD' }}>
+        <Card style={{ marginTop: S.md, backgroundColor: C.warmBg }}>
           <Txt style={{ fontWeight: '800' }}>⚠️ {t('dive.safety_title')}</Txt>
           <Txt style={{ marginTop: 4 }}>{t('leisure.apnea_safety')}</Txt>
           <Txt style={{ marginTop: 4 }}>{t('dive.spearfishing_reg')}</Txt>

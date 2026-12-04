@@ -10,9 +10,9 @@ const COL = 56;
 const ROW = 42;
 const HEAD = 30;
 const LABEL_W = 96;
-const NOW_BG = '#E6F1FD';
-const ZEBRA = '#F8FBFD';
-const SEL_BG = '#FFF4D6';
+const NOW_BG = C.nowBg;
+const ZEBRA = C.zebra;
+const SEL_BG = C.selBg;
 
 const n = (v: number | null | undefined, d = 0) => (v == null ? '—' : v.toFixed(d));
 
@@ -36,10 +36,12 @@ function Pill({ text, bg, fg }: { text: string; bg: string; fg: string }) {
  * (snaps on columns). Fixed label column with icon + name + unit, day pills, "now" column
  * highlighted, values shown as soft coloured pills. The risk row comes from the safety engine.
  */
-export function ForecastTable({ f, lat, lon, technique, stepH = 3, fromIndex = 0, maxCols, intel = false, onSelect, selected }: {
+export function ForecastTable({ f, lat, lon, technique, stepH = 3, fromIndex = 0, maxCols, intel = false, showRisk = true, onSelect, selected }: {
   f: MarineForecast; lat: number; lon: number; technique: Technique; stepH?: number; fromIndex?: number; maxCols?: number;
   /** Adds the 7-day marine indicators (energy, wavelength, steepness, current, clarity, difficulty, confidence). */
   intel?: boolean;
+  /** false = données seulement, sans la ligne « risque » (écran d'accueil, choix du propriétaire 04/12/2026). */
+  showRisk?: boolean;
   /** Tap on a column → index of that hour (details). */
   onSelect?: (index: number) => void;
   selected?: number;
@@ -84,7 +86,7 @@ export function ForecastTable({ f, lat, lon, technique, stepH = 3, fromIndex = 0
     { key: 'per', icon: '⏱️', label: label('row.period'), unit: 's', render: (c) => <Text style={s.val}>{n(c.h.wavePeriod)}</Text> },
     { key: 'sdir', icon: '↗️', label: t('row.wave_dir'), groupEnd: true, render: (c) => dirCell(c.h.swellDirection ?? c.h.waveDirection, C.ocean), a11y: (c) => compass(c.h.swellDirection ?? c.h.waveDirection, lang) },
     { key: 'water', icon: '💧', label: label('row.water'), unit: '°C', render: (c) => <Text style={[s.val, { color: C.ocean }]}>{n(c.h.seaTemp)}°</Text> },
-    { key: 'air', icon: '🌡️', label: label('row.air'), unit: '°C', groupEnd: true, render: (c) => <Text style={[s.val, { color: '#B4530B' }]}>{n(c.h.airTemp)}°</Text> },
+    { key: 'air', icon: '🌡️', label: label('row.air'), unit: '°C', groupEnd: true, render: (c) => <Text style={[s.val, { color: C.airTemp }]}>{n(c.h.airTemp)}°</Text> },
     {
       key: 'tide', icon: '🌙', label: label('row.tide'), unit: 'm', groupEnd: true,
       render: (c) => {
@@ -100,7 +102,7 @@ export function ForecastTable({ f, lat, lon, technique, stepH = 3, fromIndex = 0
     {
       key: 'feed', icon: '🐟', label: t('row.feed'),
       render: (c) => (c.feed ? (
-        <View style={[s.pill, { backgroundColor: c.feed === 'major' ? '#BFEBD2' : '#E3F6EA' }]}>
+        <View style={[s.pill, { backgroundColor: c.feed === 'major' ? C.feedMajor : C.feedMinor }]}>
           <Text style={{ fontSize: 13 }}>{c.feed === 'major' ? '🐟🐟' : '🐟'}</Text>
         </View>
       ) : <Text style={s.empty}>·</Text>),
@@ -114,6 +116,7 @@ export function ForecastTable({ f, lat, lon, technique, stepH = 3, fromIndex = 0
       a11y: (c) => t('risk.' + c.risk),
     },
   ];
+  if (!showRisk) { const k = rows.findIndex((r) => r.key === 'risk'); if (k >= 0) rows.splice(k, 1); }
   if (intel) {
     const dot = (lvl: string) => {
       const l = LIGHT[riskLight(lvl)];
@@ -142,7 +145,7 @@ export function ForecastTable({ f, lat, lon, technique, stepH = 3, fromIndex = 0
     else g.push({ date: c.date, n: 1 });
     return g;
   }, []);
-  const rowBg = (k: number) => (k % 2 ? ZEBRA : C.white);
+  const rowBg = (k: number) => (k % 2 ? ZEBRA : C.card);
 
   return (
     <View style={[s.card, { direction: 'ltr' }]}>
@@ -230,28 +233,28 @@ export function ScaleLegend() {
 
 const s = StyleSheet.create({
   card: {
-    flexDirection: 'row', borderRadius: 18, overflow: 'hidden', backgroundColor: C.white,
-    borderWidth: 1, borderColor: '#E4EDF4',
+    flexDirection: 'row', borderRadius: 18, overflow: 'hidden', backgroundColor: C.card,
+    borderWidth: 1, borderColor: C.lineSoft,
     shadowColor: '#0B3D6B', shadowOpacity: 0.08, shadowRadius: 12, shadowOffset: { width: 0, height: 4 }, elevation: 3,
   },
-  labels: { width: LABEL_W, borderRightWidth: 1, borderRightColor: '#E4EDF4', backgroundColor: C.white, zIndex: 1 },
+  labels: { width: LABEL_W, borderRightWidth: 1, borderRightColor: C.lineSoft, backgroundColor: C.card, zIndex: 1 },
   label: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 8 },
   labelIcon: { fontSize: 16, width: 20, textAlign: 'center' },
   labelText: { fontSize: 12, lineHeight: 14, fontWeight: '700', color: C.deep },
   unitText: { fontSize: 10, color: C.muted, fontWeight: '600' },
-  groupEnd: { borderBottomWidth: 1, borderBottomColor: '#DCE7F0' },
+  groupEnd: { borderBottomWidth: 1, borderBottomColor: C.border },
   dayStartHead: { borderLeftWidth: 0 },
-  dayPill: { backgroundColor: C.deep, borderRadius: 999, paddingVertical: 4, paddingHorizontal: 10, alignSelf: 'flex-start' },
+  dayPill: { backgroundColor: C.deepBg, borderRadius: 999, paddingVertical: 4, paddingHorizontal: 10, alignSelf: 'flex-start' },
   dayText: { color: C.white, fontSize: 12, fontWeight: '800' },
-  dayStart: { borderLeftWidth: 2, borderLeftColor: '#C9DAE8' },
-  hourCell: { width: COL, height: ROW, alignItems: 'center', justifyContent: 'center', borderBottomWidth: 1, borderBottomColor: '#DCE7F0' },
+  dayStart: { borderLeftWidth: 2, borderLeftColor: C.lineStrong },
+  hourCell: { width: COL, height: ROW, alignItems: 'center', justifyContent: 'center', borderBottomWidth: 1, borderBottomColor: C.border },
   hourText: { fontSize: 14, fontWeight: '900', color: C.deep },
   nowText: { fontSize: 9, fontWeight: '800', color: C.ocean },
   cell: { width: COL, height: ROW, alignItems: 'center', justifyContent: 'center' },
   val: { fontSize: 14, fontWeight: '800', color: C.text },
   small: { fontSize: 11, fontWeight: '800', color: C.text },
   selCell: { backgroundColor: SEL_BG },
-  empty: { color: '#C5D2DD', fontSize: 16 },
+  empty: { color: C.emptyDot, fontSize: 16 },
   pill: { minWidth: 38, height: 26, paddingHorizontal: 6, borderRadius: 13, alignItems: 'center', justifyContent: 'center' },
   pillText: { fontSize: 13, fontWeight: '800' },
   dirText: { fontSize: 9, fontWeight: '700', color: C.muted, marginTop: 1 },

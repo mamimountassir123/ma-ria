@@ -21,7 +21,7 @@ function Dot({ level }: { level: RiskLevel | null }) {
 
 function Line({ icon, label, value, note }: { icon: string; label: string; value: string; note?: string }) {
   return (
-    <View style={{ paddingVertical: 6, borderBottomWidth: 1, borderBottomColor: '#EEF3F7' }}>
+    <View style={{ paddingVertical: 6, borderBottomWidth: 1, borderBottomColor: C.lineSoft }}>
       <Row style={{ gap: S.sm, flexWrap: 'nowrap', alignItems: 'flex-start' }}>
         <Text style={{ fontSize: 18, width: 24, textAlign: 'center' }}>{icon}</Text>
         <View style={{ flex: 1 }}>

@@ -7,7 +7,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { AppProvider, useApp } from '@/lib/app-context';
 import { registerForPush, evaluateRulesLocally } from '@/lib/notifications';
-import { C } from '@/lib/theme';
+import { C, IS_DARK } from '@/lib/theme';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
@@ -30,12 +30,12 @@ function Root() {
     Notifications.getLastNotificationResponseAsync().then((r) => { if (r) open(r.notification.request.content.data as Record<string, unknown>); }).catch(() => {});
     return () => sub.remove();
   }, []);
-  if (!ready) return <View style={{ flex: 1, backgroundColor: C.deep }} />;
+  if (!ready) return <View style={{ flex: 1, backgroundColor: C.deepBg }} />;
   return (
     // `direction` flips every flex row instantly (Android, iOS, Web) — full RTL without app restart
     <View style={{ flex: 1, direction: rtl ? 'rtl' : 'ltr' }}>
-      <StatusBar style="dark" />
-      <Stack screenOptions={{ headerTintColor: C.deep, headerStyle: { backgroundColor: C.white }, headerTitleStyle: { fontWeight: '700' }, contentStyle: { backgroundColor: C.bg } }}>
+      <StatusBar style={IS_DARK ? 'light' : 'dark'} />
+      <Stack screenOptions={{ headerTintColor: C.deep, headerStyle: { backgroundColor: C.card }, headerTitleStyle: { fontWeight: '700' }, contentStyle: { backgroundColor: C.bg } }}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false, title: 'Lmaria' }} />
         <Stack.Screen name="auth" options={{ title: t('auth.sign_in') }} />
         <Stack.Screen name="species/index" options={{ title: t('fish.species_db') }} />

@@ -136,7 +136,7 @@ export function TideCurve({ points, events, nowTs, nowLabel, height = 200 }: {
         </Defs>
         {grid.map((p) => (
           <G key={p.ts}>
-            <Line x1={sx(p.ts)} x2={sx(p.ts)} y1={top - 10} y2={baseY} stroke="#D7E4EF" strokeDasharray="3 4" />
+            <Line x1={sx(p.ts)} x2={sx(p.ts)} y1={top - 10} y2={baseY} stroke={C.border} strokeDasharray="3 4" />
             <SvgText x={sx(p.ts)} y={height - 4} fontSize={10} fontFamily={FONT} fill={C.muted} textAnchor="middle">{p.time.slice(11, 13) + 'h'}</SvgText>
           </G>
         ))}

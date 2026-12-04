@@ -94,7 +94,7 @@ export default function SpotDetail() {
         <RigsSection guides={guidesForSpotTechniques(spot.techniques)} note={t('rigs.spot_note')} />
       </Card>
 
-      <Card style={{ backgroundColor: '#FFF3DD' }}>
+      <Card style={{ backgroundColor: C.warmBg }}>
         <Txt>⚠️ {t('spots.safety_note')}</Txt>
         {spot.techniques.includes('ghtis') ? (
           <>

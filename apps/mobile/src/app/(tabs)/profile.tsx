@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { router } from 'expo-router';
 import { Badge, Button, Card, Chip, ChipRow, Gap, H2, LinkRow, Muted, Row, Screen, Stat, Txt, LanguagePicker } from '@/components/ui';
+import { ThemeChoice } from '@/components/ThemeSwitch';
 import { useApp } from '@/lib/app-context';
 import type { ProfileStats } from '@/lib/backend';
 import { C, S } from '@/lib/theme';
@@ -21,7 +22,7 @@ export default function ProfileTab() {
         <Card>
           <H2>{profile?.display_name ?? profile?.username ?? '…'}</H2>
           <Muted>@{profile?.username} · {session.email}</Muted>
-          {roles.length ? <Row style={{ gap: 6, marginTop: 4 }}>{roles.map((r) => <Badge key={r} label={t('role.' + r)} fg={C.white} bg={C.deep} />)}</Row> : null}
+          {roles.length ? <Row style={{ gap: 6, marginTop: 4 }}>{roles.map((r) => <Badge key={r} label={t('role.' + r)} fg={C.white} bg={C.deepBg} />)}</Row> : null}
           <Gap h={S.sm} />
           <Row>
             <Stat label={t('profile.followers')} value={String(stats?.followers ?? 0)} />
@@ -43,6 +44,10 @@ export default function ProfileTab() {
       <Card>
         <Txt style={{ fontWeight: '700' }}>{t('profile.language')}</Txt>
         <LanguagePicker />
+      </Card>
+      <Card>
+        <Txt style={{ fontWeight: '700' }}>🌙 {t('theme.title')}</Txt>
+        <ThemeChoice />
       </Card>
       {session ? <Button kind="ghost" label={t('profile.sign_out')} onPress={() => backend.signOut()} /> : null}
       <Gap />

@@ -71,7 +71,7 @@ function Content({ f, mode }: { f: MarineForecast; mode: Mode }) {
           ))}
           <MoreInfo text={t('leisure.surf_help')} />
         </Card>
-        <Card style={{ backgroundColor: '#FFF3DD' }}><Txt>⚠️ {t('leisure.surf_safety')}</Txt></Card>
+        <Card style={{ backgroundColor: C.warmBg }}><Txt>⚠️ {t('leisure.surf_safety')}</Txt></Card>
         <SourceNote provenance={f.provenance} />
       </View>
     );
@@ -94,7 +94,7 @@ function Content({ f, mode }: { f: MarineForecast; mode: Mode }) {
           <ValueTile icon="💨" label={t('short.wind')} value={fmt(h.windSpeed, 'km/h', lang, 0)} />
         </Row>
       </Card>
-      <Card style={{ backgroundColor: '#FFF3DD' }}>
+      <Card style={{ backgroundColor: C.warmBg }}>
         <Txt style={{ fontWeight: '800' }}>👥 {t('leisure.never_alone')}</Txt>
         <Txt style={{ marginTop: S.xs }}>⚠️ {t(mode === 'swim' ? 'leisure.swim_safety' : 'leisure.apnea_safety')}</Txt>
       </Card>

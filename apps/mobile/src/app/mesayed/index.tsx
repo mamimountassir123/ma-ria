@@ -35,7 +35,7 @@ export default function MesayedHome() {
         <Chip label={`🎣 ${t('spots.mode_fishing')}`} active={mode === 'fishing'} onPress={() => setMode('fishing')} />
         <Chip label={`🤿 ${t('spots.mode_ghtis')}`} active={mode === 'ghtis'} onPress={() => setMode('ghtis')} />
       </ChipRow>
-      {mode === 'ghtis' ? <Card style={{ backgroundColor: '#FFF3DD' }}><Txt>🤿 {t('spots.ghtis_intro')}</Txt></Card> : null}
+      {mode === 'ghtis' ? <Card style={{ backgroundColor: C.warmBg }}><Txt>🤿 {t('spots.ghtis_intro')}</Txt></Card> : null}
       <Gap h={S.sm} />
       <Button icon="📍" label={t('spots.add')} onPress={add} />
       <Gap h={S.sm} />

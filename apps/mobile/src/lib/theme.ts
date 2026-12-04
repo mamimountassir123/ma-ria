@@ -1,9 +1,18 @@
+import { Appearance } from 'react-native';
 import type { ActivityLevel, RiskLevel } from '@bhar/core';
+import { readThemePref, type ThemePref } from './themePref';
 
-/** BHAR visual identity — deep blue, turquoise, white, readable alert colours. */
-export const C = {
-  deep: '#06325A', // bleu profond
+/**
+ * BHAR visual identity — deep blue, turquoise, white, readable alert colours — in a light and a
+ * dark palette. The palette is chosen ONCE at start-up (styles are computed when each screen
+ * module loads): saved choice (auto / light / dark), else the phone / browser setting.
+ * Changing the choice applies after a reload (Web) or the next app start (Android / iOS).
+ */
+const LIGHT_PALETTE = {
+  deep: '#06325A', // bleu profond (titres)
+  deepBg: '#06325A', // fond bleu profond (texte blanc dessus)
   ocean: '#0B5C9E',
+  oceanBg: '#E3EEF9',
   turquoise: '#13B5B1',
   foam: '#E8F7F7',
   sand: '#F6F3EC',
@@ -12,11 +21,14 @@ export const C = {
   text: '#0D1B2A',
   muted: '#5B6B7B',
   border: '#DCE6EE',
+  lineSoft: '#E4EDF4',
+  lineStrong: '#C9DAE8',
   white: '#FFFFFF',
   danger: '#C62828',
   dangerBg: '#FDECEA',
   warn: '#B26A00',
   warnBg: '#FFF4E0',
+  warmBg: '#FFF3DD',
   ok: '#1B7F4B',
   okBg: '#E6F5EC',
   unknown: '#6B7280',
@@ -27,7 +39,67 @@ export const C = {
   riskModerateBg: '#FFF4C2',
   riskHigh: '#C2410C',
   riskHighBg: '#FFE4CF',
+  // forecast table, tide card, feeding
+  nowBg: '#E6F1FD',
+  zebra: '#F8FBFD',
+  selBg: '#FFF4D6',
+  emptyDot: '#C5D2DD',
+  airTemp: '#B4530B',
+  feedMajor: '#BFEBD2',
+  feedMinor: '#E3F6EA',
+  feedBorder: '#9ED9B6',
+  tideHigh: '#E7F2FD',
+  tideLow: '#EEF4F8',
+  curveBg: '#F7FAFD',
 };
+type Palette = typeof LIGHT_PALETTE;
+
+const DARK_PALETTE: Palette = {
+  deep: '#CFE6FA',
+  deepBg: '#0E3358',
+  ocean: '#4AA3EE',
+  oceanBg: '#13283D',
+  turquoise: '#2CCFCA',
+  foam: '#123238',
+  sand: '#211E19',
+  bg: '#0A1117',
+  card: '#131D27',
+  text: '#E6EEF5',
+  muted: '#98A9BA',
+  border: '#26384A',
+  lineSoft: '#1F2E3C',
+  lineStrong: '#34485C',
+  white: '#FFFFFF',
+  danger: '#FF6B6B',
+  dangerBg: '#3A1618',
+  warn: '#F0A640',
+  warnBg: '#36280F',
+  warmBg: '#33270F',
+  ok: '#4CC38A',
+  okBg: '#10301F',
+  unknown: '#A3ADB8',
+  unknownBg: '#222C36',
+  demo: '#C79AE6',
+  riskModerate: '#E8C547',
+  riskModerateBg: '#383010',
+  riskHigh: '#FF8A4C',
+  riskHighBg: '#3D2313',
+  nowBg: '#16304A',
+  zebra: '#101921',
+  selBg: '#3A3014',
+  emptyDot: '#3E5163',
+  airTemp: '#F59E5B',
+  feedMajor: '#14432B',
+  feedMinor: '#10301F',
+  feedBorder: '#2B6B47',
+  tideHigh: '#16304A',
+  tideLow: '#18232E',
+  curveBg: '#0F1922',
+};
+
+export const THEME_PREF: ThemePref = readThemePref();
+export const IS_DARK = THEME_PREF === 'dark' || (THEME_PREF === 'auto' && Appearance.getColorScheme() === 'dark');
+export const C: Palette = IS_DARK ? DARK_PALETTE : LIGHT_PALETTE;
 
 export const riskColor = (r: RiskLevel) =>
   r === 'low' ? { fg: C.ok, bg: C.okBg } :

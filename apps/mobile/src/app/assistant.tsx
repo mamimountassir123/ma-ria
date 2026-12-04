@@ -6,7 +6,7 @@ import { useApp } from '@/lib/app-context';
 import { loadForecast } from '@/lib/marine';
 import { C, S } from '@/lib/theme';
 
-const KIND_STYLE = { fact: { fg: C.deep, bg: C.foam }, forecast: { fg: C.ocean, bg: '#E3EEF9' }, observation: { fg: C.warn, bg: C.warnBg }, advice: { fg: C.ok, bg: C.okBg } } as const;
+const KIND_STYLE = { fact: { fg: C.deep, bg: C.foam }, forecast: { fg: C.ocean, bg: C.oceanBg }, observation: { fg: C.warn, bg: C.warnBg }, advice: { fg: C.ok, bg: C.okBg } } as const;
 const EXAMPLES = {
   fr: ['Est-ce que la mer sera calme demain à Salé ?', 'Quelle technique choisir ce week-end à Agadir ?', 'Quand sera la prochaine pleine mer à Tanger ?', 'Rock fishing demain à Mohammedia ?', 'Compare Salé et Mohammedia demain', 'Quels poissons sont saisonniers à Dakhla ?'],
   ar: ['واش البحر غادي يكون هادئ غدا في سلا؟', 'أقصى المد القادم في طنجة', 'قارن سلا والمحمدية غدا', 'الصيد من الصخور غدا في أكادير'],
@@ -48,7 +48,7 @@ export default function Assistant() {
           <Gap h={S.sm} />
           {h.a.parts.map((p, j) => (
             <Card key={j} style={{ padding: S.md, backgroundColor: KIND_STYLE[p.kind].bg, borderWidth: 0 }}>
-              <Badge label={t('assistant.' + p.kind)} fg={KIND_STYLE[p.kind].fg} bg={C.white} />
+              <Badge label={t('assistant.' + p.kind)} fg={KIND_STYLE[p.kind].fg} bg={C.card} />
               <Txt style={{ marginTop: 4 }}>{p.text}</Txt>
             </Card>
           ))}

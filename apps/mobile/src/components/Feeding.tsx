@@ -14,14 +14,14 @@ export function FeedingCard({ f, compact }: { f: MarineForecast; compact?: boole
   const day = useMemo(() => feedingForDay(date, place.lat, place.lon, f.utcOffsetSeconds), [date, place, f.utcOffsetSeconds]);
   const off = f.utcOffsetSeconds;
   return (
-    <Card style={{ marginTop: S.md, borderColor: '#9ED9B6' }}>
+    <Card style={{ marginTop: S.md, borderColor: C.feedBorder }}>
       <H2>🐟 {t('feed.title')}</H2>
       {!compact ? (
         <ChipRow>{dates.map((d, k) => <Chip key={d} label={formatLocalDate(d, lang)} active={k === sel} onPress={() => setSel(k)} />)}</ChipRow>
       ) : <Muted>{formatLocalDate(date, lang)}</Muted>}
       <View style={{ marginTop: S.sm, gap: S.sm }}>
         {day.periods.length ? day.periods.map((p) => (
-          <Row key={p.start} style={{ gap: S.md, flexWrap: 'nowrap', padding: S.sm, borderRadius: 10, backgroundColor: p.type === 'major' ? '#BFEBD2' : '#E3F6EA' }}>
+          <Row key={p.start} style={{ gap: S.md, flexWrap: 'nowrap', padding: S.sm, borderRadius: 10, backgroundColor: p.type === 'major' ? C.feedMajor : C.feedMinor }}>
             <Text style={{ fontSize: 22, width: 76, textAlign: 'center' }} numberOfLines={1}>{p.type === 'major' ? '🐟🐟' : '🐟'}</Text>
             <View style={{ flex: 1 }}>
               <Txt style={{ fontSize: 20, fontWeight: '900', color: C.deep }}>{formatHM(p.start, off)} – {formatHM(p.end, off)}</Txt>

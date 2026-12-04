@@ -26,7 +26,7 @@ function Inner() {
       {msgs.map((m) => {
         const mine = m.sender_id === session?.userId;
         return (
-          <View key={m.id} style={{ alignSelf: mine ? 'flex-end' : 'flex-start', maxWidth: '80%', backgroundColor: mine ? C.ocean : C.white, borderRadius: 12, padding: S.md, marginBottom: S.sm, borderWidth: mine ? 0 : 1, borderColor: C.border }}>
+          <View key={m.id} style={{ alignSelf: mine ? 'flex-end' : 'flex-start', maxWidth: '80%', backgroundColor: mine ? C.ocean : C.card, borderRadius: 12, padding: S.md, marginBottom: S.sm, borderWidth: mine ? 0 : 1, borderColor: C.border }}>
             <Txt style={{ color: mine ? C.white : C.text }}>{m.body}</Txt>
             <Muted style={{ fontSize: 10, color: mine ? '#cfe3f5' : C.muted }}>{new Date(m.created_at).toLocaleTimeString()}</Muted>
             {!mine ? <Txt style={{ fontSize: 11, color: C.muted }} >{''}</Txt> : null}

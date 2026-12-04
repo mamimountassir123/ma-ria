@@ -14,7 +14,7 @@ const until = (ts: number, t: T) => {
 
 function NextTile({ e, high, t }: { e: TideEvent | null; high: boolean; t: T }) {
   return (
-    <View style={[s.tile, { backgroundColor: high ? '#E7F2FD' : '#EEF4F8' }]}>
+    <View style={[s.tile, { backgroundColor: high ? C.tideHigh : C.tideLow }]}>
       <Text style={s.tileLabel}>{high ? '▲' : '▼'} {t(high ? 'seastate.next_high' : 'seastate.next_low')}</Text>
       {e ? (
         <>
@@ -53,7 +53,7 @@ export function SeaStateCard({ f, tide }: { f: MarineForecast; tide: TideInfo })
         <Text style={[s.status, { color: C.muted }]}>{t('tide.unknown')}</Text>
       ) : (
         <View style={s.statusRow}>
-          <View style={[s.badge, { backgroundColor: rising ? C.okBg : '#E3EEF9' }]}>
+          <View style={[s.badge, { backgroundColor: rising ? C.okBg : C.oceanBg }]}>
             <Text style={[s.badgeArrow, { color: rising ? C.ok : C.ocean }]}>{rising ? '↑' : '↓'}</Text>
           </View>
           <View style={{ flex: 1 }}>
@@ -92,7 +92,7 @@ export function SeaStateCard({ f, tide }: { f: MarineForecast; tide: TideInfo })
 
 const s = StyleSheet.create({
   card: {
-    marginTop: S.md, padding: S.lg, borderRadius: 18, backgroundColor: C.white, borderWidth: 1, borderColor: '#E4EDF4',
+    marginTop: S.md, padding: S.lg, borderRadius: 18, backgroundColor: C.card, borderWidth: 1, borderColor: C.lineSoft,
     shadowColor: '#0B3D6B', shadowOpacity: 0.08, shadowRadius: 12, shadowOffset: { width: 0, height: 4 }, elevation: 3,
   },
   title: { fontSize: 18, fontWeight: '900', color: C.deep },
@@ -107,6 +107,6 @@ const s = StyleSheet.create({
   tileLabel: { fontSize: 12, fontWeight: '800', color: C.muted },
   tileTime: { fontSize: 24, fontWeight: '900', color: C.deep, marginTop: 2 },
   tileSub: { fontSize: 12, color: C.muted, fontWeight: '600' },
-  curveBox: { marginTop: S.md, borderRadius: R.md, backgroundColor: '#F7FAFD', paddingTop: S.sm },
+  curveBox: { marginTop: S.md, borderRadius: R.md, backgroundColor: C.curveBg, paddingTop: S.sm },
   section: { fontSize: 14, fontWeight: '800', color: C.deep, paddingHorizontal: S.sm },
 });
