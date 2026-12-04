@@ -3,7 +3,7 @@ import { Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { apneaText, disciplineById, spearStyleById, SPEAR_SPECIES, type GuidePoint } from '@bhar/core';
 import { Basis, DifficultyDots, GuideHeaderCard, PointList, SpeciesMini } from '@/components/ApneaGuide';
-import { Button, Card, Empty, Muted, Row, Screen, Section, Txt } from '@/components/ui';
+import { AdviceBox, Button, Card, Empty, H2, Muted, Row, Screen, Section, Txt } from '@/components/ui';
 import { useApp } from '@/lib/app-context';
 import { C, S } from '@/lib/theme';
 
@@ -15,9 +15,13 @@ export default function ApneaDetail() {
   const s = d ? null : spearStyleById(String(id));
   if (!d && !s) return <Screen><Empty text={t('common.na')} /></Screen>;
   const item = (d ?? s)!;
-  const sections: [string, GuidePoint[], boolean?][] = d
-    ? [['what', d.what], ['how', d.how], ['equipment', d.equipment], ['skills', d.skills], ['physical', d.physical], ['environment', d.environment], ['risks', d.risks, true]]
-    : [['description', s!.description], ['environment', s!.environment], ['equipment', s!.equipment], ['experience', s!.experience], ['techniques', s!.techniques], ['conditions', s!.conditions], ['dangers', s!.dangers, true]];
+  // Information d'abord ; compétences, risques et précautions dans les conseils repliés.
+  const info: [string, GuidePoint[]][] = d
+    ? [['what', d.what], ['how', d.how], ['equipment', d.equipment], ['environment', d.environment]]
+    : [['description', s!.description], ['environment', s!.environment], ['equipment', s!.equipment], ['techniques', s!.techniques]];
+  const advice: [string, GuidePoint[], boolean?][] = d
+    ? [['risks', d.risks, true], ['skills', d.skills], ['physical', d.physical]]
+    : [['dangers', s!.dangers, true], ['conditions', s!.conditions], ['experience', s!.experience]];
 
   return (
     <Screen title={`${item.icon} ${apneaText(item.name, lang)}`}>
@@ -35,13 +39,9 @@ export default function ApneaDetail() {
           <Txt style={{ fontWeight: '900', color: C.danger }}>⛔ {t('apg.expert_only')}</Txt>
         </Card>
       ) : null}
-      <Card style={{ marginTop: S.sm, backgroundColor: C.warmBg }}>
-        <Txt style={{ fontWeight: '800' }}>👥 {t('apg.never_alone')}</Txt>
-      </Card>
-
-      {sections.map(([k, pts, warn]) => (
+      {info.map(([k, pts]) => (
         <Section key={k} title={t('apg.s.' + k)}>
-          <PointList points={pts} warn={warn} />
+          <PointList points={pts} />
         </Section>
       ))}
 
@@ -60,9 +60,16 @@ export default function ApneaDetail() {
         </Section>
       ) : null}
 
-      <Card style={{ marginTop: S.md, backgroundColor: C.warmBg }}>
+      <AdviceBox>
+        <Txt style={{ fontWeight: '800' }}>👥 {t('apg.never_alone')}</Txt>
+        {advice.map(([k, pts, warn]) => (
+          <View key={k}>
+            <H2>{t('apg.s.' + k)}</H2>
+            <PointList points={pts} warn={warn} />
+          </View>
+        ))}
         <Txt style={{ fontWeight: '700' }}>📜 {t('apg.law')}</Txt>
-      </Card>
+      </AdviceBox>
       <View style={{ height: S.sm }} />
       <Button kind="secondary" icon="🌤️" label={t('apg.conditions')} onPress={() => router.push('/apnea')} />
       <Muted style={{ fontSize: 12, marginTop: S.sm }}>{t('apg.to_verify')} FFESSM · {t('apg.scope_france')}.</Muted>

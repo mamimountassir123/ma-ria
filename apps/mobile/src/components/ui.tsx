@@ -262,6 +262,26 @@ export function MoreInfo({ text, children, label }: { text?: string; children?: 
   );
 }
 
+/**
+ * Conseils repliés (choix de la propriétaire, 04/12/2026) : l'écran montre d'abord l'information ;
+ * les conseils sont en bas, fermés, sur une seule ligne de titre. Ouvrir pour lire.
+ */
+export function AdviceBox({ title, children }: { title?: string; children: React.ReactNode }) {
+  const { t } = useApp();
+  const [open, setOpen] = React.useState(false);
+  return (
+    <View style={{ marginTop: S.lg, borderRadius: 14, borderWidth: 1, borderColor: C.border, backgroundColor: C.card, overflow: 'hidden' }}>
+      <Pressable onPress={() => setOpen(!open)} accessibilityRole="button" accessibilityState={{ expanded: open }}
+        style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: S.sm, padding: S.md }, pressed && { opacity: 0.7 }]}>
+        <Text style={{ fontSize: 20 }}>💡</Text>
+        <Text style={{ flex: 1, fontSize: 16, fontWeight: '800', color: C.deep }}>{title ?? t('advice.title')}</Text>
+        <Text style={{ fontSize: 16, color: C.muted }}>{open ? '▲' : '▼'}</Text>
+      </Pressable>
+      {open ? <View style={{ paddingHorizontal: S.md, paddingBottom: S.md, gap: S.sm }}>{children}</View> : null}
+    </View>
+  );
+}
+
 export type Light = 'green' | 'yellow' | 'orange' | 'red' | 'grey';
 export const LIGHT = {
   green: { emoji: '🟢', fg: C.ok, bg: C.okBg },

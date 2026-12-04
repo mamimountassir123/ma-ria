@@ -5,7 +5,7 @@ import { apneaText, currentHourIndex, DISCIPLINES, SAFETY_RULES, SPEAR_SPECIES, 
 import { ApneaConditionsCard, Basis, DifficultyDots, GuideHeaderCard, SpeciesMini } from '@/components/ApneaGuide';
 import { ClarityCard } from '@/components/Clarity';
 import { PlacePicker } from '@/components/PlacePicker';
-import { Card, ErrorBox, Loading, Muted, Row, Screen, Section, SourceNote, Txt } from '@/components/ui';
+import { AdviceBox, Card, ErrorBox, Loading, Muted, Row, Screen, Section, SourceNote, Txt } from '@/components/ui';
 import { useApp } from '@/lib/app-context';
 import { useForecast } from '@/lib/marine';
 import { C, R, S } from '@/lib/theme';
@@ -21,26 +21,7 @@ export default function ApneaGuide() {
 
   return (
     <Screen title={`🤿 ${t('apg.title')}`} refreshing={loading} onRefresh={reload}>
-      <GuideHeaderCard icon="🌊" title={t('apg.title')}>
-        <Text style={{ color: '#E8F4FF', fontSize: 15 }}>{t('apg.intro')}</Text>
-      </GuideHeaderCard>
-
-      {/* 1. Sécurité, toujours en premier */}
-      <Section title={`🛟 ${t('apg.safety')}`}>
-        {SAFETY_RULES.map((r) => (
-          <Card key={r.id} style={{ marginBottom: S.sm, backgroundColor: r.id === 'never_alone' || r.id === 'blackout' ? C.dangerBg : C.card }}>
-            <Row style={{ gap: S.sm, flexWrap: 'nowrap', alignItems: 'flex-start' }}>
-              <Text style={{ fontSize: 24 }}>{r.icon}</Text>
-              <View style={{ flex: 1 }}>
-                <Txt style={{ fontWeight: r.id === 'never_alone' ? '900' : '600' }}>{apneaText(r.text, lang)}</Txt>
-                <Basis basis={r.basis} sources={r.sources} />
-              </View>
-            </Row>
-          </Card>
-        ))}
-      </Section>
-
-      {/* 2. Conditions du moment */}
+      {/* 1. Conditions du moment (information d'abord) */}
       <Section title={`🌤️ ${t('apg.conditions')}`}>
         <PlacePicker />
         <View style={{ height: S.sm }} />
@@ -56,7 +37,7 @@ export default function ApneaGuide() {
         ) : null}
       </Section>
 
-      {/* 3. Disciplines d'apnée */}
+      {/* 2. Disciplines d'apnée */}
       <Section title={`🧜 ${t('apg.disciplines')}`}>
         <View style={st.grid}>
           {DISCIPLINES.map((d) => (
@@ -66,7 +47,7 @@ export default function ApneaGuide() {
         </View>
       </Section>
 
-      {/* 4. Styles de chasse */}
+      {/* 3. Styles de chasse */}
       <Section title={`🎯 ${t('apg.styles')}`}>
         <View style={st.grid}>
           {SPEAR_STYLES.map((s) => (
@@ -75,7 +56,7 @@ export default function ApneaGuide() {
         </View>
       </Section>
 
-      {/* 5. Espèces */}
+      {/* 4. Espèces */}
       <Section title={`🐟 ${t('apg.species')}`}>
         {SPEAR_SPECIES.map((n) => (
           <SpeciesMini key={n.speciesId} id={n.speciesId}
@@ -84,9 +65,19 @@ export default function ApneaGuide() {
         <Muted style={{ fontSize: 12 }}>{t('apg.species_note')}</Muted>
       </Section>
 
-      <Card style={{ marginTop: S.md, backgroundColor: C.warmBg }}>
+      {/* 5. Conseils de sécurité : repliés, en bas */}
+      <AdviceBox title={`🛟 ${t('apg.safety')}`}>
+        {SAFETY_RULES.map((r) => (
+          <Row key={r.id} style={{ gap: S.sm, flexWrap: 'nowrap', alignItems: 'flex-start' }}>
+            <Text style={{ fontSize: 20 }}>{r.icon}</Text>
+            <View style={{ flex: 1 }}>
+              <Txt style={{ fontWeight: r.id === 'never_alone' ? '900' : '600' }}>{apneaText(r.text, lang)}</Txt>
+              <Basis basis={r.basis} sources={r.sources} />
+            </View>
+          </Row>
+        ))}
         <Txt style={{ fontWeight: '700' }}>📜 {t('apg.law')}</Txt>
-      </Card>
+      </AdviceBox>
       <Muted style={{ fontSize: 12, marginTop: S.sm }}>{t('apg.to_verify')} FFESSM · {t('apg.scope_france')}.</Muted>
     </Screen>
   );

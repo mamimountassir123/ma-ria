@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { analyzeTide, assessSafety, baseLang, compass, currentHourIndex, fmt, type MarineForecast } from '@bhar/core';
 import { Arrow } from '@/components/charts';
-import { Button, Card, ErrorBox, H2, Loading, MoreInfo, Muted, riskLight, Row, SafetyLight, Screen, SourceNote, Txt, ValueTile } from '@/components/ui';
+import { AdviceBox, Button, Card, ErrorBox, H2, Loading, MoreInfo, Muted, riskLight, Row, SafetyLight, Screen, SourceNote, Txt, ValueTile } from '@/components/ui';
 import { PlacePicker } from '@/components/PlacePicker';
 import { useApp } from '@/lib/app-context';
 import { useForecast } from '@/lib/marine';
@@ -71,7 +71,7 @@ function Content({ f, mode }: { f: MarineForecast; mode: Mode }) {
           ))}
           <MoreInfo text={t('leisure.surf_help')} />
         </Card>
-        <Card style={{ backgroundColor: C.warmBg }}><Txt>⚠️ {t('leisure.surf_safety')}</Txt></Card>
+        <AdviceBox><Txt>{t('leisure.surf_safety')}</Txt></AdviceBox>
         <SourceNote provenance={f.provenance} />
       </View>
     );
@@ -94,10 +94,6 @@ function Content({ f, mode }: { f: MarineForecast; mode: Mode }) {
           <ValueTile icon="💨" label={t('short.wind')} value={fmt(h.windSpeed, 'km/h', lang, 0)} />
         </Row>
       </Card>
-      <Card style={{ backgroundColor: C.warmBg }}>
-        <Txt style={{ fontWeight: '800' }}>👥 {t('leisure.never_alone')}</Txt>
-        <Txt style={{ marginTop: S.xs }}>⚠️ {t(mode === 'swim' ? 'leisure.swim_safety' : 'leisure.apnea_safety')}</Txt>
-      </Card>
       {mode === 'apnea' ? (
         <>
           <Button icon="🤿" label={t('dive.title')} onPress={() => router.push('/diving')} />
@@ -105,6 +101,10 @@ function Content({ f, mode }: { f: MarineForecast; mode: Mode }) {
           <Button kind="secondary" icon="📍" label={t('leisure.apnea_spots')} onPress={() => router.push('/mesayed?mode=ghtis')} />
         </>
       ) : null}
+      <AdviceBox>
+        <Txt style={{ fontWeight: '800' }}>👥 {t('leisure.never_alone')}</Txt>
+        <Txt>{t(mode === 'swim' ? 'leisure.swim_safety' : 'leisure.apnea_safety')}</Txt>
+      </AdviceBox>
       <SourceNote provenance={f.provenance} />
     </View>
   );

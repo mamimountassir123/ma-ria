@@ -5,7 +5,7 @@ import { baseLang, cityById, directionsUrl, guidesForSpotTechniques, type Clarit
 import { ClarityCard } from '@/components/Clarity';
 import { useForecast } from '@/lib/marine';
 import { RigsSection } from '@/components/Rigs';
-import { Badge, Button, Card, Empty, ErrorBox, Field, Gap, H2, Loading, Muted, Row, Screen, Txt } from '@/components/ui';
+import { AdviceBox, Badge, Button, Card, Empty, ErrorBox, Field, Gap, H2, Loading, Muted, Row, Screen, Txt } from '@/components/ui';
 import LeafletView from '@/components/LeafletView';
 import { buildMapHtml } from '@/components/mapHtml';
 import { cityName, confirmAction, speciesName, statusColor } from '@/components/spots';
@@ -94,16 +94,15 @@ export default function SpotDetail() {
         <RigsSection guides={guidesForSpotTechniques(spot.techniques)} note={t('rigs.spot_note')} />
       </Card>
 
-      <Card style={{ backgroundColor: C.warmBg }}>
-        <Txt>⚠️ {t('spots.safety_note')}</Txt>
+      <AdviceBox>
+        <Txt>{t('spots.safety_note')}</Txt>
         {spot.techniques.includes('ghtis') ? (
           <>
-            <Gap h={S.sm} />
             <Txt style={{ fontWeight: '700' }}>🤿 {t('spots.ghtis_safety')}</Txt>
             <Button kind="secondary" small label={t('dive.title')} onPress={() => router.push('/diving')} />
           </>
         ) : null}
-      </Card>
+      </AdviceBox>
 
       {pos ? (
         <Card>

@@ -3,7 +3,7 @@ import { ClarityCard } from '@/components/Clarity';
 import { Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { assessDiving, baseLang, compass, currentHourIndex, diveDays, DIVE_KINDS, publicPlacesNear, fmt, formatHM, formatLocalDate, getSunTimes, localDayStart } from '@bhar/core';
-import { Button, Card, ErrorBox, H2, LIGHT, Loading, MoreInfo, Muted, riskLight, Row, SafetyLight, Screen, Section, SourceNote, Txt, ValueTile } from '@/components/ui';
+import { AdviceBox, Button, Card, ErrorBox, H2, LIGHT, Loading, MoreInfo, Muted, riskLight, Row, SafetyLight, Screen, Section, SourceNote, Txt, ValueTile } from '@/components/ui';
 import { PlacePicker } from '@/components/PlacePicker';
 import { PublicPlaceCard, PublicPlacesNote } from '@/components/PublicPlaces';
 import { useApp } from '@/lib/app-context';
@@ -41,7 +41,6 @@ export default function Diving() {
       <View style={{ marginTop: S.md }}>
         <SafetyLight light={riskLight(d.safety.level)} title={`${t('leisure.apnea_q')} — ${place.name[baseLang(lang)]}`} message={t('simple.risk.' + d.safety.level)}>
           {reasons ? <Txt style={{ marginTop: S.sm, fontWeight: '700' }}>{t('home.main_reason')} : {reasons}</Txt> : null}
-          <Txt style={{ marginTop: S.sm, fontWeight: '800' }}>👥 {t('leisure.never_alone')}</Txt>
         </SafetyLight>
       </View>
 
@@ -87,12 +86,13 @@ export default function Diving() {
         <Button icon="📍" label={t('leisure.apnea_spots')} onPress={() => router.push('/mesayed?mode=ghtis')} />
         <View style={{ height: S.sm }} />
         <Button kind="secondary" icon="👥" label={t('dive.groups')} onPress={() => router.push('/community')} />
-        <Card style={{ marginTop: S.md, backgroundColor: C.warmBg }}>
-          <Txt style={{ fontWeight: '800' }}>⚠️ {t('dive.safety_title')}</Txt>
-          <Txt style={{ marginTop: 4 }}>{t('leisure.apnea_safety')}</Txt>
-          <Txt style={{ marginTop: 4 }}>{t('dive.spearfishing_reg')}</Txt>
-        </Card>
       </Section>
+
+      <AdviceBox title={t('dive.safety_title')}>
+        <Txt style={{ fontWeight: '800' }}>👥 {t('leisure.never_alone')}</Txt>
+        <Txt>{t('leisure.apnea_safety')}</Txt>
+        <Txt>{t('dive.spearfishing_reg')}</Txt>
+      </AdviceBox>
 
       <Muted>{t('dive.limits')} {t('risk.computed_note')}</Muted>
       <SourceNote provenance={data.provenance} />

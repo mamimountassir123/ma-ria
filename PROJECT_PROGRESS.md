@@ -53,6 +53,10 @@ Légende : ✅ implémenté **et testé** · 🟡 implémenté, test partiel/man
 - ✅ `npm run test:db:lite` : migrations + seed + tests Mesayed + annulation/réapplication sur PGlite, sans PostgreSQL installé.
 - ⏳ Annulation : les fichiers photo du bucket ne sont pas supprimés par le script SQL (procédure en tête du fichier de rollback).
 
+## Itération 24 (04/12/2026) — l'information d'abord, les conseils ensuite (v1.3.1)
+
+- 🟡 Choix de la propriétaire : les écrans montrent d'abord l'information ; les conseils sont en bas, repliés sur une ligne (composant `AdviceBox`, « 💡 Conseils »). Appliqué à : guide Apnée & chasse (conditions en premier, règles de sécurité repliées), fiches discipline / style (compétences, risques, précautions repliés), Plongée, Loisirs (nage, apnée, surf), fiche spot. Les niveaux de risque (information calculée par `safety.ts`) restent visibles en haut. Accueil, Pêche, Météo, Semaine, fiches espèces : déjà dans cet ordre. Vérifié sur le Web (Chrome headless).
+
 ## Itération 23 (04/12/2026) — guide « Apnée & chasse sous-marine » (v1.3.0)
 
 - ✅ Moteur `core/apnea_conditions.ts` : conditions du moment pour l'apnée (seuils `diving`) et la chasse (seuils `spearfishing`) — niveau repris de `safety.ts` (seuils **inchangés**), forcé à « inconnu » si vagues ou vent manquent, courant sous l'eau toujours « indisponible », météo calme ne masque jamais une houle forte. 6 tests.

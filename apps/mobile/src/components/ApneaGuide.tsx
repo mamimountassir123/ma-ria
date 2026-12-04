@@ -87,7 +87,6 @@ export function ApneaConditionsCard({ hours, index }: { hours: HourlyPoint[]; in
         {reasons.slice(0, 3).map((r, k) => <Txt key={k} style={{ marginTop: 4 }}>• {r}</Txt>)}
         {c.deterioratesInHours !== null ? <Txt style={{ marginTop: S.sm, fontWeight: '800', color: C.riskHigh }}>⏱ {t('apg.deteriorates', { hours: c.deterioratesInHours })}</Txt> : null}
         {c.missingEssential ? <Txt style={{ marginTop: S.sm, fontWeight: '700' }}>{t('apg.missing')}</Txt> : null}
-        <Txt style={{ marginTop: S.sm, fontWeight: '800' }}>👥 {t('apg.never_alone')}</Txt>
       </SafetyLight>
       <Card style={{ marginTop: S.sm }}>
         {c.rows.map((r) => (
