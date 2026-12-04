@@ -97,6 +97,7 @@ export default function Fishing() {
           <FeatureTile icon="⚖️" title={t('fish.regulation')} desc={t('fishtile.regulation')} onPress={() => router.push('/regulation')} />
           <FeatureTile icon="📅" title={t('fish.calendar')} desc={t('fishtile.calendar')} onPress={() => router.push('/calendar')} />
           <FeatureTile icon="🧠" title={t('fishtile.smart_guide_title')} desc={t('fishtile.smart_guide')} onPress={() => router.push('/smart-guide')} highlight />
+          <FeatureTile icon="🤿" title={t('apg.title')} desc={t('apg.tile')} onPress={() => router.push('/apnea')} />
         </View>
       </Section>
       <Section title={'🧰 ' + t('fishtile.tools')}>

@@ -82,6 +82,8 @@ export default function Diving() {
 
       {/* 7. Community & safety */}
       <Section title={`👥 ${t('dive.community')}`}>
+        <Button icon="📘" label={t('apg.guide_link')} onPress={() => router.push('/apnea')} />
+        <View style={{ height: S.sm }} />
         <Button icon="📍" label={t('leisure.apnea_spots')} onPress={() => router.push('/mesayed?mode=ghtis')} />
         <View style={{ height: S.sm }} />
         <Button kind="secondary" icon="👥" label={t('dive.groups')} onPress={() => router.push('/community')} />

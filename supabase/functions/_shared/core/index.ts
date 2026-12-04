@@ -27,3 +27,5 @@ export * from './search.ts';
 export * from './smart_guide_data.ts';
 export * from './fishing_profiles.ts';
 export * from './smart_guide.ts';
+export * from './apnea_conditions.ts';
+export * from './apnea_guide.ts';

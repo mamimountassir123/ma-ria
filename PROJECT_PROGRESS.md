@@ -53,6 +53,15 @@ Légende : ✅ implémenté **et testé** · 🟡 implémenté, test partiel/man
 - ✅ `npm run test:db:lite` : migrations + seed + tests Mesayed + annulation/réapplication sur PGlite, sans PostgreSQL installé.
 - ⏳ Annulation : les fichiers photo du bucket ne sont pas supprimés par le script SQL (procédure en tête du fichier de rollback).
 
+## Itération 23 (04/12/2026) — guide « Apnée & chasse sous-marine » (v1.3.0)
+
+- ✅ Moteur `core/apnea_conditions.ts` : conditions du moment pour l'apnée (seuils `diving`) et la chasse (seuils `spearfishing`) — niveau repris de `safety.ts` (seuils **inchangés**), forcé à « inconnu » si vagues ou vent manquent, courant sous l'eau toujours « indisponible », météo calme ne masque jamais une houle forte. 6 tests.
+- ✅ Contenu `core/apnea_guide_*.ts` : 9 disciplines (STA, DYN, DNF, FIM, CWT, CWTB, CNF, VWT, NLT), 8 styles de chasse (bord, fonds rocheux, eau peu profonde, profonde, pleine eau, trou, récif, bateau), 7 espèces liées (sar, loup, mérou, sériole, liche, pagre, mulet), 14 règles de sécurité, explication des conditions. Chaque point : « documenté » (source + extrait mot pour mot : règlement AIDA v17.4, 14 articles DAN, manuels FFESSM N2/N3 — portée France —, FishBase) ou « conseil général ». fr / ar / darija (darija à faire relire). VWT, NLT, chasse profonde et pleine eau marqués « réservé aux experts ». Aucun objectif de profondeur ni de durée. 9 tests d'intégrité.
+- ⏳ Réglementation marocaine : décret n° 2-61-227 (1962, modifié 1979) et loi n° 15-12 trouvés mais **non confirmés en vigueur** → non affichés (gardés dans `MOROCCO_TEXTS_TO_VERIFY`). Arrêté 212-61 (aptitude physique) introuvable. Statut du mérou au Maroc non confirmé. CMAS : aucune définition exploitable ; site AIDA bloqué (règlement lu via PDF tiers, à revérifier).
+- 🟡 Écrans `/apnea` (sécurité, conditions + clarté estimée, disciplines, styles, espèces) et `/apnea/[id]` ; accès depuis Plongée et l'onglet Pêche. Vérifié sur le Web (Chrome headless). Android/iOS non testés. Pas de nouvelles photos sous-marines (seulement les photos d'espèces déjà sous licence) : illustrations par icônes.
+- ✅ Relecture `bhar-reviewer` : rien de bloquant ; corrigés — température sans pastille verte, dégradation prochaine affichée, chaque point « documenté » a son extrait mot pour mot (test), textes ramenés à ce que disent les sources, mérou sans mention « sensible » non sourcée, flèche RTL.
+- Tests : 194 (core) + 24 (app) ; typecheck OK.
+
 ## Itération 22 (04/12/2026) — accueil complet, liste des poissons, notifications sociales (v1.2.0)
 
 - 🟡 Accueil : ordre demandé par la propriétaire — tableau de la semaine, marée, « Que voulez-vous faire ? », « Quand les poissons mangent », prévisions sur 6 jours (vagues et vent seulement : pas de couleur de risque à l'accueil, décision du 04/12/2026). Vérifié : build Web OK ; écran non contrôlé visuellement.

@@ -72,6 +72,8 @@ function Root() {
         <Stack.Screen name="mesayed/season" options={{ title: t('season.title') }} />
         <Stack.Screen name="smart-guide" options={{ title: t('sg.title') }} />
         <Stack.Screen name="guide/[id]" options={{ title: t('fish.guides') }} />
+        <Stack.Screen name="apnea/index" options={{ title: t('apg.title') }} />
+        <Stack.Screen name="apnea/[id]" options={{ title: t('apg.title') }} />
       </Stack>
     </View>
   );
