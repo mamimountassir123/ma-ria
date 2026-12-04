@@ -7,6 +7,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { AppProvider, useApp } from '@/lib/app-context';
 import { registerForPush, evaluateRulesLocally } from '@/lib/notifications';
+import { notificationHref } from '@/lib/notifRoute';
 import { C, IS_DARK } from '@/lib/theme';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -20,11 +21,12 @@ function Root() {
     // Demo / no-server fallback: evaluate alert rules on-device (server job does it in production)
     if (backend.mode === 'demo') evaluateRulesLocally(backend, lang).catch(() => {});
   }, [session, backend, lang]);
-  // Tapping a push notification: a message opens its conversation.
+  // Tapping a push notification opens the message, post, profile or group it is about.
   useEffect(() => {
     if (Platform.OS === 'web') return;
     const open = (data: Record<string, unknown> | undefined) => {
-      if (data?.type === 'message' && typeof data.conversation_id === 'string') router.push(`/messages/${data.conversation_id}`);
+      const href = notificationHref(data);
+      if (href) router.push(href);
     };
     const sub = Notifications.addNotificationResponseReceivedListener((r) => open(r.notification.request.content.data as Record<string, unknown>));
     Notifications.getLastNotificationResponseAsync().then((r) => { if (r) open(r.notification.request.content.data as Record<string, unknown>); }).catch(() => {});

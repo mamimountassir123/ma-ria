@@ -1,9 +1,10 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Image, Pressable, Text, View } from 'react-native';
-import { router } from 'expo-router';
-import { analyzeTide, currentHourIndex, type MarineForecast } from '@bhar/core';
-import { Button, ErrorBox, Gap, LanguagePicker, Loading, Muted, Row, Screen, Section, SourceNote } from '@/components/ui';
+import { router, type Href } from 'expo-router';
+import { analyzeTide, currentHourIndex, formatLocalDate, type MarineForecast } from '@bhar/core';
+import { ActionTile, Button, Card, ErrorBox, Gap, LanguagePicker, Loading, MoreInfo, Muted, Row, Screen, Section, SourceNote, Txt } from '@/components/ui';
 import { ForecastTable } from '@/components/ForecastTable';
+import { FeedingCard } from '@/components/Feeding';
 import { SeaStateCard } from '@/components/TideCard';
 import { PlacePicker } from '@/components/PlacePicker';
 import { ThemeToggle } from '@/components/ThemeSwitch';
@@ -14,7 +15,8 @@ import { C, IS_DARK, S } from '@/lib/theme';
 
 /**
  * Accueil (choix du propriétaire, 04/12/2026) : uniquement les informations, sans verdict
- * « dangereux ou non ». D'abord le tableau des prévisions de la semaine, ensuite la marée.
+ * « dangereux ou non ». Ordre : tableau des prévisions de la semaine, marée, « Que voulez-vous faire ? »,
+ * « Quand les poissons mangent », puis prévisions sur 6 jours (vagues et vent, sans couleur de risque).
  * Les niveaux de risque restent dans les écrans dédiés (Pêche, Plongée, Semaine en mer, Guide malin).
  * Appui sur l'onglet « Accueil » : prévisions rechargées (sans cache) et retour en haut.
  */
@@ -52,15 +54,41 @@ export default function Home() {
       <Gap />
       {loading && !data ? <Loading /> : null}
       {error && !data ? <ErrorBox message={error} onRetry={reload} /> : null}
-      {data ? <HomeContent f={data} /> : null}
+      {data ? <HomeContent f={data} /> : <QuickActions />}
     </Screen>
   );
 }
 
+function QuickActions() {
+  const { t } = useApp();
+  const go = (h: Href) => () => router.push(h);
+  return (
+    <Section title={t('home.quick')}>
+      <Row style={{ marginHorizontal: -4 }}>
+        <ActionTile icon="🎣" label={t('tile.fishing')} onPress={go('/fishing')} />
+        <ActionTile icon="🤿" label={t('tile.diving')} onPress={go('/diving')} />
+        <ActionTile icon="🌴" label={t('tile.leisure')} onPress={go('/leisure')} />
+        <ActionTile icon="⏰" label={t('tile.hourly')} onPress={go('/hourly')} />
+        <ActionTile icon="🗺️" label={t('tile.map')} onPress={go('/map')} />
+        <ActionTile icon="🐟" label={t('tile.species')} onPress={go('/species')} />
+        <ActionTile icon="📅" label={t('tile.calendar')} onPress={go('/calendar')} />
+        <ActionTile icon="🔔" label={t('tile.alerts')} onPress={go('/alerts')} />
+        <ActionTile icon="💬" label={t('tile.assistant')} onPress={go('/assistant')} />
+      </Row>
+    </Section>
+  );
+}
+
 function HomeContent({ f }: { f: MarineForecast }) {
-  const { t, place, technique } = useApp();
+  const { t, lang, place, technique } = useApp();
   const i = currentHourIndex(f.hours);
   const tide = useMemo(() => analyzeTide(f.hours, Date.now(), f.utcOffsetSeconds, f.provenance[0] ?? null), [f]);
+  const days = useMemo(() => Array.from(new Set(f.hours.map((x) => x.time.slice(0, 10)))).slice(0, 7).map((d) => {
+    const hs = f.hours.filter((x) => x.time.startsWith(d));
+    const w = hs.map((x) => x.waveHeight).filter((v): v is number => v !== null);
+    const wi = hs.map((x) => x.windSpeed).filter((v): v is number => v !== null);
+    return { d, wmin: w.length ? Math.min(...w) : null, wmax: w.length ? Math.max(...w) : null, wind: wi.length ? Math.max(...wi) : null };
+  }), [f]);
 
   return (
     <View>
@@ -75,6 +103,29 @@ function HomeContent({ f }: { f: MarineForecast }) {
 
       {/* 2. Marée (المد والجزر) */}
       <SeaStateCard f={f} tide={tide} />
+
+      {/* 3. Que voulez-vous faire ? */}
+      <QuickActions />
+
+      {/* 4. Quand les poissons mangent aujourd'hui */}
+      <FeedingCard f={f} compact />
+
+      {/* 5. Prévisions sur 6 jours : vagues et vent seulement (pas de verdict de risque à l'accueil) */}
+      <Section title={`📅 ${t('home.days')}`}>
+        <Card>
+          {days.map((d) => (
+            <Row key={d.d} style={{ paddingVertical: S.sm, borderBottomWidth: 1, borderBottomColor: C.border, gap: S.sm, flexWrap: 'nowrap' }}>
+              <View style={{ flex: 1 }}>
+                <Txt style={{ fontWeight: '700' }}>{formatLocalDate(d.d, lang)}</Txt>
+                <Muted>
+                  🌊 {d.wmin !== null ? `${d.wmin.toFixed(1)}–${d.wmax!.toFixed(1)} m` : t('common.na')}   💨 {d.wind !== null ? `${Math.round(d.wind)} km/h` : t('common.na')}
+                </Muted>
+              </View>
+            </Row>
+          ))}
+          <MoreInfo text={t('help.days_info')} />
+        </Card>
+      </Section>
 
       <SourceNote provenance={f.provenance} />
     </View>

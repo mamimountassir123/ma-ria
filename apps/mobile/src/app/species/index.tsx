@@ -12,7 +12,7 @@ import { C, R, S } from '@/lib/theme';
 
 /** Filtres : uniquement à partir des informations sourcées des fiches (fishing_profiles). */
 type Filter = 'popular' | 'all' | 'surfcasting' | 'spinning' | 'shore_jigging' | 'lrf' | 'float' | 'bottom' | 'boat' | 'atlantic' | 'mediterranean';
-const FILTERS: Filter[] = ['popular', 'all', 'surfcasting', 'spinning', 'shore_jigging', 'lrf', 'float', 'bottom', 'boat', 'atlantic', 'mediterranean'];
+const FILTERS: Filter[] = ['all', 'popular', 'surfcasting', 'spinning', 'shore_jigging', 'lrf', 'float', 'bottom', 'boat', 'atlantic', 'mediterranean'];
 const TECH_FILTER: Partial<Record<Filter, GuideTechnique[]>> = {
   surfcasting: ['surfcasting'], spinning: ['spinning', 'popping'], shore_jigging: ['shore_jigging'], lrf: ['lrf'],
   float: ['float', 'pelote'], bottom: ['bottom_rocks', 'boat_bottom'], boat: ['boat_bottom', 'boat_jigging', 'slow_jigging', 'trolling'],
@@ -22,7 +22,7 @@ export default function SpeciesList() {
   const { t, lang, backend } = useApp();
   const [list, setList] = useState<Species[] | null>(null);
   const [q, setQ] = useState('');
-  const [filter, setFilter] = useState<Filter>('popular');
+  const [filter, setFilter] = useState<Filter>('all');
   useEffect(() => { backend.listSpecies().then(setList).catch(() => setList([])); }, [backend]);
 
   const label = (f: Filter) => {
