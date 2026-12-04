@@ -56,7 +56,8 @@ Légende : ✅ implémenté **et testé** · 🟡 implémenté, test partiel/man
 ## Itération 25 (04/12/2026) — barre de navigation flottante (v1.4.0)
 
 - 🟡 Barre du bas remplacée par une « pilule » flottante (bouts arrondis, icônes seules, point sous l'onglet actif, nom lu par les lecteurs d'écran) montée à la racine (`components/FloatingNav.tsx`) : visible sur **tous** les écrans, y compris les pages ouvertes depuis un onglet (espèces, guides, messages…), jamais cachée. Onglet actif aussi sur les écrans enfants (`lib/navTabs.ts`, testé). Les écrans réservent l'espace en bas (`Screen`). Appui sur Accueil : retour, rechargement, haut de page. Vérifié sur le Web ; Android/iOS non testés.
-- Tests : 194 (core) + 26 (app) ; typecheck OK.
+- 🟡 v1.4.1 : style Instagram — pilule sombre plus haute, icônes SVG dessinées (contour / pleines quand actives, `components/NavIcons.tsx`, aucune dépendance ajoutée), onglet actif dans une capsule ; ordre fixe Accueil à gauche → Profil à droite même en arabe / darija ; **glisser à gauche / à droite** pour changer d'onglet (pas sur la carte ; seulement si le geste est nettement horizontal), logique `swipeTarget` testée. Glissement vérifié par tests seulement (pas encore sur téléphone).
+- Tests : 194 (core) + 28 (app) ; typecheck OK.
 
 ## Itération 24 (04/12/2026) — l'information d'abord, les conseils ensuite (v1.3.1)
 

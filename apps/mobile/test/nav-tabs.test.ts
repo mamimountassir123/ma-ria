@@ -17,3 +17,24 @@ describe('floating nav', () => {
     expect(activeTab('/mapping')).toBeNull();
   });
 });
+
+describe('swipe between tabs', () => {
+  it('left → next tab, right → previous tab', async () => {
+    const { swipeTarget } = await import('../src/lib/navTabs');
+    expect(swipeTarget('home', -120, 0)).toBe('map');
+    expect(swipeTarget('fishing', -120, 0)).toBe('community');
+    expect(swipeTarget('fishing', 120, 0)).toBe('map');
+    expect(swipeTarget('profile', -120, 0)).toBeNull();
+    expect(swipeTarget('home', 120, 0)).toBeNull();
+    expect(swipeTarget('community', -20, -0.9)).toBe('profile'); // quick flick
+  });
+  it('ignores small moves, the map, and vertical scrolling', async () => {
+    const { swipeTarget, isHorizontalSwipe } = await import('../src/lib/navTabs');
+    expect(swipeTarget('home', -30, -0.1)).toBeNull();
+    expect(swipeTarget('map', -200, -2)).toBeNull();
+    expect(swipeTarget(null, -200, -2)).toBeNull();
+    expect(isHorizontalSwipe(40, 10)).toBe(true);
+    expect(isHorizontalSwipe(40, 30)).toBe(false);
+    expect(isHorizontalSwipe(10, 0)).toBe(false);
+  });
+});

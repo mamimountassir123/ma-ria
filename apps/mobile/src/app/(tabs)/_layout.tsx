@@ -1,9 +1,11 @@
-import React from 'react';
-import { Pressable, StyleSheet, Text } from 'react-native';
+import React, { useMemo, useRef } from 'react';
+import { PanResponder, Pressable, StyleSheet, Text, View } from 'react-native';
+import { router, usePathname } from 'expo-router';
 import { Tabs, TabList, TabSlot, TabTrigger, type TabTriggerSlotProps } from 'expo-router/ui';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useApp } from '@/lib/app-context';
 import { emitHomeTap } from '@/lib/homeRefresh';
+import { activeTab, isHorizontalSwipe, swipeTarget, TABS } from '@/lib/navTabs';
 import { C } from '@/lib/theme';
 
 function TabButton({ isFocused, icon, label, onTap, ...props }: TabTriggerSlotProps & { icon: string; label: string; onTap?: () => void }) {
@@ -19,9 +21,23 @@ function TabButton({ isFocused, icon, label, onTap, ...props }: TabTriggerSlotPr
 export default function TabsLayout() {
   const { t } = useApp();
   const insets = useSafeAreaInsets();
+  // Glisser à gauche / à droite pour changer d'onglet (comme Instagram). Le geste n'est pris que
+  // s'il est nettement horizontal et qu'aucune liste horizontale (tableau, puces) ne l'a pris avant.
+  const pathRef = useRef('/');
+  pathRef.current = usePathname();
+  const pan = useMemo(() => PanResponder.create({
+    onMoveShouldSetPanResponder: (_, g) => isHorizontalSwipe(g.dx, g.dy) && activeTab(pathRef.current) !== 'map',
+    onPanResponderRelease: (_, g) => {
+      const target = swipeTarget(activeTab(pathRef.current), g.dx, g.vx);
+      const tab = TABS.find((x) => x.id === target);
+      if (tab) router.navigate(tab.href);
+    },
+  }), []);
   return (
     <Tabs>
-      <TabSlot style={{ flex: 1 }} />
+      <View style={{ flex: 1 }} {...pan.panHandlers}>
+        <TabSlot style={{ flex: 1 }} />
+      </View>
       {/* Routes des onglets seulement : la barre visible est FloatingNav (racine), présente sur tous les écrans. */}
       <TabList style={{ display: 'none' }}>
         <TabTrigger name="index" href="/" asChild><TabButton icon="🌊" label={t('tab.home')} onTap={emitHomeTap} /></TabTrigger>
