@@ -1,6 +1,7 @@
-import React, { useEffect, useMemo, useRef } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, PanResponder, Platform, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { usePathname } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Tabs, TabList, TabSlot, TabTrigger, type TabTriggerSlotProps } from 'expo-router/ui';
 import { useApp } from '@/lib/app-context';
 import { emitHomeTap } from '@/lib/homeRefresh';
@@ -23,12 +24,12 @@ function TabButton({ isFocused, icon, label, onTap, ...props }: TabTriggerSlotPr
   );
 }
 
-/** Écran d'attente d'un onglet voisin jamais ouvert (la carte n'est chargée qu'à la première visite). */
+/** Aperçu d'un onglet voisin jamais ouvert, visible pendant le glissement. */
 function PagePlaceholder({ icon, label }: { icon: string; label: string }) {
   return (
-    <View style={s.placeholder}>
-      <Text style={{ fontSize: 40, opacity: 0.5 }}>{icon}</Text>
-      <Text style={[s.label, { fontSize: 15 }]}>{label}</Text>
+    <View style={[s.placeholder, { paddingTop: useSafeAreaInsets().top + 16 }]}>
+      <Text style={s.phTitle}>{icon} {label}</Text>
+      {[120, 90, 160, 90].map((h, i) => <View key={i} style={[s.phCard, { height: h }]} />)}
     </View>
   );
 }
@@ -51,6 +52,9 @@ export default function TabsLayout() {
   /** Position du « rail » de pages, en px : onglet k affiché quand pos = k × largeur. */
   const pos = useRef(new Animated.Value(idx * width)).current;
   const swiping = useRef(false);
+  /** Onglets déjà ouverts (leur page existe et peut être montrée pendant le glissement). */
+  const [visited, setVisited] = useState<Set<string>>(() => new Set([TABS[idx].id]));
+  useEffect(() => { setVisited((v) => (v.has(TABS[idx].id) ? v : new Set(v).add(TABS[idx].id))); }, [idx]);
   // Changement d'onglet sans glisser (barre du bas, lien) ou rotation : on recale le rail sans animation.
   useEffect(() => { if (!swiping.current) pos.setValue(idx * width); }, [idx, width, pos]);
 
@@ -80,23 +84,24 @@ export default function TabsLayout() {
     });
   }, [pos]);
 
-  // Chaque onglet est posé à k × largeur sur le rail ; les voisins de l'onglet affiché sont montés
-  // d'avance pour être visibles pendant le geste (sauf la carte, lourde : écran d'attente tant
-  // qu'elle n'a jamais été ouverte). Les onglets plus loin restent cachés.
-  const renderPage: RenderFn = (descriptor, { index, isFocused, loaded }) => {
+  const railX = (k: number) => pos.interpolate({ inputRange: [0, 1], outputRange: [k * width, k * width - 1], extrapolate: 'extend' });
+  // Chaque onglet déjà ouvert est posé à k × largeur sur le rail (le routeur ne crée une page qu'à sa
+  // première visite) ; les onglets loin de l'onglet affiché restent cachés.
+  const renderPage: RenderFn = (descriptor, { isFocused }) => {
+    // Place sur le rail d'après le nom de la route (l'ordre interne du routeur n'est pas celui de la barre).
+    const name = descriptor.route.name;
+    const index = TABS.findIndex((tb) => (tb.id === 'home' ? name === 'index' : name === tb.id));
+    if (index < 0) return null;
     const near = Math.abs(index - idx) <= 1;
-    const tab = TABS[index];
-    const mount = isFocused || loaded || (near && tab?.id !== 'map');
-    const translateX = pos.interpolate({ inputRange: [0, 1], outputRange: [index * width, index * width - 1], extrapolate: 'extend' });
     return (
       <Animated.View
         key={descriptor.route.key}
-        style={[StyleSheet.absoluteFill, { transform: [{ translateX }], display: near || isFocused ? 'flex' : 'none' }]}
+        style={[StyleSheet.absoluteFill, { transform: [{ translateX: railX(index) }], display: near || isFocused ? 'flex' : 'none' }]}
         pointerEvents={isFocused ? 'auto' : 'none'}
         importantForAccessibility={isFocused ? 'auto' : 'no-hide-descendants'}
         accessibilityElementsHidden={!isFocused}
       >
-        {mount ? <RouteRefresh>{descriptor.render()}</RouteRefresh> : tab ? <PagePlaceholder icon={tab.icon} label={t(tab.label)} /> : null}
+        <RouteRefresh>{descriptor.render()}</RouteRefresh>
       </Animated.View>
     );
   };
@@ -105,6 +110,12 @@ export default function TabsLayout() {
     <Tabs>
       <View style={{ flex: 1, overflow: 'hidden', backgroundColor: C.bg }} {...pan.panHandlers}>
         <TabSlot style={{ flex: 1 }} detachInactiveScreens={false} renderFn={renderPage} />
+        {/* Aperçu des onglets voisins jamais ouverts (le routeur ne crée une page qu'à sa première visite). */}
+        {[idx - 1, idx + 1].filter((k) => k >= 0 && k < TABS.length && !visited.has(TABS[k].id)).map((k) => (
+          <Animated.View key={TABS[k].id} pointerEvents="none" style={[StyleSheet.absoluteFill, { transform: [{ translateX: railX(k) }] }]}>
+            <PagePlaceholder icon={TABS[k].icon} label={t(TABS[k].label)} />
+          </Animated.View>
+        ))}
       </View>
       {/* Routes des onglets seulement : la barre visible est FloatingNav (racine), présente sur tous les écrans. */}
       <TabList style={{ display: 'none' }}>
@@ -122,6 +133,8 @@ const s = themed(() => StyleSheet.create({
   bar: { flexDirection: 'row', backgroundColor: C.card, borderTopWidth: 1, borderTopColor: C.border, paddingTop: 8, justifyContent: 'space-around' },
   tab: { flex: 1, alignItems: 'center', paddingVertical: 4, maxWidth: 140, minHeight: 56 },
   icon: { fontSize: 26 },
-  placeholder: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: C.bg },
+  placeholder: { flex: 1, paddingHorizontal: 16, gap: 12, backgroundColor: C.bg },
+  phTitle: { fontSize: 26, fontWeight: '900', color: C.deep, marginBottom: 4 },
+  phCard: { borderRadius: 16, backgroundColor: C.card, borderWidth: 1, borderColor: C.border, opacity: 0.7 },
   label: { fontSize: 13, color: C.muted, marginTop: 2, fontWeight: '600' },
 }));

@@ -304,7 +304,7 @@ export function searchSpecies(q: string, list: Species[] = SPECIES): Species[] {
 /** Public display rule: a field is only shown as a FACT if verified. */
 export const isDisplayableFact = (f: VerifiedField<unknown>) => f.value !== null && f.verification === 'verified';
 
-/** Annual calendar entries (per region & species). Seed intentionally empty: entries require a source. */
+/** Annual calendar entries (per region & species). Every entry requires a source that was read. */
 export interface CalendarEntry {
   speciesId: string;
   region: string;
@@ -313,8 +313,50 @@ export interface CalendarEntry {
   verification: Verification;
   sources: SourceRef[];
   note?: string;
+  /** Note shown under the line, in the app language (otherwise `note`). */
+  noteI18n?: { fr: string; ar: string };
 }
-export const CALENDAR_SEED: CalendarEntry[] = [];
+
+// Sources read on 06/12/2026 (pages opened, dates read on the page). Nothing else is shown:
+// no Moroccan source found for the other species → no line.
+const ACC = '2026-12-06';
+const HESPRESS_POULPE_SEPT26: SourceRef = { title: 'Hespress FR — La pêche au poulpe suspendue pendant plus de trois mois (décision PLP-11/26 du 07/09/2026)', url: 'https://fr.hespress.com/487492-la-peche-au-poulpe-suspendue-pendant-plus-de-trois-mois-pour-preserver-la-ressource.html', accessed: ACC, kind: 'secondary', confidence: 'medium' };
+const HESPRESS_POULPE_JAN26: SourceRef = { title: 'Hespress FR — Pêche du poulpe : démarrage de la campagne hivernale 2026 (PLP-10/25 et PLP-11/25)', url: 'https://fr.hespress.com/457031-peche-du-poulpe-un-demarrage-tres-prometteur-pour-la-campagne-hivernale-2026.html', accessed: ACC, kind: 'secondary', confidence: 'medium' };
+const DRIDI_2022: SourceRef = { title: 'Dridi et al. (INRH), AACL Bioflux 15(5), 2022 — reproduction du poulpe, Atlantique sud marocain', url: 'https://bioflux.com.ro/docs/2022.2374-2387.pdf', accessed: ACC, kind: 'scientific', confidence: 'high' };
+const AMENZOUI_2006: SourceRef = { title: 'Amenzoui et al., C. R. Biologies 329(11), 2006 — reproduction de la sardine, Laâyoune', url: 'https://comptes-rendus.academie-sciences.fr/biologies/articles/10.1016/j.crvi.2006.08.002/', accessed: ACC, kind: 'scientific', confidence: 'high' };
+const BAIBBAT_2022: SourceRef = { title: 'Thèse (résumé), Université Ibn Tofail, 2022 — bonite (Sarda sarda), sud du Maroc', url: 'https://fs.uit.ac.ma/wp-content/uploads/2022/07/RESUME-BAIBBAT-SID-AHMED.pdf', accessed: ACC, kind: 'scientific', confidence: 'medium' };
+const LAMRINI_1998: SourceRef = { title: 'Lamrini, Actes IAV Hassan II, 1998 — reproduction du pageot (Pagellus acarne), Atlantique marocain', url: 'https://agrimaroc.org/index.php/Actes_IAVH2/article/download/31/10', accessed: ACC, kind: 'scientific', confidence: 'medium' };
+
+const cal = (speciesId: string, regions: string[], kind: CalendarEntry['kind'], months: number[], sources: SourceRef[], noteI18n: { fr: string; ar: string }): CalendarEntry[] =>
+  regions.map((region) => ({ speciesId, region, kind, months, verification: 'verified' as Verification, sources, note: noteI18n.fr, noteI18n }));
+
+export const CALENDAR_SEED: CalendarEntry[] = [
+  // Octopus biological rest: decided every year by the fisheries department (2026 dates).
+  ...cal('poulpe', ['sahara'], 'restriction', [1, 2, 9, 10, 11, 12], [HESPRESS_POULPE_JAN26, HESPRESS_POULPE_SEPT26], {
+    fr: "Repos biologique 2026 (pêche professionnelle) : du 10/09 au 15/12/2026 de Sidi El Ghazi à Lagouira, et du 03/01 au 02/02/2026 dans la bande des 8 milles de Boujdour à Tan-Tan. Les dates changent chaque année ; la pêche de loisir n'est pas citée.",
+    ar: 'الراحة البيولوجية 2026 (الصيد المهني): من 10/09 إلى 15/12/2026 من سيدي الغازي إلى لكويرة، ومن 03/01 إلى 02/02/2026 في شريط 8 أميال من بوجدور إلى طانطان. التواريخ تتغير كل سنة؛ الصيد الترفيهي غير مذكور.',
+  }),
+  ...cal('poulpe', ['atlantique_sud'], 'restriction', [1, 2], [HESPRESS_POULPE_JAN26], {
+    fr: 'Du 03/01 au 02/02/2026 : interdiction dans la bande des 8 milles de Boujdour à Tan-Tan (protection des juvéniles). Les dates changent chaque année.',
+    ar: 'من 03/01 إلى 02/02/2026: منع في شريط 8 أميال من بوجدور إلى طانطان (حماية الصغار). التواريخ تتغير كل سنة.',
+  }),
+  ...cal('poulpe', ['sahara'], 'spawning', [3, 4, 5, 9, 10], [DRIDI_2022], {
+    fr: "Boujdour – Cintra : ponte principale mars–mai, secondaire septembre–octobre (elle a lieu toute l'année).",
+    ar: 'بوجدور – سينترا: التبويض الرئيسي مارس–ماي، والثانوي شتنبر–أكتوبر (يحدث طوال السنة).',
+  }),
+  ...cal('sardine', ['sahara'], 'spawning', [10, 11, 12, 1, 2, 3, 4, 5, 6, 7], [AMENZOUI_2006], {
+    fr: "Région de Laâyoune : ponte d'octobre à juillet, pic d'octobre à février.",
+    ar: 'منطقة العيون: التبويض من أكتوبر إلى يوليوز، والذروة من أكتوبر إلى فبراير.',
+  }),
+  ...cal('bonite', ['atlantique_sud', 'sahara'], 'spawning', [5, 6, 7], [BAIBBAT_2022], {
+    fr: 'Sud du Maroc : ponte de mai à juillet.',
+    ar: 'جنوب المغرب: التبويض من ماي إلى يوليوز.',
+  }),
+  ...cal('pageot', ['detroit', 'atlantique_nord', 'atlantique_sud'], 'spawning', [5, 6, 7, 8, 9, 10, 11], [LAMRINI_1998], {
+    fr: 'Tanger, Larache, Casablanca, Agadir : ponte de mai à novembre, plus longue au sud.',
+    ar: 'طنجة، العرائش، الدار البيضاء، أكادير: التبويض من ماي إلى نونبر، وأطول في الجنوب.',
+  }),
+];
 
 /** Regulation records. Values are only displayed when verified (official source + date). */
 export interface RegulationRecord {

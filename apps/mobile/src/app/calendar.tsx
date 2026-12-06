@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { baseLang } from '@bhar/core';
 import { View } from 'react-native';
-import { MONTHS_LONG, REGIONS, type CalendarEntry, type Species } from '@bhar/core';
+import { CALENDAR_SEED, MONTHS_LONG, REGIONS, type CalendarEntry, type Species } from '@bhar/core';
 import { Card, Chip, ChipRow, Empty, Muted, Row, Screen, SourcesLink, Txt } from '@/components/ui';
 import { useApp } from '@/lib/app-context';
 import { C, S, themed } from '@/lib/theme';
@@ -14,7 +14,15 @@ export default function Calendar() {
   const [region, setRegion] = useState<string>(place.region);
   const [entries, setEntries] = useState<CalendarEntry[]>([]);
   const [species, setSpecies] = useState<Species[]>([]);
-  useEffect(() => { backend.listCalendar().then(setEntries); backend.listSpecies().then(setSpecies); }, [backend]);
+  // Lignes de la base + lignes sourcées livrées avec l'app (sans doublon).
+  useEffect(() => {
+    backend.listCalendar().catch(() => [] as CalendarEntry[]).then((rows) => {
+      const k = (e: CalendarEntry) => `${e.speciesId}|${e.region}|${e.kind}`;
+      const have = new Set(rows.map(k));
+      setEntries([...rows, ...CALENDAR_SEED.filter((e) => !have.has(k(e)))]);
+    });
+    backend.listSpecies().then(setSpecies);
+  }, [backend]);
   const shown = entries.filter((e) => e.region === region && e.verification === 'verified');
   const bySpecies = Array.from(new Set(shown.map((e) => e.speciesId)));
   return (
@@ -36,10 +44,11 @@ export default function Calendar() {
                 <Row style={{ gap: 2 }}>
                   {MONTHS_LONG[lang].map((m, i) => (
                     <View key={m} style={{ flex: 1, minWidth: 18, height: 18, borderRadius: 3, backgroundColor: e.months.includes(i + 1) ? KIND_COLOR[e.kind] : C.unknownBg, alignItems: 'center' }}>
-                      <Muted style={{ fontSize: 9 }}>{m.slice(0, 1).toUpperCase()}</Muted>
+                      <Muted style={{ fontSize: 9, color: e.months.includes(i + 1) ? '#fff' : C.muted, fontWeight: '700' }}>{m.slice(0, 1).toUpperCase()}</Muted>
                     </View>
                   ))}
                 </Row>
+                {e.noteI18n || e.note ? <Muted style={{ fontSize: 12, marginTop: 4 }}>{e.noteI18n ? e.noteI18n[baseLang(lang) === 'ar' ? 'ar' : 'fr'] : e.note}</Muted> : null}
               </View>
             ))}
           </Card>

@@ -22,6 +22,7 @@ Légende : ✅ implémenté **et testé** · 🟡 implémenté, test partiel/man
 | 11 | Tests | ✅ | `npm test`, `npm run test:db`, `deno check`, `expo export` |
 | 12 | Corrections | ✅ | Voir « Problèmes rencontrés » |
 | 13 | Documentation | ✅ | `README.md`, `docs/` |
+| 14 | Navigation et calendrier (06/12/2026) | 🟡 | Glissement entre onglets façon galerie (pages côte à côte, la page voisine suit le doigt ; aperçu tant qu'un onglet n'a jamais été ouvert), « glisser vers le bas pour actualiser » sur toutes les pages sauf les formulaires (`RouteRefresh`, `noRefresh`), calendrier annuel rempli avec 9 lignes sourcées et relues (repos biologique 2026 du poulpe, reproduction poulpe, sardine, bonite, pageot) dans `CALENDAR_SEED`, photos d'espèces recompressées (3,7 → 1,6 Mo), images inutilisées supprimées. Testé sur Web (Chromium) ; à vérifier sur téléphone. |
 
 ## Résultats des tests (dernière exécution)
 > Dernière exécution : 20/11/2026 (Windows 11, Node 26.3.1). `npm test`, `npm run typecheck`, `sync:functions`, `expo install --check` (dépendances alignées sur SDK 58.0.26, dernière version) et `expo export -p android -p ios -p web` : OK. `deno check` et `npm run test:db` **non relancés** (Deno et PostgreSQL absents de ce poste) ; les résultats ci-dessous pour la base et les edge functions datent de l'exécution précédente.
