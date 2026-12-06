@@ -122,7 +122,7 @@ export default function Auth() {
   // Password update (link from the reset e-mail): only this form.
   if (mode === 'update') {
     return (
-      <Screen>
+      <Screen noRefresh>
         <Card>
           <Field label={t('auth.password')} value={password} onChangeText={setPassword} secureTextEntry autoComplete="new-password" />
           {feedback}
@@ -139,7 +139,7 @@ export default function Auth() {
   const showEmail = methods?.email ?? true;
 
   return (
-    <Screen>
+    <Screen noRefresh>
       <Image source={require('../../assets/images/logo.png')} style={{ width: 88, height: 88, alignSelf: 'center', marginBottom: S.sm }} accessibilityIgnoresInvertColors />
       <Txt style={{ fontSize: 32, fontWeight: '900', color: C.deep, textAlign: 'center' }}>{t('app.name')}</Txt>
       <Muted style={{ textAlign: 'center' }}>{t('app.slogan')}</Muted>

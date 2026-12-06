@@ -4,16 +4,13 @@ import { assessSafety, compass, currentHourIndex, DEFAULT_THRESHOLDS, feedingAt,
 import { Arrow } from '@/components/charts';
 import { LIGHT, riskLight } from '@/components/ui';
 import { useApp } from '@/lib/app-context';
-import { C, periodScale, S, waveScale, weatherIcon, windScale } from '@/lib/theme';
+import { C, periodScale, S, waveScale, weatherIcon, windScale, themed } from '@/lib/theme';
 import { GestureIsland } from '@/components/GestureIsland';
 
 const COL = 56;
 const ROW = 42;
 const HEAD = 30;
 const LABEL_W = 96;
-const NOW_BG = C.nowBg;
-const ZEBRA = C.zebra;
-const SEL_BG = C.selBg;
 
 const n = (v: number | null | undefined, d = 0) => (v == null ? '—' : v.toFixed(d));
 
@@ -163,7 +160,7 @@ export function ForecastTable({ f, lat, lon, technique, stepH = 3, fromIndex = 0
     else g.push({ date: c.date, n: 1 });
     return g;
   }, []);
-  const rowBg = (k: number) => (k % 2 ? ZEBRA : C.card);
+  const rowBg = (k: number) => (k % 2 ? C.zebra : C.card);
 
   return (
     <View style={[s.card, { direction: 'ltr' }]}>
@@ -205,7 +202,7 @@ export function ForecastTable({ f, lat, lon, technique, stepH = 3, fromIndex = 0
               const first = k > 0 && cols[k - 1].date !== c.date;
               return (
                 <Pressable key={c.i} disabled={!onSelect} onPress={() => onSelect?.(c.i)} accessibilityRole={onSelect ? 'button' : undefined}
-                  style={[s.hourCell, isNow && { backgroundColor: NOW_BG }, c.i === selected && s.selCell, first && s.dayStart]}>
+                  style={[s.hourCell, isNow && { backgroundColor: C.nowBg }, c.i === selected && s.selCell, first && s.dayStart]}>
                   <Text style={[s.hourText, isNow && { color: C.ocean }]}>{c.h.time.slice(11, 13)}h</Text>
                   {isNow ? <Text style={s.nowText} numberOfLines={1}>{t('tidec.now')}</Text> : null}
                 </Pressable>
@@ -219,7 +216,7 @@ export function ForecastTable({ f, lat, lon, technique, stepH = 3, fromIndex = 0
                 const first = k > 0 && cols[k - 1].date !== c.date;
                 return (
                   <Pressable key={c.i} disabled={!onSelect} onPress={() => onSelect?.(c.i)} accessible={!!r.a11y} accessibilityLabel={r.a11y?.(c)}
-                    style={[s.cell, { backgroundColor: c.i === selected ? SEL_BG : isNow ? NOW_BG : rowBg(rk) }, r.groupEnd && s.groupEnd, first && s.dayStart]}>
+                    style={[s.cell, { backgroundColor: c.i === selected ? C.selBg : isNow ? C.nowBg : rowBg(rk) }, r.groupEnd && s.groupEnd, first && s.dayStart]}>
                     {r.render(c)}
                   </Pressable>
                 );
@@ -252,7 +249,7 @@ export function ScaleLegend() {
   );
 }
 
-const s = StyleSheet.create({
+const s = themed(() => StyleSheet.create({
   card: {
     flexDirection: 'row', borderRadius: 18, overflow: 'hidden', backgroundColor: C.card,
     borderWidth: 1, borderColor: C.lineSoft,
@@ -275,11 +272,11 @@ const s = StyleSheet.create({
   // Valeurs sans lien direct avec le danger (eau, air, marée…) : texte normal.
   val: { fontSize: 14, fontWeight: '500', color: C.text },
   small: { fontSize: 11, fontWeight: '500', color: C.text },
-  selCell: { backgroundColor: SEL_BG },
+  selCell: { backgroundColor: C.selBg },
   empty: { color: C.emptyDot, fontSize: 16 },
   pill: { minWidth: 38, height: 26, paddingHorizontal: 6, borderRadius: 13, alignItems: 'center', justifyContent: 'center' },
   pillText: { fontSize: 13 },
   dirText: { fontSize: 9, fontWeight: '700', color: C.muted, marginTop: 1 },
   riskPill: { width: 30, height: 20, borderRadius: 10, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
   riskDot: { width: 10, height: 10, borderRadius: 5 },
-});
+}));

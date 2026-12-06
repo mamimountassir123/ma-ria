@@ -7,12 +7,12 @@ import {
   type Classified, type EquipmentItem, type EquipmentSlot, type FishingLocation, type GuideTechnique, type Recommendation,
   type Seabed, type Species,
 } from '@bhar/core';
-import { Badge, Button, Card, Chip, ChipRow, ErrorBox, Gap, H2, LIGHT, Loading, Muted, riskLight, Row, Screen, SourcesLink, Txt } from '@/components/ui';
+import { Badge, Button, Card, Chip, ChipRow, ErrorBox, Gap, H2, LIGHT, Loading, Muted, riskLight, Reminders, Row, Screen, SourcesLink, Txt } from '@/components/ui';
 import { RigDiagram } from '@/components/RigDiagram';
 import { useApp } from '@/lib/app-context';
 import { useForecast } from '@/lib/marine';
 import { speciesImage } from '@/lib/speciesImages';
-import { C, R, S } from '@/lib/theme';
+import { C, R, S, themed } from '@/lib/theme';
 
 const TECH_ICON: Record<GuideTechnique, string> = {
   surfcasting: '🏖️', spinning: '🪝', shore_jigging: '⚡', lrf: '🪨', eging: '🦑', float: '🎈', pelote: '🐟',
@@ -94,7 +94,7 @@ export default function SmartGuide() {
       </View>
     );
     return (
-      <Screen>
+      <Screen noRefresh>
         <Card style={{ backgroundColor: C.deepBg }}>
           <Text style={{ color: C.white, fontSize: 22, fontWeight: '900' }}>🧠 {t('sg.title')}</Text>
           <Text style={{ color: '#E3F2FD', marginTop: 4, lineHeight: 20 }}>{t('sg.intro')}</Text>
@@ -122,12 +122,12 @@ export default function SmartGuide() {
     </Card>
   );
 
-  if (step >= 2 && species.length && speciesId && !sp) return <Screen><Muted>{t('sg.not_found')}</Muted><Button label={t('sg.restart')} onPress={() => { setSpeciesId(null); setStep(1); }} /></Screen>;
+  if (step >= 2 && species.length && speciesId && !sp) return <Screen noRefresh><Muted>{t('sg.not_found')}</Muted><Button label={t('sg.restart')} onPress={() => { setSpeciesId(null); setStep(1); }} /></Screen>;
 
   // ---------- Étape 2 : technique ----------
   if (step === 2) {
     return (
-      <Screen>
+      <Screen noRefresh>
         {summary}
         {header(t('sg.step.technique'))}
         <View style={s.grid}>
@@ -148,7 +148,7 @@ export default function SmartGuide() {
   if (step === 3 && technique) {
     const locs = TECHNIQUE_LOCATIONS[technique];
     return (
-      <Screen>
+      <Screen noRefresh>
         {summary}
         {header(t('sg.step.location'))}
         <View style={s.grid}>
@@ -195,7 +195,7 @@ export default function SmartGuide() {
   // ---------- Étape 4 : jour et heure ----------
   if (step === 4) {
     return (
-      <Screen>
+      <Screen noRefresh>
         {summary}
         {header(t('sg.step.when'))}
         <Muted>{t('sg.place', { place: L === 'ar' ? place.name.ar : place.name.fr })}</Muted>
@@ -215,10 +215,10 @@ export default function SmartGuide() {
   }
 
   // ---------- Résultat ----------
-  if (species.length && speciesId && !sp) return <Screen><Muted>{t('sg.not_found')}</Muted><Button label={t('sg.restart')} onPress={() => { setSpeciesId(null); setStep(1); }} /></Screen>;
-  if (!rec || !sp || !technique || !location || !data) return <Screen><Loading /></Screen>;
+  if (species.length && speciesId && !sp) return <Screen noRefresh><Muted>{t('sg.not_found')}</Muted><Button label={t('sg.restart')} onPress={() => { setSpeciesId(null); setStep(1); }} /></Screen>;
+  if (!rec || !sp || !technique || !location || !data) return <Screen noRefresh><Loading /></Screen>;
   return (
-    <Screen>
+    <Screen noRefresh>
       <Result rec={rec} sp={sp} name={name(sp)} />
       <Compare data={data} input={input!} slots={slots} sel={selIdx} onPick={setHourIndex} />
       <Row style={{ gap: S.sm }}>
@@ -259,17 +259,14 @@ function Result({ rec, sp, name }: { rec: Recommendation; sp: Species; name: str
       </Card>
 
       {rec.status !== 'ok' ? (
-        <Card style={{ backgroundColor: rec.status === 'not_recommended' ? C.dangerBg : C.warnBg, borderColor: rec.status === 'not_recommended' ? C.danger : C.warn }}>
-          <Txt style={{ fontWeight: '900', color: rec.status === 'not_recommended' ? C.danger : C.warn }}>
-            {rec.status === 'not_recommended' ? '⛔ ' : 'ℹ️ '}{t('sg.status.' + rec.status)}
-          </Txt>
+        <Card>
+          <Txt>ℹ️ {t('sg.status.' + rec.status)}</Txt>
         </Card>
       ) : null}
 
       {c ? (
         <Card>
           <H2>🌊 {t('sg.r.conditions')}</H2>
-          <Row style={{ gap: 6, marginTop: 4 }}><View style={{ width: 12, height: 12, borderRadius: 6, backgroundColor: light.fg }} /><Txt style={{ fontWeight: '800' }}>{t('risk.' + (rec.safety?.level ?? 'unknown'))}</Txt></Row>
           <Txt>🌊 {classLine(t, 'sea', c.sea, 'm')}{c.wavePeriod != null ? ` · ${t(c.periodType === 'long' ? 'sg.period.long' : 'sg.period.short', { p: Math.round(c.wavePeriod) })}` : ''}{c.waveDirection != null ? ` · ${compass(c.waveDirection, lang)}` : ''}</Txt>
           <Txt>💨 {classLine(t, 'wind', c.wind, 'km/h', 0)}{c.windDirection != null ? ` · ${compass(c.windDirection, lang)}` : ''}{c.gusts.value != null ? ` · ${t('sg.r.gusts', { v: Math.round(c.gusts.value) })}` : ''}</Txt>
           <Txt>🌀 {classLine(t, 'current', c.current, 'km/h')}</Txt>
@@ -297,7 +294,7 @@ function Result({ rec, sp, name }: { rec: Recommendation; sp: Species; name: str
         </Card>
       ) : null}
 
-      {rec.status === 'ok' ? (
+      {rec.status === 'ok' || rec.status === 'no_rig' ? (
         <Card>
           {SLOTS.map((slot) => <EquipLine key={slot} slot={slot} items={rec.equipment[slot] ?? []} />)}
         </Card>
@@ -342,6 +339,8 @@ function Result({ rec, sp, name }: { rec: Recommendation; sp: Species; name: str
           return x ? [{ title: x.title, url: x.url, detail: `${'geography' in x ? geoLabel(String(x.geography), t) + ' · ' : ''}${x.accessed}` }] : [];
         })} />
       </Card>
+      {/* Niveau de risque : simple rappel en bas (choix du propriétaire), jamais un refus */}
+      {rec.safety ? <Reminders lines={[`${light.emoji} ${t('home.risk_fishing')} : ${t('risk.' + rec.safety.level)}`]} /> : null}
     </>
   );
 }
@@ -402,7 +401,7 @@ function Compare({ data, input, slots, sel, onPick }: {
   );
 }
 
-const s = StyleSheet.create({
+const s = themed(() => StyleSheet.create({
   progress: { height: 6, borderRadius: 3, backgroundColor: C.border, overflow: 'hidden' },
   progressFill: { height: 6, backgroundColor: C.turquoise },
   grid: { flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -4 },
@@ -414,4 +413,4 @@ const s = StyleSheet.create({
   optDoc: { fontSize: 11, fontWeight: '800', color: C.ok, marginTop: 2 },
   on: { borderColor: C.turquoise, borderWidth: 2, backgroundColor: C.foam },
   slot: { flexDirection: 'row', alignItems: 'center', gap: S.sm, paddingVertical: 8, paddingHorizontal: 6, borderRadius: R.sm, borderWidth: 1, borderColor: 'transparent', marginTop: 4 },
-});
+}));

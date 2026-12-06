@@ -4,7 +4,7 @@ import { router } from 'expo-router';
 import { baseLang, customPlace, directionsUrl, osmUrl, PUBLIC_PLACE_ICON, PUBLIC_PLACES_SOURCE, type PublicPlace } from '@bhar/core';
 import { Muted, Row, Txt } from '@/components/ui';
 import { useApp } from '@/lib/app-context';
-import { C, R, S } from '@/lib/theme';
+import { C, R, S, themed } from '@/lib/theme';
 
 export const publicPlaceName = (p: PublicPlace, lang: string, t: (k: string) => string) =>
   (lang === 'ar' || lang === 'dar' ? p.nameAr ?? p.name : p.name) ?? t('pub.kind.' + p.kind);
@@ -46,10 +46,10 @@ export function PublicPlacesNote() {
   return <Muted style={{ fontSize: 13 }}>{t('pub.note', { date: PUBLIC_PLACES_SOURCE.fetched })}</Muted>;
 }
 
-const s = StyleSheet.create({
-  card: { backgroundColor: C.card, borderRadius: R.md, borderWidth: 1, borderColor: C.border, borderLeftWidth: 5, borderLeftColor: C.turquoise, padding: S.md, marginBottom: S.sm },
+const s = themed(() => StyleSheet.create({
+  card: { backgroundColor: C.card, borderRadius: R.md, borderWidth: 1, borderColor: C.border, padding: S.md, marginBottom: S.sm },
   icon: { width: 52, height: 52, borderRadius: 26, backgroundColor: C.foam, alignItems: 'center', justifyContent: 'center' },
   btn: { flex: 1, minHeight: 44, borderRadius: R.sm, borderWidth: 2, borderColor: C.ocean, alignItems: 'center', justifyContent: 'center', paddingHorizontal: S.sm },
   btnMain: { backgroundColor: C.ocean },
   btnText: { fontSize: 15, fontWeight: '800', color: C.ocean },
-});
+}));

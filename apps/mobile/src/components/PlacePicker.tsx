@@ -4,7 +4,7 @@ import * as Location from 'expo-location';
 import { baseLang, customPlace, PLACES, searchPlaces, type GeoResult, type Place } from '@bhar/core';
 import { Muted, Row, Txt } from '@/components/ui';
 import { useApp } from '@/lib/app-context';
-import { C, R, S } from '@/lib/theme';
+import { C, R, S, themed } from '@/lib/theme';
 
 const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim();
 
@@ -101,9 +101,9 @@ export function PlacePicker() {
   );
 }
 
-const s = StyleSheet.create({
+const s = themed(() => StyleSheet.create({
   icon: { width: 48, height: 48, borderRadius: 24, borderWidth: 2, borderColor: C.ocean, alignItems: 'center', justifyContent: 'center', backgroundColor: C.card },
   panel: { marginTop: S.sm, padding: S.md, borderRadius: R.md, borderWidth: 1, borderColor: C.border, backgroundColor: C.card },
   input: { flex: 1, minHeight: 48, borderWidth: 1, borderColor: C.border, borderRadius: R.sm, paddingHorizontal: S.md, fontSize: 17, color: C.text, backgroundColor: C.card },
   result: { flexDirection: 'row', alignItems: 'center', gap: S.sm, paddingVertical: S.sm, paddingHorizontal: S.xs, borderBottomWidth: 1, borderBottomColor: C.border, minHeight: 52 },
-});
+}));

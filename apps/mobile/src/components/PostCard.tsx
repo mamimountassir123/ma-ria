@@ -5,7 +5,7 @@ import { baseLang, speciesById, speciesPhoto } from '@bhar/core';
 import { useApp } from '@/lib/app-context';
 import { speciesImage } from '@/lib/speciesImages';
 import type { Post, ReportReason } from '@/lib/backend';
-import { C, R, S } from '@/lib/theme';
+import { C, R, S, themed } from '@/lib/theme';
 import { Muted, Row, Txt } from './ui';
 
 const TYPE_ICON: Record<string, string> = { catch: '🐟', trip: '⛵', tip: '💡', question: '❓', observation: '🌊', text: '📝' };
@@ -148,7 +148,7 @@ export function PostCard({ post, onChange }: { post: Post; onChange?: () => void
   );
 }
 
-const s = StyleSheet.create({
+const s = themed(() => StyleSheet.create({
   card: { backgroundColor: C.card, borderRadius: R.md, borderWidth: 1, borderColor: C.border, marginBottom: S.md, overflow: 'hidden' },
   photo: { width: '100%', height: 300, marginTop: S.sm, backgroundColor: C.foam },
   credit: { fontSize: 11, color: C.muted, paddingHorizontal: S.md, paddingTop: 2 },
@@ -161,4 +161,4 @@ const s = StyleSheet.create({
   actionText: { fontSize: 15, fontWeight: '700', color: C.muted },
   menu: { marginHorizontal: S.md, marginTop: S.sm, borderRadius: R.sm, borderWidth: 1, borderColor: C.border, backgroundColor: C.sand },
   menuItem: { padding: S.md, minHeight: 44, justifyContent: 'center' },
-});
+}));

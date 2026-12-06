@@ -28,7 +28,7 @@ function Inner() {
     } catch (e) { setErr((e as Error).message); }
   };
   return (
-    <Screen>
+    <Screen noRefresh>
       <Field label={t('ui.name')} value={name} onChangeText={setName} maxLength={80} />
       <Field label={t('common.details')} value={description} onChangeText={setDescription} multiline />
       <Picker label={t('community.filter_type')} value={kind} onChange={setKind} options={(['city', 'region', 'technique', 'species', 'type'] as Group['kind'][]).map((k) => ({ value: k, label: t('group.kind.' + k) }))} />

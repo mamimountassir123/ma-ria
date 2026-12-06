@@ -2,8 +2,8 @@ import React, { useMemo } from 'react';
 import { ClarityCard } from '@/components/Clarity';
 import { Text, View } from 'react-native';
 import { router } from 'expo-router';
-import { assessDiving, baseLang, compass, currentHourIndex, diveDays, DIVE_KINDS, publicPlacesNear, fmt, formatHM, formatLocalDate, getSunTimes, localDayStart } from '@bhar/core';
-import { Reminders, Button, Card, ErrorBox, H2, LIGHT, Loading, MoreInfo, Muted, riskLight, Row, SafetyLight, Screen, Section, SourceNote, Txt, ValueTile } from '@/components/ui';
+import { assessDiving, compass, currentHourIndex, diveDays, DIVE_KINDS, publicPlacesNear, fmt, formatHM, formatLocalDate, getSunTimes, localDayStart } from '@bhar/core';
+import { Reminders, Button, Card, ErrorBox, H2, LIGHT, Loading, MoreInfo, Muted, riskLight, Row, Screen, Section, SourceNote, ValueTile } from '@/components/ui';
 import { PlacePicker } from '@/components/PlacePicker';
 import { PublicPlaceCard, PublicPlacesNote } from '@/components/PublicPlaces';
 import { useApp } from '@/lib/app-context';
@@ -37,19 +37,15 @@ export default function Diving() {
     <Screen title={`🤿 ${t('dive.title')}`} refreshing={loading} onRefresh={reload}>
       <PlacePicker />
 
-      {/* 1. Can I dive now? */}
-      <View style={{ marginTop: S.md }}>
-        <SafetyLight light={riskLight(d.safety.level)} title={`${t('leisure.apnea_q')} — ${place.name[baseLang(lang)]}`} message={t('simple.risk.' + d.safety.level)}>
-          {reasons ? <Txt style={{ marginTop: S.sm, fontWeight: '700' }}>{t('home.main_reason')} : {reasons}</Txt> : null}
-        </SafetyLight>
-      </View>
-
-      {/* 2. Water clarity first (owner's priority): computed estimate (never metres) + divers' observations, separately */}
+      {/* Information d'abord, dans l'ordre où un plongeur la regarde (choix du propriétaire) :
+          visibilité, conditions de l'eau, marée, lieux. Le verdict n'est qu'un rappel en bas. */}
+      {/* 1. Water clarity first (owner's priority): computed estimate (never metres) + divers' observations, separately */}
       <Section title={`👁 ${t('m.visibility')}`}>
         <ClarityCard hours={data.hours} region={place.region} />
       </Section>
 
-      {/* 3. Conditions now */}
+      {/* 2. Conditions now */}
+      <Section title={`🌊 ${t('apg.conditions')}`}>
       <Row style={{ marginHorizontal: -4, alignItems: 'stretch' }}>
         <ValueTile icon="🌡️" label={t('short.water')} value={fmt(h.seaTemp, '°C', lang)} sub={d.wetsuitHintMm ? t('dive.wetsuit', { mm: d.wetsuitHintMm }) : undefined} />
         <ValueTile icon="🌊" label={t('m.swell')} value={fmt(h.swellHeight ?? h.waveHeight, 'm', lang)} sub={`${compass(h.swellDirection, lang)} · ${h.swellPeriod != null ? h.swellPeriod.toFixed(0) + ' s' : '—'}`} />
@@ -57,6 +53,7 @@ export default function Diving() {
         <ValueTile icon="💨" label={t('short.wind')} value={fmt(h.windSpeed, 'km/h', lang, 0)} sub={compass(h.windDirection, lang)} />
       </Row>
       <Muted style={{ marginTop: S.xs }}>🌅 {formatHM(sun.sunrise, off)}   🌇 {formatHM(sun.sunset, off)}</Muted>
+      </Section>
 
       {/* 3. Tide turns today (often less current) */}
       {today?.tideTurns.length ? (
@@ -81,16 +78,16 @@ export default function Diving() {
 
       {/* 7. Community & safety */}
       <Section title={`👥 ${t('dive.community')}`}>
-        <Button icon="📘" label={t('apg.guide_link')} onPress={() => router.push('/apnea')} />
+        <Button kind="secondary" icon="📘" label={t('apg.guide_link')} onPress={() => router.push('/apnea')} />
         <View style={{ height: S.sm }} />
-        <Button icon="📍" label={t('leisure.apnea_spots')} onPress={() => router.push('/mesayed?mode=ghtis')} />
+        <Button kind="secondary" icon="📍" label={t('leisure.apnea_spots')} onPress={() => router.push('/mesayed?mode=ghtis')} />
         <View style={{ height: S.sm }} />
         <Button kind="secondary" icon="👥" label={t('dive.groups')} onPress={() => router.push('/community')} />
       </Section>
 
       <Muted>{t('dive.limits')} {t('risk.computed_note')}</Muted>
       <SourceNote provenance={data.provenance} />
-      <Reminders lines={[t('leisure.never_alone'), t('leisure.apnea_safety'), t('dive.spearfishing_reg')]} />
+      <Reminders lines={[`${t('leisure.apnea_q')} ${LIGHT[riskLight(d.safety.level)].emoji} ${t('simple.risk.' + d.safety.level)}${reasons ? ' — ' + reasons : ''}`, t('leisure.never_alone'), t('leisure.apnea_safety'), t('dive.spearfishing_reg')]} />
     </Screen>
   );
 }

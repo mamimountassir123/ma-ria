@@ -44,7 +44,7 @@ function LogbookInner() {
   const spName = (id: string) => { const s = species.find((x) => x.id === id); return s ? (baseLang(lang) === 'ar' ? s.arName : s.frName) : id === 'unknown' ? '?' : id; };
 
   return (
-    <Screen title={t('logbook.title')}>
+    <Screen noRefresh title={t('logbook.title')}>
       <Muted>🔒 {t('logbook.private')}</Muted>
       <Gap h={S.sm} />
       {!adding ? <Button label={t('logbook.add')} onPress={() => setAdding(true)} /> : (

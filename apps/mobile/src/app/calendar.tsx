@@ -4,9 +4,9 @@ import { View } from 'react-native';
 import { MONTHS_LONG, REGIONS, type CalendarEntry, type Species } from '@bhar/core';
 import { Card, Chip, ChipRow, Empty, Muted, Row, Screen, SourcesLink, Txt } from '@/components/ui';
 import { useApp } from '@/lib/app-context';
-import { C, S } from '@/lib/theme';
+import { C, S, themed } from '@/lib/theme';
 
-const KIND_COLOR: Record<CalendarEntry['kind'], string> = { presence: C.turquoise, migration: C.ocean, spawning: '#7A3E9D', feeding: C.ok, restriction: C.danger };
+const KIND_COLOR: Record<CalendarEntry['kind'], string> = themed(() => ({ presence: C.turquoise, migration: C.ocean, spawning: '#7A3E9D', feeding: C.ok, restriction: C.danger }));
 const KIND_KEY: Record<CalendarEntry['kind'], string> = { presence: 'cal.presence', migration: 'cal.migration', spawning: 'cal.spawning', feeding: 'cal.feeding', restriction: 'cal.restriction' };
 
 export default function Calendar() {

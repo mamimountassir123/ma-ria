@@ -33,7 +33,7 @@ export default function UserSearch() {
   }, [q, backend]);
 
   return (
-    <Screen>
+    <Screen noRefresh>
       <Field
         label={t('usersearch.title')}
         value={q}

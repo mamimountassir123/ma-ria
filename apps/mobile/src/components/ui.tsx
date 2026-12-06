@@ -7,11 +7,11 @@ import { router } from 'expo-router';
 import { setPendingSources, type SourceItem } from '@/lib/sources';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LANGS, type DataProvenance } from '@bhar/core';
-import { C, MAX_W, R, S } from '@/lib/theme';
+import { C, MAX_W, R, S, themed } from '@/lib/theme';
 import { useApp } from '@/lib/app-context';
 import { NAV_SPACE } from '@/components/FloatingNav';
 import { GestureIsland } from '@/components/GestureIsland';
-import { LogoLoader } from '@/components/LogoLoader';
+import { useRouteRefresh } from '@/lib/routeRefresh';
 import { PageScrollLock } from '@/lib/swipeLock';
 
 export function DemoBanner() {
@@ -24,10 +24,16 @@ export function DemoBanner() {
   );
 }
 
-export function Screen({ children, refreshing, onRefresh, scroll = true, title, right }: {
+export function Screen({ children, refreshing, onRefresh, noRefresh, scroll = true, title, right }: {
   children: React.ReactNode; refreshing?: boolean; onRefresh?: () => void; scroll?: boolean; title?: string; right?: React.ReactNode;
+  /** Pas de « glisser vers le bas pour actualiser » (formulaires : on ne veut pas effacer la saisie). */
+  noRefresh?: boolean;
 }) {
   const insets = useSafeAreaInsets();
+  // Sans actualisation propre à la page, glisser vers le bas recharge toute la page.
+  const route = useRouteRefresh();
+  if (!onRefresh && !noRefresh && route) { onRefresh = route.refresh; refreshing = route.refreshing; }
+  if (noRefresh) onRefresh = undefined;
   const header = title ? (
     <View style={st.header}>
       <Text style={st.h1} accessibilityRole="header">{title}</Text>
@@ -156,7 +162,7 @@ export function Stat({ label, value, sub }: { label: string; value: string; sub?
 
 export function Loading() {
   const { t } = useApp();
-  return <View style={{ padding: S.xl, alignItems: 'center', gap: S.sm }}><LogoLoader /><Muted>{t('common.loading')}</Muted></View>;
+  return <View style={{ padding: S.xl, alignItems: 'center' }}><ActivityIndicator color={C.ocean} /><Muted>{t('common.loading')}</Muted></View>;
 }
 
 export function ErrorBox({ message, onRetry }: { message: string; onRetry?: () => void }) {
@@ -318,13 +324,13 @@ export function AdviceBox({ title, children }: { title?: string; children: React
 }
 
 export type Light = 'green' | 'yellow' | 'orange' | 'red' | 'grey';
-export const LIGHT = {
+export const LIGHT = themed(() => ({
   green: { emoji: '🟢', fg: C.ok, bg: C.okBg },
   yellow: { emoji: '🟡', fg: C.riskModerate, bg: C.riskModerateBg },
   orange: { emoji: '🟠', fg: C.riskHigh, bg: C.riskHighBg },
   red: { emoji: '🔴', fg: C.danger, bg: C.dangerBg },
   grey: { emoji: '⚪', fg: C.unknown, bg: C.unknownBg },
-} as const;
+} as const));
 
 /** Risk level → light: low 🟢, moderate 🟡, high 🟠, very high 🔴, unknown ⚪. */
 export const riskLight = (r: string): Light =>
@@ -379,7 +385,7 @@ export function ActionTile({ icon, label, onPress, color = C.ocean }: { icon: st
   );
 }
 
-export const st = StyleSheet.create({
+export const st = themed(() => StyleSheet.create({
   langSelect: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: S.sm, paddingHorizontal: S.md, borderRadius: R.sm, borderWidth: 2, borderColor: C.border, backgroundColor: C.card },
   langCaret: { fontSize: 16, fontWeight: '900', color: C.muted },
   langList: { marginTop: 4, borderRadius: R.sm, borderWidth: 1, borderColor: C.border, backgroundColor: C.card, overflow: 'hidden' },
@@ -430,4 +436,4 @@ export const st = StyleSheet.create({
   demo: { backgroundColor: C.demo, paddingVertical: 6, paddingHorizontal: S.md },
   demoText: { color: C.white, fontSize: 12, textAlign: 'center' },
   linkRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: S.md, paddingHorizontal: S.sm, borderBottomWidth: 1, borderBottomColor: C.border, gap: S.sm },
-});
+}));

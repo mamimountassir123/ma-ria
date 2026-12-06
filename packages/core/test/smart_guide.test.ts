@@ -100,10 +100,11 @@ describe('recommandations dynamiques : même espèce, conditions différentes', 
     expect(r.equipment.sinker!.some((e) => e.text.fr.includes('grappin'))).toBe(true);
     expect(r.avoidNotes.length).toBeGreaterThan(0);
   });
-  it('mer forte → non recommandé, aucun montage', () => {
+  it('mer forte → l\'information est quand même donnée (montage), le risque élevé reste signalé', () => {
     const r = recommend(fc({ wave: () => 2.7 }), input(), none);
-    expect(r.status).toBe('not_recommended');
-    expect(r.rig).toBeNull();
+    expect(r.status).toBe('ok');
+    expect(r.rig).not.toBeNull();
+    expect(['high', 'very_high']).toContain(r.safety!.level);
   });
   it('même poisson depuis les roches → montage anti-accroche (texan)', () => {
     const beach = recommend(fc({ wave: () => 0.6 }), input({ technique: 'spinning' }), none);
@@ -145,9 +146,10 @@ describe('nouveaux montages sourcés', () => {
 });
 
 describe('sécurité d\'abord', () => {
-  it('roches exposées + vagues au-delà du repère « modéré » → non recommandé', () => {
+  it('roches exposées + vagues au-delà du repère « modéré » → informations données, danger signalé dans « à éviter »', () => {
     const r = recommend(fc({ wave: () => 1.2 }), input({ technique: 'spinning', location: 'exposed_rocks' }), none);
-    expect(r.status).toBe('not_recommended');
+    expect(r.status).toBe('ok');
+    expect(r.rig).not.toBeNull();
     expect(r.avoid.map((x) => x.key)).toContain('exposed_rocks');
   });
   it('mêmes vagues sur une côte rocheuse non exposée → possible avec prudence', () => {
@@ -155,9 +157,10 @@ describe('sécurité d\'abord', () => {
     expect(r.status).toBe('ok');
     expect(r.reasons[0].key).toBe('caution');
   });
-  it('orage → non recommandé', () => {
+  it('orage → informations données, risque élevé signalé', () => {
     const r = recommend(fc({ code: () => 95, wave: () => 0.5 }), input({ technique: 'spinning', location: 'boat' }), none);
-    expect(r.status).toBe('not_recommended');
+    expect(r.status).toBe('ok');
+    expect(['high', 'very_high']).toContain(r.safety!.level);
   });
 });
 
@@ -270,11 +273,12 @@ describe('intégrité des données (aucune règle sans source)', () => {
 });
 
 describe('corrections après relecture', () => {
-  it('risque inconnu (vagues absentes) → aucun montage, même sur roches exposées', () => {
+  it('risque inconnu (vagues absentes) → informations données, confiance basse, vagues signalées manquantes', () => {
     const r = recommend(fc({ wave: () => null }), input({ technique: 'spinning', location: 'exposed_rocks' }), none);
-    expect(r.status).toBe('safety_unknown');
-    expect(r.rig).toBeNull();
+    expect(r.safety!.level).toBe('unknown');
+    expect(r.status === 'ok' || r.status === 'no_rig').toBe(true);
     expect(r.confidence).toBe('low');
+    expect(r.missing).toContain('sg.missing.waves');
   });
   it('bateau sans orientation : avertissement général G25 seulement ; avec orientation et vent de terre : G24 aussi', () => {
     const f = fc({}, (x) => x.hours.forEach((h) => { h.windDirection = 90; }));

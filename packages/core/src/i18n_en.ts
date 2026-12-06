@@ -349,6 +349,8 @@ export const en: Record<string, string> = {
   'spots.mode_fishing': "Fishing",
   'spots.mode_ghtis': "Freediving (ghtis)",
   'spots.ghtis_intro': "Freediving spots shared by the community. Before each outing, check the diving risk and never dive alone.",
+  'spots.search_ph': "City, beach or port…",
+  'spots.search_none': "No city or beach matches this search.",
   'rigd.schema': "Diagram",
   'rigd.not_to_scale': "Indicative diagram, not to scale. Values from the guide sources.",
   'rigd.braid': "Braid",

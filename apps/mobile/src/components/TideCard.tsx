@@ -4,7 +4,7 @@ import { type MarineForecast, type TideEvent, type TideInfo } from '@bhar/core';
 import { TideCurve } from '@/components/charts';
 import { MoreInfo, Muted } from '@/components/ui';
 import { useApp } from '@/lib/app-context';
-import { C, R, S } from '@/lib/theme';
+import { C, R, S, themed } from '@/lib/theme';
 
 type T = (k: string, p?: Record<string, string | number>) => string;
 const until = (ts: number, t: T) => {
@@ -90,7 +90,7 @@ export function SeaStateCard({ f, tide }: { f: MarineForecast; tide: TideInfo })
   );
 }
 
-const s = StyleSheet.create({
+const s = themed(() => StyleSheet.create({
   card: {
     marginTop: S.md, padding: S.lg, borderRadius: 18, backgroundColor: C.card, borderWidth: 1, borderColor: C.lineSoft,
     shadowColor: '#0B3D6B', shadowOpacity: 0.08, shadowRadius: 12, shadowOffset: { width: 0, height: 4 }, elevation: 3,
@@ -109,4 +109,4 @@ const s = StyleSheet.create({
   tileSub: { fontSize: 12, color: C.muted, fontWeight: '600' },
   curveBox: { marginTop: S.md, borderRadius: R.md, backgroundColor: C.curveBg, paddingTop: S.sm },
   section: { fontSize: 14, fontWeight: '800', color: C.deep, paddingHorizontal: S.sm },
-});
+}));

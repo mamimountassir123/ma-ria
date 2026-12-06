@@ -6,7 +6,7 @@ import { Button, Card, Chip, ChipRow, Empty, Gap, Loading, MoreInfo, Muted, Row,
 import { Avatar, PostCard, useTimeAgo } from '@/components/PostCard';
 import { useApp } from '@/lib/app-context';
 import type { Group, Observation, Post, PostType } from '@/lib/backend';
-import { C, R, S } from '@/lib/theme';
+import { C, R, S, themed } from '@/lib/theme';
 
 type Tab = 'feed' | 'groups' | 'observations';
 const TYPES: PostType[] = ['catch', 'trip', 'tip', 'question', 'observation', 'text'];
@@ -181,7 +181,7 @@ export default function Community() {
   );
 }
 
-const s = StyleSheet.create({
+const s = themed(() => StyleSheet.create({
   h1: { fontSize: 26, fontWeight: '900', color: C.deep },
   iconBtn: { width: 46, height: 46, borderRadius: 23, backgroundColor: C.card, borderWidth: 1, borderColor: C.border, alignItems: 'center', justifyContent: 'center' },
   tab: { flex: 1, minHeight: 64, borderRadius: R.md, backgroundColor: C.card, borderWidth: 1, borderColor: C.border, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },
@@ -196,4 +196,4 @@ const s = StyleSheet.create({
   obs: { backgroundColor: C.card, borderRadius: R.md, borderWidth: 1, borderColor: C.border, padding: S.md, marginBottom: S.sm },
   tag: { backgroundColor: C.foam, borderRadius: 999, paddingVertical: 5, paddingHorizontal: 10 },
   tagText: { fontSize: 14, fontWeight: '700', color: C.deep },
-});
+}));

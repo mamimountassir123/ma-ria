@@ -91,7 +91,7 @@ function Inner() {
   };
 
   return (
-    <Screen>
+    <Screen noRefresh>
       <Picker label={t('community.filter_type')} value={type} onChange={setType} options={(['text', 'catch', 'trip', 'tip', 'question'] as PostType[]).map((x) => ({ value: x, label: t('post.type.' + x) }))} />
       <Field label={t('community.new_post')} value={body} onChangeText={setBody} multiline placeholder={t('community.write_placeholder')} maxLength={5000} />
       {type === 'catch' ? (

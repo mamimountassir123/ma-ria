@@ -347,6 +347,8 @@ export const dar: Record<string, string> = {
   'spots.mode_fishing': "الصيد",
   'spots.mode_ghtis': "الغطس (غطيس)",
   'spots.ghtis_intro': "بلايص الغطس اللي شاركوهم الناس. قبل كل خرجة، شوف الخطر ديال الغطس وعمرك ما تغطس بوحدك.",
+  'spots.search_ph': "مدينة، بحر ولا مرسى…",
+  'spots.search_none': "ما لقينا حتى مدينة ولا بحر بهاد السمية.",
   'rigd.schema': "رسم",
   'rigd.not_to_scale': "رسم تقريبي، ماشي بالقياس. الأرقام من المصادر ديال الدليل.",
   'rigd.braid': "خيط مضفور",

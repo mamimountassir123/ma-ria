@@ -17,7 +17,7 @@ function Inner() {
   const [p, setP] = useState<Profile | null>(profile);
   const [msg, setMsg] = useState<string | null>(null);
   useEffect(() => setP(profile), [profile]);
-  if (!p) return <Screen><Muted>{t('common.loading')}</Muted></Screen>;
+  if (!p) return <Screen noRefresh><Muted>{t('common.loading')}</Muted></Screen>;
   const save = async () => {
     try { await backend.updateMyProfile(p); await refreshProfile(); setMsg('✓'); } catch (e) { setMsg((e as Error).message); }
   };
@@ -37,7 +37,7 @@ function Inner() {
     } else Alert.alert(t('profile.export_data'), json.slice(0, 1500));
   };
   return (
-    <Screen>
+    <Screen noRefresh>
       <Card>
         <H2>{t('profile.title')}</H2>
         <Gap h={S.sm} />

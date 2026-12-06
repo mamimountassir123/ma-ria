@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import { guideById, PUBLIC_PLACES, type Species } from '@bhar/core';
 import { Screen, Section } from '@/components/ui';
 import { useApp } from '@/lib/app-context';
-import { C, R, S } from '@/lib/theme';
+import { C, R, S, themed } from '@/lib/theme';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 export default function Fishing() {
@@ -61,9 +61,9 @@ function FeatureTile({ icon, title, desc, onPress }: { icon: string; title: stri
   );
 }
 
-const st = StyleSheet.create({
+const st = themed(() => StyleSheet.create({
   grid: { flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -5 },
   tile: { flexBasis: '46%', flexGrow: 1, minHeight: 132, margin: 5, padding: S.md, borderRadius: R.md, backgroundColor: C.card, borderWidth: 1, borderColor: C.border },
   tileTitle: { fontSize: 16, fontWeight: '900', color: C.deep, marginTop: 4 },
   tileDesc: { fontSize: 13, color: C.muted, marginTop: 2, lineHeight: 18 },
-});
+}));

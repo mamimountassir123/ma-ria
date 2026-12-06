@@ -1,6 +1,6 @@
 import { analyzeTide } from './tides.ts';
 import { clarityIndex, type ClaritySpot } from './clarity.ts';
-import { assessSafety, DEFAULT_THRESHOLDS, riskRank, type Band } from './safety.ts';
+import { assessSafety, DEFAULT_THRESHOLDS, type Band } from './safety.ts';
 import { GUIDES, type GuideRig, type GuideText } from './guides.ts';
 import type { Factor, MarineForecast, SafetyAssessment } from './types.ts';
 import {
@@ -88,8 +88,8 @@ export interface RecommendedRig {
   speciesSpecific: boolean;
 }
 
-/** 'safety_unknown' : vagues ou vent indisponibles → le risque ne peut pas être évalué, aucun montage proposé. */
-export type GuideStatus = 'ok' | 'not_recommended' | 'safety_unknown' | 'incompatible' | 'no_forecast' | 'no_rig';
+/** Le guide donne toujours l'information ; le niveau de risque est dans `safety` (rappel affiché par l'app). */
+export type GuideStatus = 'ok' | 'incompatible' | 'no_forecast' | 'no_rig';
 
 export interface Recommendation {
   status: GuideStatus;
@@ -304,16 +304,12 @@ export function recommend(f: MarineForecast | null, input: SmartGuideInput, prof
   const essential = ['sg.missing.waves', 'sg.missing.wind', 'sg.missing.current', 'sg.missing.orientation', 'sg.missing.depth'];
   const missingEssential = missing.filter((m) => essential.includes(m)).length;
 
-  // 1. Sécurité d'abord
+  // 1. Sécurité : calculée et rendue (safety, avoid), mais elle ne bloque plus l'information.
+  // Décision du propriétaire (06/12/2026) : le guide donne TOUJOURS les informations (montage,
+  // matériel, conditions) ; le niveau de risque n'est qu'un rappel affiché en bas par l'app.
   const exposedRough = input.location === 'exposed_rocks' && (c.sea.cls === 'moderate' || c.sea.cls === 'strong');
   if (exposedRough) avoid.push({ key: 'exposed_rocks', impact: 3, messageKey: 'sg.avoid.exposed_rocks', params: { value: c.sea.value ?? '—' } });
-  // Risque impossible à évaluer (vagues/vent manquants) : on ne propose rien plutôt que de supposer la mer calme.
-  if (safety.level === 'unknown' && !exposedRough) {
-    return { ...base, status: 'safety_unknown', safety, conditions: c, avoid, missing, confidence: 'low' };
-  }
-  if (riskRank(safety.level) >= riskRank('high') || exposedRough) {
-    return { ...base, status: 'not_recommended', safety, conditions: c, avoid, missing, confidence: confidenceFrom(missingEssential, false, !!profile) };
-  }
+  const safetyUnknown = safety.level === 'unknown';
 
   // 2–5. Montage et matériel
   const { rig, alternatives } = selectRig(input.technique, c, input.location, profile);
@@ -332,7 +328,8 @@ export function recommend(f: MarineForecast | null, input: SmartGuideInput, prof
     ...base,
     status: rig ? 'ok' : 'no_rig',
     safety, conditions: c, rig, alternatives, equipment, reasons, avoid, avoidNotes, tips, missing,
-    confidence: confidenceFrom(missingEssential, !!rig?.speciesSpecific, !!profile && (profile.gear.length + profile.baits.length + profile.rigs.length) > 0),
+    // Risque non évaluable (vagues / vent absents) : l'information est donnée, mais avec une confiance basse.
+    confidence: safetyUnknown ? 'low' : confidenceFrom(missingEssential, !!rig?.speciesSpecific, !!profile && (profile.gear.length + profile.baits.length + profile.rigs.length) > 0),
   };
 }
 

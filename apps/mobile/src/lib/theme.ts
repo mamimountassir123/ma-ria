@@ -97,9 +97,55 @@ const DARK_PALETTE: Palette = {
   curveBg: '#0F1922',
 };
 
-export const THEME_PREF: ThemePref = readThemePref();
-export const IS_DARK = THEME_PREF === 'dark' || (THEME_PREF === 'auto' && Appearance.getColorScheme() === 'dark');
-export const C: Palette = IS_DARK ? DARK_PALETTE : LIGHT_PALETTE;
+const isDarkFor = (p: ThemePref) => p === 'dark' || (p === 'auto' && Appearance.getColorScheme() === 'dark');
+
+// Liaisons « vivantes » : changées sur place par setThemePref (pas de rechargement de l'app).
+export let THEME_PREF: ThemePref = readThemePref();
+export let IS_DARK = isDarkFor(THEME_PREF);
+/** Palette courante. Le MÊME objet est mis à jour au changement de mode : `C.x` lu au rendu suit le mode. */
+export const C: Palette = { ...(IS_DARK ? DARK_PALETTE : LIGHT_PALETTE) };
+
+let version = 0;
+const listeners = new Set<() => void>();
+
+/**
+ * Change de mode sur place (choix du propriétaire, 06/12/2026) : l'app reste sur la même page,
+ * seules les couleurs changent. Les styles faits avec `themed()` sont recalculés, puis la racine
+ * redessine l'interface (voir app/_layout.tsx).
+ */
+export function setThemePref(p: ThemePref) {
+  THEME_PREF = p;
+  IS_DARK = isDarkFor(p);
+  Object.assign(C, IS_DARK ? DARK_PALETTE : LIGHT_PALETTE);
+  version++;
+  listeners.forEach((fn) => fn());
+}
+
+/** Prévenu à chaque changement de mode (la racine s'en sert pour tout redessiner). */
+export function onThemeChange(fn: () => void) {
+  listeners.add(fn);
+  return () => { listeners.delete(fn); };
+}
+
+/**
+ * Valeur calculée à partir des couleurs (feuille de styles, table de couleurs…), recalculée
+ * automatiquement après un changement de mode. S'utilise comme la valeur elle-même :
+ * `const s = themed(() => StyleSheet.create({ … }))` puis `s.card`.
+ */
+export function themed<T extends object>(make: () => T): T {
+  let cache = make();
+  let at = version;
+  const cur = () => { if (at !== version) { cache = make(); at = version; } return cache; };
+  return new Proxy({} as T, {
+    get: (_, k) => (cur() as Record<PropertyKey, unknown>)[k],
+    has: (_, k) => k in cur(),
+    ownKeys: () => Reflect.ownKeys(cur()),
+    getOwnPropertyDescriptor: (_, k) => {
+      const d = Reflect.getOwnPropertyDescriptor(cur(), k);
+      return d ? { ...d, configurable: true } : undefined;
+    },
+  });
+}
 
 export const riskColor = (r: RiskLevel) =>
   r === 'low' ? { fg: C.ok, bg: C.okBg } :

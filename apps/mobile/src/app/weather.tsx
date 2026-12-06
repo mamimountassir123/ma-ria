@@ -5,7 +5,7 @@ import { baseLang, compass, fmt, formatLocalDate, upcomingHours, weatherHints, w
 import { Button, Card, ErrorBox, IconTile, Loading, MoreInfo, Muted, Row, Screen, Section, SourceNote, Txt } from '@/components/ui';
 import { useApp } from '@/lib/app-context';
 import { useWeather } from '@/lib/weather';
-import { C, R, S, weatherIcon } from '@/lib/theme';
+import { C, R, S, weatherIcon, themed } from '@/lib/theme';
 
 const DGM_URL = 'https://www.marocmeteo.ma';
 const HINT_ICON: Record<WeatherHint, string> = { storm: '⛈️', strong_gusts: '💨', rain_likely: '🌧️', uv_very_high: '🧴' };
@@ -132,7 +132,7 @@ export default function Weather() {
   );
 }
 
-const s = StyleSheet.create({
+const s = themed(() => StyleSheet.create({
   big: { fontSize: 52, fontWeight: '900', color: C.deep },
   chip: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 6, paddingHorizontal: S.sm, borderRadius: R.md, backgroundColor: C.dangerBg },
   hour: { alignItems: 'center', gap: 2, paddingVertical: S.sm, paddingHorizontal: S.sm, borderRadius: R.md, backgroundColor: C.foam, minWidth: 64 },
@@ -141,4 +141,4 @@ const s = StyleSheet.create({
   dayName: { width: 88, fontWeight: '800', fontSize: 15 },
   dayVal: { width: 44, fontSize: 12 },
   dayTemp: { flex: 1, fontWeight: '800', fontSize: 15 },
-});
+}));

@@ -7,7 +7,7 @@ import { Reminders, Button, Card, ErrorBox, H2, Loading, MoreInfo, Muted, riskLi
 import { PlacePicker } from '@/components/PlacePicker';
 import { useApp } from '@/lib/app-context';
 import { useForecast } from '@/lib/marine';
-import { C, R, S } from '@/lib/theme';
+import { C, R, S, themed } from '@/lib/theme';
 
 type Mode = 'apnea' | 'swim' | 'surf';
 const ICON: Record<Mode, string> = { apnea: '🤿', swim: '🏊', surf: '🏄' };
@@ -107,8 +107,8 @@ function Content({ f, mode }: { f: MarineForecast; mode: Mode }) {
   );
 }
 
-const s = StyleSheet.create({
+const s = themed(() => StyleSheet.create({
   tab: { flex: 1, minHeight: 76, borderRadius: R.md, borderWidth: 1, borderColor: C.border, backgroundColor: C.card, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },
   tabOn: { backgroundColor: C.ocean, borderColor: C.ocean },
   tabText: { fontSize: 15, fontWeight: '800', color: C.deep, marginTop: 2 },
-});
+}));

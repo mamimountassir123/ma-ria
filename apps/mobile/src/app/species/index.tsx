@@ -8,7 +8,7 @@ import {
 import { speciesImage } from '@/lib/speciesImages';
 import { Chip, ChipRow, Field, Loading, Muted, Screen } from '@/components/ui';
 import { useApp } from '@/lib/app-context';
-import { C, R, S } from '@/lib/theme';
+import { C, R, S, themed } from '@/lib/theme';
 
 /** Filtres : uniquement à partir des informations sourcées des fiches (fishing_profiles). */
 type Filter = 'popular' | 'all' | 'surfcasting' | 'spinning' | 'shore_jigging' | 'lrf' | 'float' | 'bottom' | 'boat' | 'atlantic' | 'mediterranean';
@@ -89,7 +89,7 @@ export default function SpeciesList() {
   );
 }
 
-const s = StyleSheet.create({
+const s = themed(() => StyleSheet.create({
   group: { fontSize: 15, fontWeight: '900', color: C.deep, marginTop: S.md, marginBottom: 2 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -5 },
   card: { flexBasis: '46%', flexGrow: 1, maxWidth: '50%', margin: 5, backgroundColor: C.card, borderRadius: R.md, borderWidth: 1, borderColor: C.border, overflow: 'hidden' },
@@ -98,4 +98,4 @@ const s = StyleSheet.create({
   name: { fontSize: 17, fontWeight: '900', color: C.deep },
   sub: { fontSize: 13, color: C.muted, fontStyle: 'italic' },
   darija: { fontSize: 14, color: C.ocean, fontWeight: '700', marginTop: 2 },
-});
+}));

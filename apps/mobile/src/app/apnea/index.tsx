@@ -8,7 +8,7 @@ import { PlacePicker } from '@/components/PlacePicker';
 import { Card, ErrorBox, Loading, Muted, Reminders, Row, Screen, Section, SourceNote, Txt } from '@/components/ui';
 import { useApp } from '@/lib/app-context';
 import { useForecast } from '@/lib/marine';
-import { C, R, S } from '@/lib/theme';
+import { C, R, S, themed } from '@/lib/theme';
 
 /**
  * Guide « Apnée & chasse sous-marine » : sécurité d'abord, conditions du moment (moteur safety.ts),
@@ -90,9 +90,9 @@ function GuideTile({ id, icon, code, name, difficulty, expert, sub }: { id: stri
   );
 }
 
-const st = StyleSheet.create({
+const st = themed(() => StyleSheet.create({
   grid: { flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -5 },
   tile: { flexBasis: '46%', flexGrow: 1, maxWidth: '50%', margin: 5, padding: S.sm, backgroundColor: C.card, borderRadius: R.md, borderWidth: 1, borderColor: C.border },
   code: { fontSize: 13, fontWeight: '900', color: C.ocean, backgroundColor: C.foam, paddingHorizontal: 6, paddingVertical: 2, borderRadius: 6, overflow: 'hidden' },
   name: { fontSize: 16, fontWeight: '900', color: C.deep, marginTop: 4 },
-});
+}));

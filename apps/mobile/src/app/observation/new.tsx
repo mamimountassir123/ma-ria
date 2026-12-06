@@ -34,7 +34,7 @@ function Inner() {
     } catch (e) { setErr((e as Error).message); }
   };
   return (
-    <Screen>
+    <Screen noRefresh>
       <Muted>{t('community.observation_note')}</Muted>
       <Picker label={t('home.choose_spot')} value={placeId} onChange={setPlaceId} options={PLACES.map((p) => ({ value: p.id, label: p.name[baseLang(lang)] }))} />
       <Picker label={t('community.location_visibility')} value={vis} onChange={setVis} options={(['none', 'region', 'approximate'] as LocationVisibility[]).map((x) => ({ value: x, label: t('loc.' + x) }))} />

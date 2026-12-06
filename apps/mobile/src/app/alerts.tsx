@@ -44,7 +44,7 @@ function AlertsInner() {
   };
 
   return (
-    <Screen title={t('alerts.title')}>
+    <Screen noRefresh title={t('alerts.title')}>
       <Card style={{ backgroundColor: C.foam }}><Txt>{t('alerts.kind_note')}</Txt><Muted>{t('risk.computed_note')}</Muted></Card>
       {!edit ? (
         <Row style={{ gap: S.sm }}>

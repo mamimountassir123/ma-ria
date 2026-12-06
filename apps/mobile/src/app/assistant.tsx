@@ -4,9 +4,9 @@ import { answer, type AssistantAnswer } from '@bhar/core';
 import { Badge, Button, Card, Chip, ChipRow, Field, Gap, Loading, Muted, Screen, Txt } from '@/components/ui';
 import { useApp } from '@/lib/app-context';
 import { loadForecast } from '@/lib/marine';
-import { C, S } from '@/lib/theme';
+import { C, S, themed } from '@/lib/theme';
 
-const KIND_STYLE = { fact: { fg: C.deep, bg: C.foam }, forecast: { fg: C.ocean, bg: C.oceanBg }, observation: { fg: C.warn, bg: C.warnBg }, advice: { fg: C.ok, bg: C.okBg } } as const;
+const KIND_STYLE = themed(() => ({ fact: { fg: C.deep, bg: C.foam }, forecast: { fg: C.ocean, bg: C.oceanBg }, observation: { fg: C.warn, bg: C.warnBg }, advice: { fg: C.ok, bg: C.okBg } } as const));
 const EXAMPLES = {
   fr: ['Est-ce que la mer sera calme demain à Salé ?', 'Quelle technique choisir ce week-end à Agadir ?', 'Quand sera la prochaine pleine mer à Tanger ?', 'Rock fishing demain à Mohammedia ?', 'Compare Salé et Mohammedia demain', 'Quels poissons sont saisonniers à Dakhla ?'],
   ar: ['واش البحر غادي يكون هادئ غدا في سلا؟', 'أقصى المد القادم في طنجة', 'قارن سلا والمحمدية غدا', 'الصيد من الصخور غدا في أكادير'],
@@ -37,7 +37,7 @@ export default function Assistant() {
   };
 
   return (
-    <Screen>
+    <Screen noRefresh>
       <Field label={t('assistant.title')} value={q} onChangeText={setQ} placeholder={t('assistant.placeholder')} onSubmitEditing={() => ask(q)} returnKeyType="send" />
       <Button label={t('common.send')} onPress={() => ask(q)} disabled={busy} />
       <ChipRow>{EXAMPLES[baseLang(lang)].map((e) => <Chip key={e} label={e} onPress={() => ask(e)} />)}</ChipRow>

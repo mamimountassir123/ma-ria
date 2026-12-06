@@ -8,7 +8,7 @@ import {
 import { Badge, Card, Chip, ChipRow, H2, LIGHT, MoreInfo, Muted, riskLight, Row, SafetyLight, SourcesLink, Txt } from '@/components/ui';
 import { useApp } from '@/lib/app-context';
 import { speciesImage } from '@/lib/speciesImages';
-import { C, R, S } from '@/lib/theme';
+import { C, R, S, themed } from '@/lib/theme';
 
 /** Difficulté sur 5 (repère MOUJA). */
 export function DifficultyDots({ level }: { level: Difficulty }) {
@@ -128,7 +128,7 @@ export function GuideHeaderCard({ icon, title, children }: { icon: string; title
   );
 }
 
-const s = StyleSheet.create({
+const s = themed(() => StyleSheet.create({
   point: { padding: S.sm, borderRadius: R.md, backgroundColor: C.card, borderWidth: 1, borderColor: C.border },
   condRow: { gap: S.sm, paddingVertical: 6, borderBottomWidth: 1, borderBottomColor: C.border, flexWrap: 'nowrap', alignItems: 'center' },
   sp: { flexDirection: 'row', alignItems: 'center', backgroundColor: C.card, borderRadius: R.md, borderWidth: 1, borderColor: C.border, overflow: 'hidden', marginBottom: S.sm },
@@ -136,4 +136,4 @@ const s = StyleSheet.create({
   spName: { fontSize: 16, fontWeight: '900', color: C.deep },
   spSci: { fontSize: 13, color: C.muted, fontStyle: 'italic' },
   hero: { flexDirection: 'row', gap: S.md, alignItems: 'center', padding: S.md, borderRadius: R.md, backgroundColor: '#0B4F6C', marginBottom: S.md },
-});
+}));

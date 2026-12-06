@@ -22,7 +22,7 @@ function Inner() {
     try { await backend.sendMessage(id, body.trim()); setBody(''); load(); } catch (e) { setErr((e as Error).message); }
   };
   return (
-    <Screen>
+    <Screen noRefresh>
       {msgs.map((m) => {
         const mine = m.sender_id === session?.userId;
         return (

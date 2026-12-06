@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Platform, View } from 'react-native';
 import { Stack, router } from 'expo-router';
 import * as Notifications from 'expo-notifications';
@@ -9,17 +9,16 @@ import { AppProvider, useApp } from '@/lib/app-context';
 import { registerForPush, evaluateRulesLocally } from '@/lib/notifications';
 import { notificationHref } from '@/lib/notifRoute';
 import { FloatingNav } from '@/components/FloatingNav';
-import { SplashView } from '@/components/LogoLoader';
-import { C, IS_DARK } from '@/lib/theme';
+import { RouteRefresh } from '@/lib/routeRefresh';
+import { C, IS_DARK, onThemeChange } from '@/lib/theme';
+import { restorePosition, savePosition } from '@/lib/tabNav';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
 function Root() {
   const { ready, rtl, t, session, backend, lang } = useApp();
-  const [splashDone, setSplashDone] = useState(false);
-  const endSplash = useCallback(() => setSplashDone(true), []);
-  // L'écran natif laisse tout de suite la place à la page de démarrage animée (même fond, même logo).
-  useEffect(() => { SplashScreen.hideAsync().catch(() => {}); }, []);
+  // Écran de démarrage d'origine (choix du propriétaire, 06/12/2026) : l'écran natif reste jusqu'à ce que l'app soit prête.
+  useEffect(() => { if (ready) SplashScreen.hideAsync().catch(() => {}); }, [ready]);
   useEffect(() => {
     if (!session) return;
     registerForPush(backend).catch(() => {});
@@ -37,21 +36,28 @@ function Root() {
     Notifications.getLastNotificationResponseAsync().then((r) => { if (r) open(r.notification.request.content.data as Record<string, unknown>); }).catch(() => {});
     return () => sub.remove();
   }, []);
-  return (
-    <View style={{ flex: 1, backgroundColor: ready ? C.bg : '#06325A' }}>
-      {ready ? <App rtl={rtl} t={t} /> : null}
-      {/* Page de démarrage animée par-dessus, jusqu'à ce que l'app soit prête. */}
-      {!splashDone ? <SplashView ready={ready} onDone={endSplash} /> : null}
-    </View>
-  );
+  if (!ready) return <View style={{ flex: 1, backgroundColor: C.deep }} />;
+  return <App rtl={rtl} t={t} />;
 }
 
 function App({ rtl, t }: { rtl: boolean; t: ReturnType<typeof useApp>['t'] }) {
+  // Changement de mode clair / sombre sur place (sans recharger l'app) : on redessine toute
+  // l'interface avec la nouvelle palette, puis on remet l'utilisateur sur la page où il était.
+  const [themeVersion, setThemeVersion] = useState(0);
+  const pos = useRef<ReturnType<typeof savePosition> | null>(null);
+  useEffect(() => onThemeChange(() => { pos.current = savePosition(); setThemeVersion((v) => v + 1); }), []);
+  useEffect(() => {
+    const p = pos.current;
+    if (!p) return;
+    pos.current = null;
+    const id = setTimeout(() => restorePosition(p), 0);
+    return () => clearTimeout(id);
+  }, [themeVersion]);
   return (
     // `direction` flips every flex row instantly (Android, iOS, Web) — full RTL without app restart
-    <View style={{ flex: 1, direction: rtl ? 'rtl' : 'ltr' }}>
+    <View key={themeVersion} style={{ flex: 1, direction: rtl ? 'rtl' : 'ltr', backgroundColor: C.bg }}>
       <StatusBar style={IS_DARK ? 'light' : 'dark'} />
-      <Stack screenOptions={{ headerTintColor: C.deep, headerStyle: { backgroundColor: C.card }, headerTitleStyle: { fontWeight: '700' }, contentStyle: { backgroundColor: C.bg } }}>
+      <Stack screenLayout={({ children }) => <RouteRefresh>{children}</RouteRefresh>} screenOptions={{ headerTintColor: C.deep, headerStyle: { backgroundColor: C.card }, headerTitleStyle: { fontWeight: '700' }, contentStyle: { backgroundColor: C.bg } }}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false, title: 'MOUJA' }} />
         <Stack.Screen name="auth" options={{ title: t('auth.sign_in') }} />
         <Stack.Screen name="species/index" options={{ title: t('fish.species_db') }} />

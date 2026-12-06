@@ -21,6 +21,7 @@ export * from './phone.ts';
 export * from './guides.ts';
 export * from './geocode.ts';
 export * from './public_places.ts';
+export * from './mesayed_search.ts';
 export * from './weather.ts';
 export * from './week.ts';
 export * from './search.ts';

@@ -1,7 +1,7 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { router, useLocalSearchParams } from 'expo-router';
-import { baseLang, currentSeason, publicPlacesForCity, REGIONS, spotCities } from '@bhar/core';
-import { Button, Card, Chip, ChipRow, ErrorBox, Gap, H2, LinkRow, Muted, Screen, Section, Txt } from '@/components/ui';
+import { baseLang, currentSeason, publicPlacesForCity, REGIONS, searchSpotCities, spotCities } from '@bhar/core';
+import { Button, Card, Chip, ChipRow, ErrorBox, Field, Gap, H2, LinkRow, Muted, Reminders, Screen, Section, Txt } from '@/components/ui';
 import { speciesName } from '@/components/spots';
 import { useApp } from '@/lib/app-context';
 import { C, S } from '@/lib/theme';
@@ -27,6 +27,11 @@ export default function MesayedHome() {
   useEffect(() => { load(); }, [load]);
 
   const add = () => router.push(session ? '/mesayed/new' : '/auth');
+  const [q, setQ] = useState('');
+  const searching = q.trim().length > 0;
+  const matches = useMemo(() => (searching ? searchSpotCities(q) : []), [q, searching]);
+  const openCity = (id: string) => router.push(mode === 'ghtis' ? `/mesayed/city/${id}?technique=ghtis` : `/mesayed/city/${id}`);
+  const citySub = (id: string) => t('spots.count', { n: counts[id] ?? 0 }) + (publicPlacesForCity(id).length ? ' · ' + t('pub.count', { n: publicPlacesForCity(id).length }) : '');
 
   return (
     <Screen title={t('spots.title')} refreshing={loading} onRefresh={load}>
@@ -35,13 +40,24 @@ export default function MesayedHome() {
         <Chip label={`🎣 ${t('spots.mode_fishing')}`} active={mode === 'fishing'} onPress={() => setMode('fishing')} />
         <Chip label={`🤿 ${t('spots.mode_ghtis')}`} active={mode === 'ghtis'} onPress={() => setMode('ghtis')} />
       </ChipRow>
-      {mode === 'ghtis' ? <Card style={{ backgroundColor: C.warmBg }}><Txt>🤿 {t('spots.ghtis_intro')}</Txt></Card> : null}
+      {/* Recherche : ville, plage ou port (fr / ar / darija) */}
+      <Field label={`🔎 ${t('common.search')}`} value={q} onChangeText={setQ} placeholder={t('spots.search_ph')}
+        autoCorrect={false} autoCapitalize="none" returnKeyType="search" clearButtonMode="while-editing" />
+      {searching ? (
+        <Card>
+          {matches.length ? matches.map(({ city: c, places }) => (
+            <LinkRow key={c.id} icon="📍" label={c.name[baseLang(lang)]}
+              sub={places.length ? places.slice(0, 4).map((p) => (baseLang(lang) === 'ar' && p.nameAr) || p.name).join(' · ') : citySub(c.id)}
+              onPress={() => openCity(c.id)} />
+          )) : <Muted>{t('spots.search_none')}</Muted>}
+        </Card>
+      ) : null}
       <Gap h={S.sm} />
       <Button icon="📍" label={t('spots.add')} onPress={add} />
       <Gap h={S.sm} />
       {err ? <ErrorBox message={err} onRetry={load} /> : null}
 
-      <Card style={{ borderColor: C.ocean, borderWidth: 1 }}>
+      <Card>
         <H2>🗓️ {t('season.current', { season: t('season.' + season) })}</H2>
         <Muted style={{ marginTop: 2 }}>{t('season.community')}</Muted>
         {reports.length
@@ -55,21 +71,21 @@ export default function MesayedHome() {
 
       {session ? <Card><LinkRow icon="📌" label={t('spots.mine')} onPress={() => router.push('/mesayed/city/mine')} /></Card> : null}
 
-      {REGIONS.map((reg) => {
+      {searching ? null : REGIONS.map((reg) => {
         const cities = spotCities().filter((c) => c.region === reg.id);
         if (!cities.length) return null;
         return (
           <Section key={reg.id} title={baseLang(lang) === 'ar' ? reg.ar : reg.fr}>
             <Card>
               {cities.map((c) => (
-                <LinkRow key={c.id} icon="📍" label={c.name[baseLang(lang)]} sub={t('spots.count', { n: counts[c.id] ?? 0 }) + (publicPlacesForCity(c.id).length ? ' · ' + t('pub.count', { n: publicPlacesForCity(c.id).length }) : '')}
-                  onPress={() => router.push(mode === 'ghtis' ? `/mesayed/city/${c.id}?technique=ghtis` : `/mesayed/city/${c.id}`)} />
+                <LinkRow key={c.id} icon="📍" label={c.name[baseLang(lang)]} sub={citySub(c.id)} onPress={() => openCity(c.id)} />
               ))}
             </Card>
           </Section>
         );
       })}
       <Muted style={{ fontSize: 13, marginTop: S.md }}>{t('spots.community_note')}</Muted>
+      {mode === 'ghtis' ? <Reminders lines={[t('spots.ghtis_intro')]} /> : null}
     </Screen>
   );
 }

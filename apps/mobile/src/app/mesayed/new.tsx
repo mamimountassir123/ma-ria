@@ -123,12 +123,12 @@ function SpotForm() {
     setBusy(false);
   };
 
-  if (loading) return <Screen><Loading /></Screen>;
+  if (loading) return <Screen noRefresh><Loading /></Screen>;
   const b = baseLang(lang);
   const available = SPECIES.filter((s) => !species.some((x) => x.species_id === s.id));
 
   return (
-    <Screen>
+    <Screen noRefresh>
       <Stack.Screen options={{ title: editId ? t('spots.edit') : t('spots.add') }} />
       <Card>
         <Field label={t('spots.name')} value={name} onChangeText={setName} maxLength={SPOT_LIMITS.nameMax} />

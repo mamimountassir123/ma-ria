@@ -10,7 +10,7 @@ import { Badge, Button, Card, H2, Loading, MoreInfo, Muted, Row, Screen, Sources
 import { useApp } from '@/lib/app-context';
 import { speciesImage } from '@/lib/speciesImages';
 import { RigsSection } from '@/components/Rigs';
-import { C, R, S } from '@/lib/theme';
+import { C, R, S, themed } from '@/lib/theme';
 
 /**
  * Fiche espèce = petit manuel de pêche marocain. Information d'abord (A identification · B habitat ·
@@ -19,7 +19,7 @@ import { C, R, S } from '@/lib/theme';
  * Une rubrique sans source affiche « Information non vérifiée pour cette région ».
  */
 
-const MARK_COLOR: Record<Exclude<MonthMark, null>, string> = { favorable: C.ok, possible: C.ocean, biological: '#E07A1F' };
+const MARK_COLOR: Record<Exclude<MonthMark, null>, string> = themed(() => ({ favorable: C.ok, possible: C.ocean, biological: '#E07A1F' }));
 const ROWS = ['presence', 'feeding', 'spawning', 'rod_season'] as const;
 
 export default function SpeciesDetail() {
@@ -300,13 +300,13 @@ function Verified<T>({ label, f, render }: { label: string; f: VerifiedField<T>;
   );
 }
 
-const s2 = StyleSheet.create({
+const s2 = themed(() => StyleSheet.create({
   grey: { backgroundColor: C.unknownBg, padding: 6, borderRadius: R.sm, marginTop: 4, overflow: 'hidden' },
   chipLine: { backgroundColor: C.foam, padding: S.sm, borderRadius: R.sm, marginTop: 4 },
   fact: { marginTop: 4, paddingStart: 8, borderStartWidth: 3, borderStartColor: C.turquoise },
   block: { marginTop: S.md, paddingTop: S.sm, borderTopWidth: 1, borderTopColor: C.border },
   bandRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4 },
-});
+}));
 
 /** Toutes les sources citées par la fiche (faits, techniques, règles de conditions, calendriers). */
 function collectSources(p: FishingProfile): Set<string> {

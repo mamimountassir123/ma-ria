@@ -4,7 +4,7 @@ import { router } from 'expo-router';
 import { baseLang, type TechniqueGuide } from '@bhar/core';
 import { Badge, H2, Muted, Txt } from '@/components/ui';
 import { useApp } from '@/lib/app-context';
-import { C, R, S } from '@/lib/theme';
+import { C, R, S, themed } from '@/lib/theme';
 
 const ICON: Record<string, string> = { spinning: '🪝', surfcasting: '🎣' };
 
@@ -32,7 +32,7 @@ export function RigsSection({ guides, note }: { guides: TechniqueGuide[]; note?:
   );
 }
 
-const s = StyleSheet.create({
+const s = themed(() => StyleSheet.create({
   card: { marginTop: S.sm, padding: S.md, borderRadius: R.md, borderWidth: 1, borderColor: C.border, backgroundColor: C.foam },
   link: { marginTop: S.sm, fontSize: 15, fontWeight: '800', color: C.ocean },
-});
+}));
