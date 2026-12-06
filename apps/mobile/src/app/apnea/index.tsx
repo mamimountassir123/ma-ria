@@ -2,10 +2,10 @@ import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { apneaText, currentHourIndex, DISCIPLINES, SAFETY_RULES, SPEAR_SPECIES, SPEAR_STYLES, spearStylesForSpecies, type Difficulty, type LText } from '@bhar/core';
-import { ApneaConditionsCard, Basis, DifficultyDots, GuideHeaderCard, SpeciesMini } from '@/components/ApneaGuide';
+import { ApneaConditionsCard, ApneaSourcesLink, DifficultyDots, GuideHeaderCard, SpeciesMini } from '@/components/ApneaGuide';
 import { ClarityCard } from '@/components/Clarity';
 import { PlacePicker } from '@/components/PlacePicker';
-import { AdviceBox, Card, ErrorBox, Loading, Muted, Row, Screen, Section, SourceNote, Txt } from '@/components/ui';
+import { Card, ErrorBox, Loading, Muted, Reminders, Row, Screen, Section, SourceNote, Txt } from '@/components/ui';
 import { useApp } from '@/lib/app-context';
 import { useForecast } from '@/lib/marine';
 import { C, R, S } from '@/lib/theme';
@@ -21,7 +21,16 @@ export default function ApneaGuide() {
 
   return (
     <Screen title={`🤿 ${t('apg.title')}`} refreshing={loading} onRefresh={reload}>
-      {/* 1. Conditions du moment (information d'abord) */}
+      {/* 1. Styles de chasse en premier (priorité du propriétaire) */}
+      <Section title={`🎯 ${t('apg.styles')}`}>
+        <View style={st.grid}>
+          {SPEAR_STYLES.map((s) => (
+            <GuideTile key={s.id} id={s.id} icon={s.icon} name={s.name} difficulty={s.difficulty} expert={s.expertOnly} />
+          ))}
+        </View>
+      </Section>
+
+      {/* 2. Conditions du moment */}
       <Section title={`🌤️ ${t('apg.conditions')}`}>
         <PlacePicker />
         <View style={{ height: S.sm }} />
@@ -37,21 +46,12 @@ export default function ApneaGuide() {
         ) : null}
       </Section>
 
-      {/* 2. Disciplines d'apnée */}
+      {/* 3. Disciplines d'apnée */}
       <Section title={`🧜 ${t('apg.disciplines')}`}>
         <View style={st.grid}>
           {DISCIPLINES.map((d) => (
             <GuideTile key={d.id} id={d.id} icon={d.icon} code={d.code} name={d.name} difficulty={d.difficulty} expert={d.expertOnly}
               sub={t('apg.family.' + d.family)} />
-          ))}
-        </View>
-      </Section>
-
-      {/* 3. Styles de chasse */}
-      <Section title={`🎯 ${t('apg.styles')}`}>
-        <View style={st.grid}>
-          {SPEAR_STYLES.map((s) => (
-            <GuideTile key={s.id} id={s.id} icon={s.icon} name={s.name} difficulty={s.difficulty} expert={s.expertOnly} />
           ))}
         </View>
       </Section>
@@ -65,20 +65,10 @@ export default function ApneaGuide() {
         <Muted style={{ fontSize: 12 }}>{t('apg.species_note')}</Muted>
       </Section>
 
-      {/* 5. Conseils de sécurité : repliés, en bas */}
-      <AdviceBox title={`🛟 ${t('apg.safety')}`}>
-        {SAFETY_RULES.map((r) => (
-          <Row key={r.id} style={{ gap: S.sm, flexWrap: 'nowrap', alignItems: 'flex-start' }}>
-            <Text style={{ fontSize: 20 }}>{r.icon}</Text>
-            <View style={{ flex: 1 }}>
-              <Txt style={{ fontWeight: r.id === 'never_alone' ? '900' : '600' }}>{apneaText(r.text, lang)}</Txt>
-              <Basis basis={r.basis} sources={r.sources} />
-            </View>
-          </Row>
-        ))}
-        <Txt style={{ fontWeight: '700' }}>📜 {t('apg.law')}</Txt>
-      </AdviceBox>
       <Muted style={{ fontSize: 12, marginTop: S.sm }}>{t('apg.to_verify')} FFESSM · {t('apg.scope_france')}.</Muted>
+      <ApneaSourcesLink />
+      {/* Rappels : petites lignes en bas */}
+      <Reminders lines={[...SAFETY_RULES.map((r) => apneaText(r.text, lang)), t('apg.law')]} />
     </Screen>
   );
 }

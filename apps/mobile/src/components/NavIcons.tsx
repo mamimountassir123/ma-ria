@@ -24,10 +24,11 @@ export function NavIcon({ id, active, color, bg, size = 28 }: { id: TabId; activ
         </>
       ) : null}
       {id === 'fishing' ? (
+        // Hameçon (anneau, tige, courbe et ardillon) ; plus épais et anneau plein quand l'onglet est actif.
         <>
-          <Path {...p} fill={fill} d="M6.5 12c2.4-3.4 5.6-5 8.6-5 3 0 5.4 2.1 6.4 5-1 2.9-3.4 5-6.4 5-3 0-6.2-1.6-8.6-5z" />
-          <Path {...p} fill={fill} d="M6.5 12 2.5 8.5v7z" />
-          <Circle cx={16.8} cy={11} r={1.2} fill={active ? bg : color} />
+          <Circle {...p} strokeWidth={active ? 2.6 : 2} fill={fill} cx={15} cy={3.8} r={1.8} />
+          <Path {...p} strokeWidth={active ? 2.6 : 2} fill="none" d="M15 5.6v9.4a5 5 0 0 1-10 0v-2.5" />
+          <Path {...p} strokeWidth={active ? 2.6 : 2} fill="none" d="M5 12.5l2.6 2.4" />
         </>
       ) : null}
       {id === 'community' ? (

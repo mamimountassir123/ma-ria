@@ -1,4 +1,4 @@
--- Lmaria — tests des notifications de messages (migration 20261203000001_message_notifications.sql).
+-- MOUJA — tests des notifications de messages (migration 20261203000001_message_notifications.sql).
 -- SQL pur, exécuté par run-pglite.mjs après team_tests.sql.
 reset role;
 create or replace function public._as(mail text) returns void language sql security definer as $$

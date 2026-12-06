@@ -166,7 +166,7 @@ const order = [...EDITORIAL, ...CEPHALOPODS];
 const list = [...profiles.values()].sort((a, b) => order.indexOf(a.speciesId) - order.indexOf(b.speciesId));
 const ts = `// GÉNÉRÉ — ne pas modifier à la main. Source : relevés sourcés du 03/12/2026 (scripts/generate-fishing-profiles.mjs, relevés dans docs/sources/guide-malin).
 // Chaque élément cite sa source (PROFILE_SOURCES), sa zone, sa confiance et sa date de vérification.
-// Statut : 'to_verify' partout (relecture par un éditeur Lmaria nécessaire avant de passer en 'verified').
+// Statut : 'to_verify' partout (relecture par un éditeur MOUJA nécessaire avant de passer en 'verified').
 import type { FishingProfile, ProfileSource } from './fishing_profiles.ts';
 
 export const PROFILE_SOURCES: ProfileSource[] = ${JSON.stringify(sources, null, 1)};

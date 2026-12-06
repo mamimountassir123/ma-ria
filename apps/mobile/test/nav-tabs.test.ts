@@ -28,13 +28,20 @@ describe('swipe between tabs', () => {
     expect(swipeTarget('home', 120, 0)).toBeNull();
     expect(swipeTarget('community', -20, -0.9)).toBe('profile'); // quick flick
   });
-  it('ignores small moves, the map, and vertical scrolling', async () => {
+  it('ignores small moves and vertical scrolling; the map tab swipes from outside the map', async () => {
     const { swipeTarget, isHorizontalSwipe } = await import('../src/lib/navTabs');
     expect(swipeTarget('home', -30, -0.1)).toBeNull();
-    expect(swipeTarget('map', -200, -2)).toBeNull();
+    expect(swipeTarget('map', -200, -2)).toBe('fishing');
+    expect(swipeTarget('map', 200, 2)).toBe('home');
     expect(swipeTarget(null, -200, -2)).toBeNull();
     expect(isHorizontalSwipe(40, 10)).toBe(true);
     expect(isHorizontalSwipe(40, 30)).toBe(false);
     expect(isHorizontalSwipe(10, 0)).toBe(false);
+  });
+  it('a gesture that started on the map, the table or a chip row does not change tab', async () => {
+    const { tabSwipeLockedSince } = await import('../src/lib/swipeLock');
+    expect(tabSwipeLockedSince(1000, 1002)).toBe(true); // finger landed in an island for this gesture
+    expect(tabSwipeLockedSince(1000, 960)).toBe(true); // event order tolerance
+    expect(tabSwipeLockedSince(5000, 1000)).toBe(false); // island touched in an earlier gesture
   });
 });

@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { baseLang } from '@bhar/core';
 import { View } from 'react-native';
 import { MONTHS_LONG, REGIONS, type CalendarEntry, type Species } from '@bhar/core';
-import { Card, Chip, ChipRow, Empty, Muted, Row, Screen, Txt } from '@/components/ui';
+import { Card, Chip, ChipRow, Empty, Muted, Row, Screen, SourcesLink, Txt } from '@/components/ui';
 import { useApp } from '@/lib/app-context';
 import { C, S } from '@/lib/theme';
 
@@ -40,12 +40,12 @@ export default function Calendar() {
                     </View>
                   ))}
                 </Row>
-                <Muted style={{ fontSize: 11 }}>{e.sources.map((s) => s.title).join(' · ')}</Muted>
               </View>
             ))}
           </Card>
         );
       })}
+      <SourcesLink items={shown.flatMap((e) => e.sources.map((s) => ({ title: s.title, url: s.url, detail: s.accessed })))} />
     </Screen>
   );
 }

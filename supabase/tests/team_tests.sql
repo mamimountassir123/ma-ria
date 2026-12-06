@@ -1,4 +1,4 @@
--- BHAR — tests des comptes « équipe Lmaria » (migration 20261125000001_team_profiles.sql).
+-- BHAR — tests des comptes « équipe MOUJA » (migration 20261125000001_team_profiles.sql).
 -- SQL pur, exécuté par run-pglite.mjs après mesayed_tests.sql.
 reset role;
 create or replace function public._as(mail text) returns void language sql security definer as $$

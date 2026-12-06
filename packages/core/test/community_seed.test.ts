@@ -12,11 +12,11 @@ const content = JSON.parse(fs.readFileSync(path.join(DIR, 'content.json'), 'utf8
 };
 const TECHNIQUES = ['rock_fishing', 'shore', 'surfcasting', 'boat', 'spearfishing', 'general'];
 
-describe('Contenu de lancement (équipe Lmaria)', () => {
+describe('Contenu de lancement (équipe MOUJA)', () => {
   it('is published only by clearly labelled team accounts', () => {
     for (const a of content.accounts) {
       expect(a.username).toMatch(/^lmaria\.[a-z0-9_.]{3,23}$/);
-      expect(a.display_name).toContain('Lmaria');
+      expect(a.display_name).toContain('MOUJA');
     }
   });
 

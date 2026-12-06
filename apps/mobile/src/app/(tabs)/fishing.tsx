@@ -1,90 +1,27 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { baseLang } from '@bhar/core';
+import React, { useEffect, useState } from 'react';
 import { router } from 'expo-router';
-import { assessActivity, currentHourIndex, findWindows, formatLocalDateTime, guideById, PUBLIC_PLACES, TECHNIQUES, type CalendarEntry, type Species } from '@bhar/core';
-import { Badge, Card, Chip, ChipRow, ErrorBox, Gap, H2, Loading, MoreInfo, Muted, Row, Screen, Section, Txt } from '@/components/ui';
+import { guideById, PUBLIC_PLACES, type Species } from '@bhar/core';
+import { Screen, Section } from '@/components/ui';
 import { useApp } from '@/lib/app-context';
-import { useForecast } from '@/lib/marine';
-import { activityColor, C, R, riskColor, S } from '@/lib/theme';
+import { C, R, S } from '@/lib/theme';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 export default function Fishing() {
-  const { t, lang, place, technique, setTechnique, backend } = useApp();
-  const { data, error, loading, reload } = useForecast(place.lat, place.lon);
+  const { t, backend } = useApp();
   const [species, setSpecies] = useState<Species[]>([]);
-  const [calendar, setCalendar] = useState<CalendarEntry[]>([]);
-  const [target, setTarget] = useState<string | null>(null);
-  useEffect(() => { backend.listSpecies().then(setSpecies).catch(() => {}); backend.listCalendar().then(setCalendar).catch(() => {}); }, [backend]);
-
-  const res = useMemo(() => {
-    if (!data) return null;
-    const i = currentHourIndex(data.hours);
-    const sp = species.find((s) => s.id === target);
-    const month = new Date().getMonth() + 1;
-    const cal = calendar.filter((c) => c.speciesId === target && c.region === place.region && c.kind === 'presence' && c.verification === 'verified');
-    const ctx = {
-      lat: place.lat, lon: place.lon, utcOffsetSeconds: data.utcOffsetSeconds,
-      species: sp ? {
-        id: sp.id,
-        tempRange: sp.tempRangeC.verification === 'verified' ? sp.tempRangeC.value : null,
-        seasonalPresence: cal.length ? cal.some((c) => c.months.includes(month)) : null,
-      } : null,
-    };
-    return { a: assessActivity(data.hours, i, technique, ctx), w: findWindows(data.hours, technique, ctx, Date.now(), 2, 3) };
-  }, [data, species, target, calendar, technique, place]);
+  useEffect(() => { backend.listSpecies().then(setSpecies).catch(() => {}); }, [backend]);
 
   return (
-    <Screen title={t('tab.fishing')} refreshing={loading} onRefresh={reload}>
-      <Muted>{t('fish.technique')}</Muted>
-      <ChipRow>{TECHNIQUES.map((x) => <Chip key={x} label={t('tech.' + x)} active={x === technique} onPress={() => setTechnique(x)} />)}</ChipRow>
-      <Muted>{t('fish.target_species')}</Muted>
-      <ChipRow>
-        <Chip label={t('common.all')} active={!target} onPress={() => setTarget(null)} />
-        {species.filter((s) => s.techniques.includes(technique)).map((s) => <Chip key={s.id} label={baseLang(lang) === 'ar' ? s.arName : s.frName} active={s.id === target} onPress={() => setTarget(s.id)} />)}
-      </ChipRow>
-      <Gap h={S.sm} />
-      {loading && !data ? <Loading /> : null}
-      {error && !data ? <ErrorBox message={error} onRetry={reload} /> : null}
-      {res ? (
-        <Card>
-          <Row style={{ justifyContent: 'space-between' }}>
-            <H2>{place.name[baseLang(lang)]} · {t('tech.' + technique)}</H2>
-          </Row>
-          <Gap h={S.sm} />
-          <Row style={{ gap: S.sm }}>
-            <Badge big label={t('activity.' + res.a.level) + (res.a.score !== null ? ` · ${res.a.score}/100` : '')} {...activityColor(res.a.level)} />
-            <Badge big label={`${t('home.risk_fishing')} : ${t('risk.' + res.a.safety.level)}`} {...riskColor(res.a.safety.level)} />
-          </Row>
-          <Gap h={S.sm} />
-          <Txt style={{ fontWeight: '800', fontSize: 17, color: riskColor(res.a.safety.level).fg }}>{t('reco.' + res.a.recommendation)}</Txt>
-          {/* next good time, one line */}
-          <Row style={{ gap: S.sm, marginTop: S.sm, flexWrap: 'nowrap' }}>
-            <Txt style={{ fontSize: 20 }}>⭐</Txt>
-            <Txt style={{ flex: 1, fontWeight: '700', color: res.w.length ? C.ok : C.muted }}>
-              {res.w.length ? `${formatLocalDateTime(res.w[0].startTime, lang)} → ${res.w[0].endTime.slice(11, 16)}` : t('fish.no_window_short')}
-            </Txt>
-          </Row>
-          {/* details on demand */}
-          <MoreInfo label={t('home.why')}>
-            {res.a.factors.map((f, k) => (
-              <Txt key={k} style={{ color: f.impact > 0 ? C.ok : f.impact < 0 ? C.danger : C.text }}>{f.impact > 0 ? '＋' : f.impact < 0 ? '－' : '•'} {t(f.messageKey, f.params)}</Txt>
-            ))}
-            {res.a.safety.factors.filter((f) => f.impact >= 1 || f.key.endsWith('missing')).map((f, k) => <Txt key={'s' + k} style={{ color: C.danger }}>⚠ {t(f.messageKey, f.params)}</Txt>)}
-            {res.w.slice(1).map((w) => <Txt key={w.start}>⭐ {formatLocalDateTime(w.startTime, lang)} → {w.endTime.slice(11, 16)} ({w.avgScore}/100)</Txt>)}
-            <Muted>{t('reco.safety_wins')}</Muted>
-            <Muted style={{ fontSize: 12 }}>{t('activity.disclaimer')} {t('risk.computed_note')}</Muted>
-          </MoreInfo>
-        </Card>
-      ) : null}
+    <Screen title={t('tab.fishing')}>
       <Section title={'📍 ' + t('fishtile.where')}>
         <View style={st.grid}>
-          <FeatureTile icon="📍" title={t('fish.mesayed')} desc={t('fishtile.mesayed', { n: PUBLIC_PLACES.length })} onPress={() => router.push('/mesayed')} highlight />
+          <FeatureTile icon="📍" title={t('fish.mesayed')} desc={t('fishtile.mesayed', { n: PUBLIC_PLACES.length })} onPress={() => router.push('/mesayed')} />
           <FeatureTile icon="🗺️" title={t('tile.map')} desc={t('fishtile.map')} onPress={() => router.push('/map')} />
         </View>
       </Section>
       <Section title={'🌊 ' + t('fishtile.at_sea')}>
         <View style={st.grid}>
-          <FeatureTile icon="🚤" title={t('fish.guide_boat')} desc={t('fishtile.boat', { n: guideById('boat')?.rigs.length ?? 0 })} onPress={() => router.push('/guide/boat')} highlight />
+          <FeatureTile icon="🚤" title={t('fish.guide_boat')} desc={t('fishtile.boat', { n: guideById('boat')?.rigs.length ?? 0 })} onPress={() => router.push('/guide/boat')} />
           <FeatureTile icon="🤿" title={t('fish.diving')} desc={t('fishtile.diving')} onPress={() => router.push('/diving')} />
           <FeatureTile icon="🧭" title={t('week.title')} desc={t('week.tile')} onPress={() => router.push('/week')} />
         </View>
@@ -96,7 +33,7 @@ export default function Fishing() {
           <FeatureTile icon="🏖️" title={t('fish.guide_surfcasting')} desc={t('fishtile.guide', { n: guideById('surfcasting')?.rigs.length ?? 0 })} onPress={() => router.push('/guide/surfcasting')} />
           <FeatureTile icon="⚖️" title={t('fish.regulation')} desc={t('fishtile.regulation')} onPress={() => router.push('/regulation')} />
           <FeatureTile icon="📅" title={t('fish.calendar')} desc={t('fishtile.calendar')} onPress={() => router.push('/calendar')} />
-          <FeatureTile icon="🧠" title={t('fishtile.smart_guide_title')} desc={t('fishtile.smart_guide')} onPress={() => router.push('/smart-guide')} highlight />
+          <FeatureTile icon="🧠" title={t('fishtile.smart_guide_title')} desc={t('fishtile.smart_guide')} onPress={() => router.push('/smart-guide')} />
           <FeatureTile icon="🤿" title={t('apg.title')} desc={t('apg.tile')} onPress={() => router.push('/apnea')} />
         </View>
       </Section>
@@ -113,13 +50,13 @@ export default function Fishing() {
 }
 
 /** Tile with icon, title and a short sentence saying what you get there. */
-function FeatureTile({ icon, title, desc, onPress, highlight }: { icon: string; title: string; desc: string; onPress: () => void; highlight?: boolean }) {
+function FeatureTile({ icon, title, desc, onPress }: { icon: string; title: string; desc: string; onPress: () => void }) {
   return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={title + '. ' + desc}
-      style={({ pressed }) => [st.tile, highlight && st.tileHi, pressed && { opacity: 0.85, transform: [{ scale: 0.98 }] }]}>
+      style={({ pressed }) => [st.tile, pressed && { opacity: 0.85, transform: [{ scale: 0.98 }] }]}>
       <Text style={{ fontSize: 34 }}>{icon}</Text>
-      <Text style={[st.tileTitle, highlight && { color: C.white }]} numberOfLines={2}>{title}</Text>
-      <Text style={[st.tileDesc, highlight && { color: '#E3F2FD' }]} numberOfLines={3}>{desc}</Text>
+      <Text style={st.tileTitle} numberOfLines={2}>{title}</Text>
+      <Text style={st.tileDesc} numberOfLines={3}>{desc}</Text>
     </Pressable>
   );
 }
@@ -127,7 +64,6 @@ function FeatureTile({ icon, title, desc, onPress, highlight }: { icon: string; 
 const st = StyleSheet.create({
   grid: { flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -5 },
   tile: { flexBasis: '46%', flexGrow: 1, minHeight: 132, margin: 5, padding: S.md, borderRadius: R.md, backgroundColor: C.card, borderWidth: 1, borderColor: C.border },
-  tileHi: { backgroundColor: C.ocean, borderColor: C.ocean },
   tileTitle: { fontSize: 16, fontWeight: '900', color: C.deep, marginTop: 4 },
   tileDesc: { fontSize: 13, color: C.muted, marginTop: 2, lineHeight: 18 },
 });

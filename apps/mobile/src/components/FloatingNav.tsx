@@ -1,6 +1,7 @@
-import React from 'react';
-import { Platform, Pressable, StyleSheet, View } from 'react-native';
-import { router, usePathname } from 'expo-router';
+import React, { useEffect } from 'react';
+import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { usePathname } from 'expo-router';
+import { goToTab, trackPath } from '@/lib/tabNav';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { NavIcon } from '@/components/NavIcons';
 import { useApp } from '@/lib/app-context';
@@ -25,7 +26,10 @@ const ICON = '#FFFFFF';
 export function FloatingNav() {
   const { t, rtl } = useApp();
   const insets = useSafeAreaInsets();
-  const active = activeTab(usePathname());
+  const path = usePathname();
+  const active = activeTab(path);
+  // Mémoire de chaque onglet : la barre est montée sur tous les écrans, elle voit chaque page.
+  useEffect(() => { trackPath(path); }, [path]);
   return (
     <View pointerEvents="box-none" style={[s.wrap, { bottom: Math.max(insets.bottom, 6) + NAV_GAP / 2 }]}>
       {/* Ordre fixe Accueil → Profil de gauche à droite : en arabe / darija la ligne est inversée par la mise en page RTL, on la ré-inverse. */}
@@ -34,10 +38,12 @@ export function FloatingNav() {
           const on = tab.id === active;
           return (
             <Pressable key={tab.id} accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={t(tab.label)}
-              onPress={() => { router.navigate(tab.href); if (tab.id === 'home') emitHomeTap(); }}
+              onPress={() => { goToTab(tab.id); if (tab.id === 'home') emitHomeTap(); }}
               style={({ pressed }) => [s.tab, pressed && { opacity: 0.7 }]}>
               <View style={[s.capsule, on && { backgroundColor: ON_BG }]}>
-                <NavIcon id={tab.id} active={on} color={ICON} bg={on ? ON_BG : BAR_BG} />
+                <NavIcon id={tab.id} active={on} color={ICON} bg={on ? ON_BG : BAR_BG} size={24} />
+                {/* Nom de l'onglet sous l'icône, pour les utilisateurs qui ne lisent pas les pictogrammes. */}
+                <Text style={[s.label, on && s.labelOn]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>{t(tab.label)}</Text>
               </View>
             </Pressable>
           );
@@ -59,5 +65,7 @@ const s = StyleSheet.create({
     }),
   },
   tab: { flex: 1, alignItems: 'center', justifyContent: 'center', height: '100%' },
-  capsule: { width: 74, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center' },
+  capsule: { width: '94%', maxWidth: 76, height: 56, borderRadius: 22, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 2 },
+  label: { color: 'rgba(255, 255, 255, 0.72)', fontSize: 11, fontWeight: '600', marginTop: 2, textAlign: 'center' },
+  labelOn: { color: '#FFFFFF', fontWeight: '800' },
 });

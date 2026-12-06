@@ -2,7 +2,7 @@ import React from 'react';
 import { Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { apneaText, disciplineById, spearStyleById, SPEAR_SPECIES, type GuidePoint } from '@bhar/core';
-import { Basis, DifficultyDots, GuideHeaderCard, PointList, SpeciesMini } from '@/components/ApneaGuide';
+import { ApneaSourcesLink, DifficultyDots, GuideHeaderCard, PointList, SpeciesMini } from '@/components/ApneaGuide';
 import { AdviceBox, Button, Card, Empty, H2, Muted, Row, Screen, Section, Txt } from '@/components/ui';
 import { useApp } from '@/lib/app-context';
 import { C, S } from '@/lib/theme';
@@ -53,7 +53,6 @@ export default function ApneaDetail() {
               {SPEAR_SPECIES.find((n) => n.speciesId === x.speciesId)?.protection.map((p, k) => (
                 <Muted key={k} style={{ fontSize: 14, marginTop: -4, marginBottom: S.sm }}>ℹ️ {apneaText(p.text, lang)}</Muted>
               ))}
-              <View style={{ marginTop: -6, marginBottom: S.sm }}><Basis basis={x.basis} sources={x.sources} /></View>
             </View>
           ))}
           <Muted style={{ fontSize: 12 }}>{t('apg.species_note')}</Muted>
@@ -73,6 +72,7 @@ export default function ApneaDetail() {
       <View style={{ height: S.sm }} />
       <Button kind="secondary" icon="🌤️" label={t('apg.conditions')} onPress={() => router.push('/apnea')} />
       <Muted style={{ fontSize: 12, marginTop: S.sm }}>{t('apg.to_verify')} FFESSM · {t('apg.scope_france')}.</Muted>
+      <ApneaSourcesLink />
     </Screen>
   );
 }

@@ -1,10 +1,11 @@
 import React, { useMemo } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { assessSafety, compass, currentHourIndex, feedingAt, feedingForDay, formatLocalDate, slotIndicators, WEEK_ACTIVITIES, type MarineForecast, type SlotIndicators, type Technique } from '@bhar/core';
+import { assessSafety, compass, currentHourIndex, DEFAULT_THRESHOLDS, feedingAt, swellPower, feedingForDay, formatLocalDate, slotIndicators, WEEK_ACTIVITIES, type MarineForecast, type SlotIndicators, type Technique } from '@bhar/core';
 import { Arrow } from '@/components/charts';
 import { LIGHT, riskLight } from '@/components/ui';
 import { useApp } from '@/lib/app-context';
-import { C, S, waveScale, weatherIcon, windScale } from '@/lib/theme';
+import { C, periodScale, S, waveScale, weatherIcon, windScale } from '@/lib/theme';
+import { GestureIsland } from '@/components/GestureIsland';
 
 const COL = 56;
 const ROW = 42;
@@ -22,14 +23,23 @@ type RowDef = {
   render: (c: Col) => React.ReactNode; a11y?: (c: Col) => string;
 };
 
-/** Coloured value pill (wind, gusts, waves). Colours only help reading — they are not safety thresholds. */
-function Pill({ text, bg, fg }: { text: string; bg: string; fg: string }) {
+/** Coloured value pill (wind, gusts, waves, period). Colours only help reading — they are not safety thresholds. */
+function Pill({ text, bg, fg, weight = '600' }: { text: string; bg: string; fg: string; weight?: Weight }) {
   return (
     <View style={[s.pill, { backgroundColor: bg }]}>
-      <Text style={[s.pillText, { color: fg }]}>{text}</Text>
+      <Text style={[s.pillText, { color: fg, fontWeight: weight }]}>{text}</Text>
     </View>
   );
 }
+
+type Weight = '500' | '600' | '800' | '900';
+/**
+ * Graisse du texte selon le danger de la mer, avec les seuils du moteur de sécurité (safety.ts)
+ * pour l'activité choisie : normal → calme, gras → modéré, très gras → élevé ou plus.
+ */
+const DANGER_WEIGHT: Weight[] = ['500', '800', '900', '900'];
+const bandLevel = (v: number | null | undefined, b: { moderate: number; high: number; veryHigh: number }) =>
+  v == null ? 0 : v >= b.veryHigh ? 3 : v >= b.high ? 2 : v >= b.moderate ? 1 : 0;
 
 /**
  * Weekly forecast table: one column per time step, one row per variable, horizontally scrollable
@@ -47,6 +57,7 @@ export function ForecastTable({ f, lat, lon, technique, stepH = 3, fromIndex = 0
   selected?: number;
 }) {
   const { t, lang } = useApp();
+  const th = DEFAULT_THRESHOLDS[technique];
   const nowIdx = currentHourIndex(f.hours);
   const cols = useMemo(() => {
     const feedCache = new Map<string, ReturnType<typeof feedingForDay>>();
@@ -79,11 +90,18 @@ export function ForecastTable({ f, lat, lon, technique, stepH = 3, fromIndex = 0
 
   const rows: RowDef[] = [
     { key: 'sky', icon: '🌤️', label: label('row.weather'), groupEnd: true, render: (c) => <Text style={{ fontSize: 22 }}>{weatherIcon(c.h.weatherCode)}</Text> },
-    { key: 'wind', icon: '💨', label: label('row.wind'), unit: 'km/h', render: (c) => <Pill text={n(c.h.windSpeed)} {...windScale(c.h.windSpeed)} /> },
-    { key: 'gust', icon: '🌬️', label: label('row.gusts'), unit: 'km/h', render: (c) => <Pill text={n(c.h.windGusts)} {...windScale(c.h.windGusts)} /> },
+    { key: 'wind', icon: '💨', label: label('row.wind'), unit: 'km/h', render: (c) => <Pill text={n(c.h.windSpeed)} {...windScale(c.h.windSpeed)} weight={DANGER_WEIGHT[bandLevel(c.h.windSpeed, th.wind)]} /> },
+    { key: 'gust', icon: '🌬️', label: label('row.gusts'), unit: 'km/h', render: (c) => <Pill text={n(c.h.windGusts)} {...windScale(c.h.windGusts)} weight={DANGER_WEIGHT[bandLevel(c.h.windGusts, th.gusts)]} /> },
     { key: 'wdir', icon: '🧭', label: t('row.wind_dir'), groupEnd: true, render: (c) => dirCell(c.h.windDirection, C.turquoise), a11y: (c) => compass(c.h.windDirection, lang) },
-    { key: 'wave', icon: '🌊', label: label('row.waves'), unit: 'm', render: (c) => <Pill text={n(c.h.waveHeight, 1)} {...waveScale(c.h.waveHeight)} /> },
-    { key: 'per', icon: '⏱️', label: label('row.period'), unit: 's', render: (c) => <Text style={s.val}>{n(c.h.wavePeriod)}</Text> },
+    { key: 'wave', icon: '🌊', label: label('row.waves'), unit: 'm', render: (c) => <Pill text={n(c.h.waveHeight, 1)} {...waveScale(c.h.waveHeight)} weight={DANGER_WEIGHT[bandLevel(c.h.waveHeight, th.waveHeight)]} /> },
+    {
+      key: 'per', icon: '⏱️', label: label('row.period'), unit: 's',
+      // Danger de la période = puissance de la houle (hauteur × période), comme le moteur de sécurité ; houle longue ≥ seuil → au moins gras.
+      render: (c) => {
+        const lvl = Math.max(bandLevel(swellPower(c.h.waveHeight, c.h.wavePeriod), th.swellPower), c.h.wavePeriod != null && c.h.wavePeriod >= th.longSwellPeriod ? 1 : 0);
+        return <Pill text={n(c.h.wavePeriod)} {...periodScale(c.h.wavePeriod)} weight={DANGER_WEIGHT[lvl]} />;
+      },
+    },
     { key: 'sdir', icon: '↗️', label: t('row.wave_dir'), groupEnd: true, render: (c) => dirCell(c.h.swellDirection ?? c.h.waveDirection, C.ocean), a11y: (c) => compass(c.h.swellDirection ?? c.h.waveDirection, lang) },
     { key: 'water', icon: '💧', label: label('row.water'), unit: '°C', render: (c) => <Text style={[s.val, { color: C.ocean }]}>{n(c.h.seaTemp)}°</Text> },
     { key: 'air', icon: '🌡️', label: label('row.air'), unit: '°C', groupEnd: true, render: (c) => <Text style={[s.val, { color: C.airTemp }]}>{n(c.h.airTemp)}°</Text> },
@@ -166,6 +184,8 @@ export function ForecastTable({ f, lat, lon, technique, stepH = 3, fromIndex = 0
           </View>
         ))}
       </View>
+      {/* Glisser dans le tableau fait défiler les heures, sans changer d'onglet. */}
+      <GestureIsland style={{ flex: 1 }}>
       <ScrollView horizontal showsHorizontalScrollIndicator={Platform.OS === 'web'} snapToInterval={COL} decelerationRate="fast">
         <View>
           {/* day pills */}
@@ -208,6 +228,7 @@ export function ForecastTable({ f, lat, lon, technique, stepH = 3, fromIndex = 0
           ))}
         </View>
       </ScrollView>
+      </GestureIsland>
     </View>
   );
 }
@@ -251,12 +272,13 @@ const s = StyleSheet.create({
   hourText: { fontSize: 14, fontWeight: '900', color: C.deep },
   nowText: { fontSize: 9, fontWeight: '800', color: C.ocean },
   cell: { width: COL, height: ROW, alignItems: 'center', justifyContent: 'center' },
-  val: { fontSize: 14, fontWeight: '800', color: C.text },
-  small: { fontSize: 11, fontWeight: '800', color: C.text },
+  // Valeurs sans lien direct avec le danger (eau, air, marée…) : texte normal.
+  val: { fontSize: 14, fontWeight: '500', color: C.text },
+  small: { fontSize: 11, fontWeight: '500', color: C.text },
   selCell: { backgroundColor: SEL_BG },
   empty: { color: C.emptyDot, fontSize: 16 },
   pill: { minWidth: 38, height: 26, paddingHorizontal: 6, borderRadius: 13, alignItems: 'center', justifyContent: 'center' },
-  pillText: { fontSize: 13, fontWeight: '800' },
+  pillText: { fontSize: 13 },
   dirText: { fontSize: 9, fontWeight: '700', color: C.muted, marginTop: 1 },
   riskPill: { width: 30, height: 20, borderRadius: 10, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
   riskDot: { width: 10, height: 10, borderRadius: 5 },

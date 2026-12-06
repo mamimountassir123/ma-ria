@@ -2,15 +2,15 @@ import React, { useMemo, useState } from 'react';
 import { Image, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import {
-  apneaConditions, apneaSource, apneaText, baseLang, compass, CONDITION_EXPLAINERS, fmt, SPECIES, weatherLabel,
+  APNEA_GUIDE_SOURCES, apneaConditions, apneaText, baseLang, compass, CONDITION_EXPLAINERS, fmt, SPECIES, weatherLabel,
   type ApneaMode, type Difficulty, type GuidePoint, type HourlyPoint, type RowStatus,
 } from '@bhar/core';
-import { Badge, Card, Chip, ChipRow, H2, LIGHT, MoreInfo, Muted, riskLight, Row, SafetyLight, Txt } from '@/components/ui';
+import { Badge, Card, Chip, ChipRow, H2, LIGHT, MoreInfo, Muted, riskLight, Row, SafetyLight, SourcesLink, Txt } from '@/components/ui';
 import { useApp } from '@/lib/app-context';
 import { speciesImage } from '@/lib/speciesImages';
 import { C, R, S } from '@/lib/theme';
 
-/** Difficulté sur 5 (repère Lmaria). */
+/** Difficulté sur 5 (repère MOUJA). */
 export function DifficultyDots({ level }: { level: Difficulty }) {
   const { t } = useApp();
   return (
@@ -30,36 +30,21 @@ export function PointList({ points, warn }: { points: GuidePoint[]; warn?: boole
       {points.map((p, k) => (
         <View key={k} style={[s.point, warn && { backgroundColor: C.warmBg }]}>
           <Txt>{warn ? '⚠️ ' : '• '}{apneaText(p.text, lang)}</Txt>
-          <Basis basis={p.basis} sources={p.sources} />
         </View>
       ))}
     </View>
   );
 }
 
-export function Basis({ basis, sources }: { basis: GuidePoint['basis']; sources: string[] }) {
+/** Toutes les sources du guide, derrière le petit lien « 📚 Sources » (pas sous chaque point). */
+export function ApneaSourcesLink() {
   const { t } = useApp();
-  const src = sources.map((id) => apneaSource(id)).filter((x) => x !== null);
-  return (
-    <Row style={{ gap: 6, marginTop: 4, alignItems: 'center' }}>
-      <Badge label={basis === 'documented' ? `📚 ${t('apg.documented')}` : `💡 ${t('apg.general')}`} fg={basis === 'documented' ? C.deep : C.muted} bg={basis === 'documented' ? C.foam : C.bg} />
-      {src.map((x) => (
-        <Pressable key={x.id} onPress={() => Linking.openURL(x.url).catch(() => {})} accessibilityRole="link" accessibilityLabel={x.title}>
-          <Text style={{ fontSize: 12, color: C.ocean, textDecorationLine: 'underline' }}>
-            {shortSource(x.id)}{x.scope === 'france' ? ` · ${t('apg.france')}` : ''}
-          </Text>
-        </Pressable>
-      ))}
-    </Row>
-  );
+  return <SourcesLink items={APNEA_GUIDE_SOURCES.map((x) => ({ title: x.title, url: x.url, detail: x.scope === 'france' ? t('apg.france') : null }))} />;
 }
-
-/** Nom court d'une source pour le lien : DAN, AIDA, FFESSM, FishBase. */
-const shortSource = (id: string) => (id.startsWith('DAN') ? `DAN ${id.slice(3)}` : id.startsWith('FF') ? `FFESSM N${id.slice(2)}` : id.startsWith('FB_') ? 'FishBase' : id);
 
 const STATUS_LIGHT: Record<RowStatus, keyof typeof LIGHT> = { ok: 'green', caution: 'yellow', danger: 'red', unavailable: 'grey', info: 'grey' };
 
-/** Conditions du moment, branchées sur les prévisions Lmaria ; le niveau vient de safety.ts. */
+/** Conditions du moment, branchées sur les prévisions MOUJA ; le niveau vient de safety.ts. */
 export function ApneaConditionsCard({ hours, index }: { hours: HourlyPoint[]; index: number }) {
   const { t, lang, place } = useApp();
   const [mode, setMode] = useState<ApneaMode>('spearfishing');
@@ -103,7 +88,6 @@ export function ApneaConditionsCard({ hours, index }: { hours: HourlyPoint[]; in
           {CONDITION_EXPLAINERS.map((x) => (
             <View key={x.param} style={{ marginBottom: S.sm }}>
               <Txt>{x.icon} {apneaText(x.text, lang)}</Txt>
-              <Basis basis={x.basis} sources={x.sources} />
             </View>
           ))}
         </MoreInfo>

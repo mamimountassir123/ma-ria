@@ -7,7 +7,7 @@ import {
   type Classified, type EquipmentItem, type EquipmentSlot, type FishingLocation, type GuideTechnique, type Recommendation,
   type Seabed, type Species,
 } from '@bhar/core';
-import { Badge, Button, Card, Chip, ChipRow, ErrorBox, Gap, H2, LIGHT, Loading, Muted, riskLight, Row, Screen, Txt } from '@/components/ui';
+import { Badge, Button, Card, Chip, ChipRow, ErrorBox, Gap, H2, LIGHT, Loading, Muted, riskLight, Row, Screen, SourcesLink, Txt } from '@/components/ui';
 import { RigDiagram } from '@/components/RigDiagram';
 import { useApp } from '@/lib/app-context';
 import { useForecast } from '@/lib/marine';
@@ -336,15 +336,11 @@ function Result({ rec, sp, name }: { rec: Recommendation; sp: Species; name: str
         {rec.alternatives.length ? <Muted style={{ marginTop: 4 }}>{t('sg.r.alternatives')} : {rec.alternatives.map((id) => rigById(id)?.name[L] ?? id).join(' · ')}</Muted> : null}
         <Gap h={S.sm} />
         <Muted style={{ fontSize: 12 }}>{t('sg.disclaimer')}</Muted>
-        {allSources.size ? <Txt style={{ fontWeight: '800', marginTop: S.sm }}>{t('sg.sources')}</Txt> : null}
-        {[...allSources].map((id) => {
+        {/* Sources : petit lien vers la page des sources (pas affichées ici) */}
+        <SourcesLink items={[...allSources].flatMap((id) => {
           const x = srcInfo(id);
-          return x ? (
-            <Pressable key={id} onPress={() => { Linking.openURL(x.url).catch(() => {}); }} accessibilityRole="link">
-              <Muted style={{ fontSize: 11 }}>↗ [{id}] {x.title}{'geography' in x ? ` · ${geoLabel(String(x.geography), t)}` : ''} ({x.accessed})</Muted>
-            </Pressable>
-          ) : null;
-        })}
+          return x ? [{ title: x.title, url: x.url, detail: `${'geography' in x ? geoLabel(String(x.geography), t) + ' · ' : ''}${x.accessed}` }] : [];
+        })} />
       </Card>
     </>
   );
@@ -358,7 +354,6 @@ function Note({ item }: { item: EquipmentItem }) {
   return (
     <View style={{ marginTop: 4 }}>
       <Txt>• {item.text[baseLang(lang)]}</Txt>
-      <Muted style={{ fontSize: 11 }}>[{item.sources.join(', ')}]</Muted>
     </View>
   );
 }
@@ -372,7 +367,7 @@ function EquipLine({ slot, items }: { slot: EquipmentSlot; items: EquipmentItem[
       {items.length ? items.map((it, k) => (
         <View key={k} style={{ marginTop: 2 }}>
           <Txt>{it.text[L]}</Txt>
-          <Muted style={{ fontSize: 11 }}>{it.origin === 'species' ? t('sg.origin.species') : t('sg.origin.technique')} · {it.verification === 'verified' ? t('species.verified') : t('rigs.to_validate')} · [{it.sources.join(', ')}]</Muted>
+          <Muted style={{ fontSize: 11 }}>{it.origin === 'species' ? t('sg.origin.species') : t('sg.origin.technique')} · {it.verification === 'verified' ? t('species.verified') : t('rigs.to_validate')}</Muted>
         </View>
       )) : <Muted>{t('sg.r.not_documented')}</Muted>}
     </View>

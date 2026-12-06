@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { Platform, View } from 'react-native';
 import { Stack, router } from 'expo-router';
 import * as Notifications from 'expo-notifications';
@@ -9,13 +9,17 @@ import { AppProvider, useApp } from '@/lib/app-context';
 import { registerForPush, evaluateRulesLocally } from '@/lib/notifications';
 import { notificationHref } from '@/lib/notifRoute';
 import { FloatingNav } from '@/components/FloatingNav';
+import { SplashView } from '@/components/LogoLoader';
 import { C, IS_DARK } from '@/lib/theme';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
 function Root() {
   const { ready, rtl, t, session, backend, lang } = useApp();
-  useEffect(() => { if (ready) SplashScreen.hideAsync().catch(() => {}); }, [ready]);
+  const [splashDone, setSplashDone] = useState(false);
+  const endSplash = useCallback(() => setSplashDone(true), []);
+  // L'écran natif laisse tout de suite la place à la page de démarrage animée (même fond, même logo).
+  useEffect(() => { SplashScreen.hideAsync().catch(() => {}); }, []);
   useEffect(() => {
     if (!session) return;
     registerForPush(backend).catch(() => {});
@@ -33,13 +37,22 @@ function Root() {
     Notifications.getLastNotificationResponseAsync().then((r) => { if (r) open(r.notification.request.content.data as Record<string, unknown>); }).catch(() => {});
     return () => sub.remove();
   }, []);
-  if (!ready) return <View style={{ flex: 1, backgroundColor: C.deepBg }} />;
+  return (
+    <View style={{ flex: 1, backgroundColor: ready ? C.bg : '#06325A' }}>
+      {ready ? <App rtl={rtl} t={t} /> : null}
+      {/* Page de démarrage animée par-dessus, jusqu'à ce que l'app soit prête. */}
+      {!splashDone ? <SplashView ready={ready} onDone={endSplash} /> : null}
+    </View>
+  );
+}
+
+function App({ rtl, t }: { rtl: boolean; t: ReturnType<typeof useApp>['t'] }) {
   return (
     // `direction` flips every flex row instantly (Android, iOS, Web) — full RTL without app restart
     <View style={{ flex: 1, direction: rtl ? 'rtl' : 'ltr' }}>
       <StatusBar style={IS_DARK ? 'light' : 'dark'} />
       <Stack screenOptions={{ headerTintColor: C.deep, headerStyle: { backgroundColor: C.card }, headerTitleStyle: { fontWeight: '700' }, contentStyle: { backgroundColor: C.bg } }}>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false, title: 'Lmaria' }} />
+        <Stack.Screen name="(tabs)" options={{ headerShown: false, title: 'MOUJA' }} />
         <Stack.Screen name="auth" options={{ title: t('auth.sign_in') }} />
         <Stack.Screen name="species/index" options={{ title: t('fish.species_db') }} />
         <Stack.Screen name="species/[id]" options={{ title: t('fish.species_db') }} />
@@ -60,6 +73,7 @@ function Root() {
         <Stack.Screen name="user/search" options={{ title: t('usersearch.title') }} />
         <Stack.Screen name="user/[id]" options={{ title: t('profile.title') }} />
         <Stack.Screen name="week" options={{ title: t('week.title') }} />
+        <Stack.Screen name="sources" options={{ title: t('common.sources') }} />
         <Stack.Screen name="messages/index" options={{ title: t('community.messages') }} />
         <Stack.Screen name="messages/[id]" options={{ title: t('community.messages') }} />
         <Stack.Screen name="settings" options={{ title: t('profile.privacy') }} />

@@ -6,15 +6,15 @@ import {
   RIG_RULES, RIG_SOURCES, speciesPhoto, type FishingProfile,
   type Band, type CoastCalendar, type MonthMark, type RuleWhen, type Species, type SourcedText, type VerifiedField,
 } from '@bhar/core';
-import { Badge, Button, Card, H2, Loading, MoreInfo, Muted, Row, Screen, Txt } from '@/components/ui';
+import { Badge, Button, Card, H2, Loading, MoreInfo, Muted, Row, Screen, SourcesLink, Txt } from '@/components/ui';
 import { useApp } from '@/lib/app-context';
 import { speciesImage } from '@/lib/speciesImages';
 import { RigsSection } from '@/components/Rigs';
 import { C, R, S } from '@/lib/theme';
 
 /**
- * Fiche espèce = petit manuel de pêche marocain (A identification · B habitat · C conditions ·
- * D alimentation et appâts · E montage et matériel · F calendrier · réglementation repliable).
+ * Fiche espèce = petit manuel de pêche marocain. Information d'abord (A identification · B habitat ·
+ * F calendrier · réglementation repliable), conseils ensuite (C conditions · D appâts · E montage et matériel).
  * Tout vient de species.ts (noms, réglementation vérifiée) et de fishing_profiles (faits sourcés).
  * Une rubrique sans source affiche « Information non vérifiée pour cette région ».
  */
@@ -38,12 +38,13 @@ export default function SpeciesDetail() {
   /** Liste de faits sourcés ; vide → « non vérifié pour cette région ». Fonction pure (pas un composant). */
   const facts = (items: SourcedText[], fallback?: VerifiedField<{ fr: string; ar: string }>) => {
     if (!items.length && fallback?.value) {
-      return <Fact text={fallback.value[L]} meta={`${fallback.sources.map((x) => x.title).join(' · ')} · ${t('sp.to_verify')}`} />;
+      return <Fact text={fallback.value[L]} meta={t('sp.to_verify')} />;
     }
     if (!items.length) return <Muted style={s2.grey}>{t('sp.unverified_region')}</Muted>;
     return <>{items.map((x, k) => <Fact key={k} text={x.value[L]} meta={meta(x)} />)}</>;
   };
-  const meta = (x: SourcedText) => `[${x.sources.join(', ')}] · ${t('sp.geo.' + x.geography)} · ${t('sg.conf.' + x.confidence)} · ${x.verification === 'verified' ? t('species.verified') : t('sp.to_verify')}`;
+  // Sources : seulement sur la page « 📚 Sources » (lien en bas). Ici, juste le statut de vérification.
+  const meta = (x: SourcedText) => (x.verification === 'verified' ? '' : t('sp.to_verify'));
 
   const techniques = p.techniques.map((x) => x.technique);
 
@@ -69,7 +70,7 @@ export default function SpeciesDetail() {
         {s.darija.length ? s.darija.map((d) => (
           <View key={d.name} style={s2.chipLine}>
             <Txt style={{ fontWeight: '800' }}>{d.name}{d.arabic ? ` — ${d.arabic}` : ''}{d.region ? ` (${d.region})` : ''}</Txt>
-            <Muted style={{ fontSize: 11 }}>{t('species.unverified')} · {d.sources.map((x) => x.title).join(' · ')}{d.note ? ` · ${d.note}` : ''}</Muted>
+            <Muted style={{ fontSize: 11 }}>{t('species.unverified')}{d.note ? ` · ${d.note}` : ''}</Muted>
           </View>
         )) : <Muted style={s2.grey}>{t('sp.unverified_region')}</Muted>}
         {p.localNames.length ? (
@@ -88,72 +89,6 @@ export default function SpeciesDetail() {
         <Sub title={t('sp.seabed')} />{facts(p.seabed)}
         <Sub title={t('sp.depth')} />{facts(p.depth)}
         <Sub title={t('sp.behavior')} />{facts([...p.behavior, ...p.seasonNotes])}
-      </Card>
-
-      {/* C. Conditions idéales de pêche */}
-      <Card>
-        <H2>🌤️ {t('sp.c_title')}</H2>
-        <Muted style={{ marginTop: 2 }}>{t('sp.c_intro')}</Muted>
-        {techniques.length ? techniques.map((tech) => {
-          const g = conditionGuide(tech);
-          return (
-            <View key={tech} style={s2.block}>
-              <Txt style={{ fontWeight: '900', color: C.deep }}>{t('sg.tech.' + tech)} · {t('sg.loc.' + g.location)}</Txt>
-              <BandRow label={`🌊 ${t('sp.c_waves')}`} band={g.waves} unit="m" />
-              <BandRow label={`💨 ${t('sp.c_wind')}`} band={g.wind} unit="km/h" />
-              <BandRow label={`🌀 ${t('sp.c_current')}`} band={g.current} unit="km/h" />
-              <Muted style={{ fontSize: 11, marginTop: 2 }}>{t('sp.c_band_note')}</Muted>
-              {g.notes.length ? (
-                <MoreInfo label={t('sp.c_rules')}>
-                  {g.notes.map((n, k) => <Fact key={k} text={`${whenLabel(n.when, t)} : ${n.text[L]}`} meta={`[${n.sources.join(', ')}] · ${t('sp.to_verify')}`} />)}
-                </MoreInfo>
-              ) : null}
-            </View>
-          );
-        }) : <Muted style={s2.grey}>{t('sp.c_no_tech')}</Muted>}
-        <Muted style={{ fontSize: 12, marginTop: S.sm }}>{t('sp.c_other')} {t('sg.benchmark_note')}</Muted>
-        <View style={{ marginTop: S.sm }}><Button label={`🧠 ${t('sp.c_open_guide')}`} onPress={() => router.push(`/smart-guide?species=${s.id}`)} /></View>
-      </Card>
-
-      {/* D. Alimentation et appâts */}
-      <Card>
-        <H2>🦐 {t('sp.d_title')}</H2>
-        <Sub title={t('sp.d_diet')} />{facts(p.diet, s.feeding)}
-        <Sub title={t('sp.d_baits')} />{facts(p.baits)}
-        <Sub title={t('sp.d_lures')} />{facts(p.lures)}
-        <Muted style={{ fontSize: 12, marginTop: S.sm }}>{t('sp.d_note')}</Muted>
-      </Card>
-
-      {/* E. Montage et matériel */}
-      <Card>
-        <H2>🎣 {t('sp.e_title')}</H2>
-        <Sub title={t('sp.e_techniques')} />
-        {techniques.length ? (
-          <Row style={{ gap: 6, flexWrap: 'wrap', marginTop: 4 }}>
-            {p.techniques.map((x) => <Badge key={x.technique} label={`${t('sg.tech.' + x.technique)} [${x.sources.join(', ')}]`} fg={C.ocean} bg={C.foam} />)}
-          </Row>
-        ) : <Muted style={s2.grey}>{t('sp.unverified_region')}</Muted>}
-        {techniques.length ? (
-          <>
-            <Sub title={t('sp.e_rigs')} />
-            {techniques.map((tech) => {
-              const base = RIG_RULES.filter((r) => r.technique === tech && Object.keys(r.when).length === 0)[0];
-              const rig = base ? rigById(base.rig) : null;
-              const own = p.rigs.find((r) => r.technique === tech);
-              const shown = own ? rigById(own.rig) : rig;
-              return (
-                <View key={tech} style={{ marginTop: 2 }}>
-                  <Txt>• {t('sg.tech.' + tech)} : {shown ? shown.name[L] : t('sg.r.not_documented')}</Txt>
-                  {shown && !own ? <Muted style={{ fontSize: 11 }}>{t('sp.e_general')} · [{(base?.sources ?? []).join(', ')}]</Muted> : null}
-                </View>
-              );
-            })}
-          </>
-        ) : null}
-        <Sub title={t('sp.e_notes')} />{facts([...p.techniqueNotes, ...p.rigNotes])}
-        {p.gear.length ? (<><Sub title={t('sp.e_gear')} />{facts(p.gear)}</>) : <Muted style={{ fontSize: 12, marginTop: S.sm }}>{t('sp.e_gear_none')}</Muted>}
-        {p.presentation.length ? (<><Sub title={t('sg.r.presentation')} />{facts(p.presentation)}</>) : null}
-        <RigsSection guides={guidesForSpeciesTechniques(s.techniques)} note={t('rigs.species_note')} />
       </Card>
 
       {/* F. Calendrier */}
@@ -183,19 +118,82 @@ export default function SpeciesDetail() {
         </MoreInfo>
       </Card>
 
-      {/* Sources */}
+      {/* Conseils ensuite (préférence du propriétaire : l’information d’abord) */}
+      {/* C. Conditions idéales de pêche */}
       <Card>
-        <H2>📚 {t('sp.sources')}</H2>
-        {[...usedSources].sort((a, b) => a[0].localeCompare(b[0]) || Number(a.slice(1)) - Number(b.slice(1))).map((sid) => {
-          const x = resolveSource(sid);
-          return x ? (
-            <Pressable key={sid} onPress={() => { Linking.openURL(x.url).catch(() => {}); }} accessibilityRole="link" style={{ marginTop: 4 }}>
-              <Muted style={{ fontSize: 12 }}>↗ [{sid}] {x.title}{x.publisher ? ` — ${x.publisher}` : ''}{x.published ? ` (${x.published})` : ''}{x.geo ? ` · ${/^s[pg]\./.test(x.geo) ? t(x.geo) : x.geo}` : ''} · {x.accessed}</Muted>
-            </Pressable>
-          ) : null;
-        })}
-        <Button kind="ghost" label="FishBase ↗" onPress={() => { Linking.openURL(s.fishbaseUrl).catch(() => {}); }} />
+        <H2>🌤️ {t('sp.c_title')}</H2>
+        <Muted style={{ marginTop: 2 }}>{t('sp.c_intro')}</Muted>
+        {techniques.length ? techniques.map((tech) => {
+          const g = conditionGuide(tech);
+          return (
+            <View key={tech} style={s2.block}>
+              <Txt style={{ fontWeight: '900', color: C.deep }}>{t('sg.tech.' + tech)} · {t('sg.loc.' + g.location)}</Txt>
+              <BandRow label={`🌊 ${t('sp.c_waves')}`} band={g.waves} unit="m" />
+              <BandRow label={`💨 ${t('sp.c_wind')}`} band={g.wind} unit="km/h" />
+              <BandRow label={`🌀 ${t('sp.c_current')}`} band={g.current} unit="km/h" />
+              <Muted style={{ fontSize: 11, marginTop: 2 }}>{t('sp.c_band_note')}</Muted>
+              {g.notes.length ? (
+                <MoreInfo label={t('sp.c_rules')}>
+                  {g.notes.map((n, k) => <Fact key={k} text={`${whenLabel(n.when, t)} : ${n.text[L]}`} meta={t('sp.to_verify')} />)}
+                </MoreInfo>
+              ) : null}
+            </View>
+          );
+        }) : <Muted style={s2.grey}>{t('sp.c_no_tech')}</Muted>}
+        <Muted style={{ fontSize: 12, marginTop: S.sm }}>{t('sp.c_other')} {t('sg.benchmark_note')}</Muted>
+        <View style={{ marginTop: S.sm }}><Button label={`🧠 ${t('sp.c_open_guide')}`} onPress={() => router.push(`/smart-guide?species=${s.id}`)} /></View>
       </Card>
+
+      {/* D. Alimentation et appâts */}
+      <Card>
+        <H2>🦐 {t('sp.d_title')}</H2>
+        <Sub title={t('sp.d_diet')} />{facts(p.diet, s.feeding)}
+        <Sub title={t('sp.d_baits')} />{facts(p.baits)}
+        <Sub title={t('sp.d_lures')} />{facts(p.lures)}
+        <Muted style={{ fontSize: 12, marginTop: S.sm }}>{t('sp.d_note')}</Muted>
+      </Card>
+
+      {/* E. Montage et matériel */}
+      <Card>
+        <H2>🎣 {t('sp.e_title')}</H2>
+        <Sub title={t('sp.e_techniques')} />
+        {techniques.length ? (
+          <Row style={{ gap: 6, flexWrap: 'wrap', marginTop: 4 }}>
+            {p.techniques.map((x) => <Badge key={x.technique} label={t('sg.tech.' + x.technique)} fg={C.ocean} bg={C.foam} />)}
+          </Row>
+        ) : <Muted style={s2.grey}>{t('sp.unverified_region')}</Muted>}
+        {techniques.length ? (
+          <>
+            <Sub title={t('sp.e_rigs')} />
+            {techniques.map((tech) => {
+              const base = RIG_RULES.filter((r) => r.technique === tech && Object.keys(r.when).length === 0)[0];
+              const rig = base ? rigById(base.rig) : null;
+              const own = p.rigs.find((r) => r.technique === tech);
+              const shown = own ? rigById(own.rig) : rig;
+              return (
+                <View key={tech} style={{ marginTop: 2 }}>
+                  <Txt>• {t('sg.tech.' + tech)} : {shown ? shown.name[L] : t('sg.r.not_documented')}</Txt>
+                  {shown && !own ? <Muted style={{ fontSize: 11 }}>{t('sp.e_general')}</Muted> : null}
+                </View>
+              );
+            })}
+          </>
+        ) : null}
+        <Sub title={t('sp.e_notes')} />{facts([...p.techniqueNotes, ...p.rigNotes])}
+        {p.gear.length ? (<><Sub title={t('sp.e_gear')} />{facts(p.gear)}</>) : <Muted style={{ fontSize: 12, marginTop: S.sm }}>{t('sp.e_gear_none')}</Muted>}
+        {p.presentation.length ? (<><Sub title={t('sg.r.presentation')} />{facts(p.presentation)}</>) : null}
+        <RigsSection guides={guidesForSpeciesTechniques(s.techniques)} note={t('rigs.species_note')} />
+      </Card>
+
+      {/* Sources : petit lien vers la page des sources (pas affichées sur la fiche) */}
+      <SourcesLink items={[
+        ...[...usedSources].sort((a, b) => a[0].localeCompare(b[0]) || Number(a.slice(1)) - Number(b.slice(1))).flatMap((sid) => {
+          const x = resolveSource(sid);
+          return x ? [{ title: x.title, url: x.url, detail: [x.publisher, x.published, x.geo ? (/^s[pg]./.test(x.geo) ? t(x.geo) : x.geo) : null, x.accessed].filter(Boolean).join(' · ') }] : [];
+        }),
+        ...s.darija.flatMap((d) => d.sources.map((x) => ({ title: x.title, url: x.url, detail: `${t('species.darija')} · ${x.accessed}` }))),
+        { title: 'FishBase', url: s.fishbaseUrl },
+      ]} />
     </Screen>
   );
 }
@@ -268,7 +266,7 @@ function CoastCal({ coast, cal }: { coast: 'atlantic' | 'mediterranean'; cal: Co
             {l ? (
               <View style={{ marginStart: 100 }}>
                 {l.note ? <Txt style={{ fontSize: 12 }}>{l.note[L]}</Txt> : null}
-                <Muted style={{ fontSize: 10 }}>[{l.sources.join(', ')}] · {t('sp.geo.' + l.geography)} · {t('sg.conf.' + l.confidence)}{l.indicative ? ` · ${t('sp.f_indicative')}` : ''}</Muted>
+                <Muted style={{ fontSize: 10 }}>{t('sp.geo.' + l.geography)} · {t('sg.conf.' + l.confidence)}{l.indicative ? ` · ${t('sp.f_indicative')}` : ''}</Muted>
               </View>
             ) : null}
           </View>
@@ -288,7 +286,7 @@ const Sub = ({ title }: { title: string }) => <Txt style={{ fontWeight: '900', c
 const Fact = ({ text, meta }: { text: string; meta: string }) => (
   <View style={s2.fact}>
     <Txt>{text}</Txt>
-    <Muted style={{ fontSize: 11 }}>{meta}</Muted>
+    {meta ? <Muted style={{ fontSize: 11 }}>{meta}</Muted> : null}
   </View>
 );
 function Verified<T>({ label, f, render }: { label: string; f: VerifiedField<T>; render: (v: never) => string }) {

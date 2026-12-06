@@ -57,7 +57,7 @@ export function PostCard({ post, onChange }: { post: Post; onChange?: () => void
     try { await fn(); if (done) setNotice(done); onChange?.(); } catch { /* ignore */ }
   };
   const share = async () => {
-    const text = `${post.body ?? ''} — Lmaria @${post.username}`;
+    const text = `${post.body ?? ''} — MOUJA @${post.username}`;
     if (Platform.OS === 'web') { await (navigator as Navigator & { share?: (d: { text: string }) => Promise<void> }).share?.({ text }).catch(() => {}); }
     else await Share.share({ message: text });
   };

@@ -3,7 +3,7 @@ import { ClarityCard } from '@/components/Clarity';
 import { Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { assessDiving, baseLang, compass, currentHourIndex, diveDays, DIVE_KINDS, publicPlacesNear, fmt, formatHM, formatLocalDate, getSunTimes, localDayStart } from '@bhar/core';
-import { AdviceBox, Button, Card, ErrorBox, H2, LIGHT, Loading, MoreInfo, Muted, riskLight, Row, SafetyLight, Screen, Section, SourceNote, Txt, ValueTile } from '@/components/ui';
+import { Reminders, Button, Card, ErrorBox, H2, LIGHT, Loading, MoreInfo, Muted, riskLight, Row, SafetyLight, Screen, Section, SourceNote, Txt, ValueTile } from '@/components/ui';
 import { PlacePicker } from '@/components/PlacePicker';
 import { PublicPlaceCard, PublicPlacesNote } from '@/components/PublicPlaces';
 import { useApp } from '@/lib/app-context';
@@ -44,7 +44,12 @@ export default function Diving() {
         </SafetyLight>
       </View>
 
-      {/* 2. Conditions now */}
+      {/* 2. Water clarity first (owner's priority): computed estimate (never metres) + divers' observations, separately */}
+      <Section title={`👁 ${t('m.visibility')}`}>
+        <ClarityCard hours={data.hours} region={place.region} />
+      </Section>
+
+      {/* 3. Conditions now */}
       <Row style={{ marginHorizontal: -4, alignItems: 'stretch' }}>
         <ValueTile icon="🌡️" label={t('short.water')} value={fmt(h.seaTemp, '°C', lang)} sub={d.wetsuitHintMm ? t('dive.wetsuit', { mm: d.wetsuitHintMm }) : undefined} />
         <ValueTile icon="🌊" label={t('m.swell')} value={fmt(h.swellHeight ?? h.waveHeight, 'm', lang)} sub={`${compass(h.swellDirection, lang)} · ${h.swellPeriod != null ? h.swellPeriod.toFixed(0) + ' s' : '—'}`} />
@@ -68,11 +73,6 @@ export default function Diving() {
         </Card>
       ) : null}
 
-      {/* 5. Water clarity: computed estimate (never metres) + divers' observations, separately */}
-      <Section title={`👁 ${t('m.visibility')}`}>
-        <ClarityCard hours={data.hours} region={place.region} />
-      </Section>
-
       {/* 6. Dive clubs and dive sites nearby (OpenStreetMap) */}
       <Section title={'🐠 ' + t('dive.nearby')}>
         {nearDive.length ? nearDive.map((p) => <PublicPlaceCard key={p.id} p={p} />) : <Muted>{t('dive.nearby_none')}</Muted>}
@@ -88,14 +88,9 @@ export default function Diving() {
         <Button kind="secondary" icon="👥" label={t('dive.groups')} onPress={() => router.push('/community')} />
       </Section>
 
-      <AdviceBox title={t('dive.safety_title')}>
-        <Txt style={{ fontWeight: '800' }}>👥 {t('leisure.never_alone')}</Txt>
-        <Txt>{t('leisure.apnea_safety')}</Txt>
-        <Txt>{t('dive.spearfishing_reg')}</Txt>
-      </AdviceBox>
-
       <Muted>{t('dive.limits')} {t('risk.computed_note')}</Muted>
       <SourceNote provenance={data.provenance} />
+      <Reminders lines={[t('leisure.never_alone'), t('leisure.apnea_safety'), t('dive.spearfishing_reg')]} />
     </Screen>
   );
 }

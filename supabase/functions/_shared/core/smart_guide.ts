@@ -18,7 +18,7 @@ import { profileFor, type FishingProfile, type SpeciesGear, type SourcedText } f
  *  1. Sécurité (safety.ts, seuils inchangés) : risque élevé → « non recommandé », aucun montage.
  *     Roches exposées + vagues au-delà du repère « modéré » de la pêche aux roches → non recommandé.
  *  2. Conditions de l'heure choisie (heure réelle de la prévision, jamais interpolée) classées
- *     calme / modérée / forte avec les seuils de sécurité de l'activité (« repère Lmaria »).
+ *     calme / modérée / forte avec les seuils de sécurité de l'activité (« repère MOUJA »).
  *  3. Vent par rapport à la côte : seulement si l'orientation du rivage est connue.
  *  4. Montage : règle sourcée la plus spécifique ; préférence aux montages documentés pour l'espèce.
  *  5. Matériel : d'abord ce que les sources disent pour l'espèce, sinon les repères de la technique.
@@ -42,7 +42,7 @@ export interface SmartGuideInput {
 export interface Classified {
   value: number | null;
   cls: ConditionClass;
-  /** Repère Lmaria utilisé (seuils de sécurité de l'activité), pour l'affichage. */
+  /** Repère MOUJA utilisé (seuils de sécurité de l'activité), pour l'affichage. */
   band: Band | null;
 }
 
@@ -365,7 +365,7 @@ export function rigById(id: RigId): GuideRig | null {
 }
 
 /**
- * Section « Conditions idéales de pêche » d'une fiche espèce, pour une technique : repères Lmaria
+ * Section « Conditions idéales de pêche » d'une fiche espèce, pour une technique : repères MOUJA
  * (seuils de sécurité existants de l'activité correspondante) + ce que les sources disent du
  * changement de montage selon la mer. Aucun seuil universel : tout dépend de la technique et du lieu.
  */

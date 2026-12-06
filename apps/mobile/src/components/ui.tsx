@@ -3,11 +3,16 @@ import {
   ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View,
   type StyleProp, type TextInputProps, type TextStyle, type ViewStyle,
 } from 'react-native';
+import { router } from 'expo-router';
+import { setPendingSources, type SourceItem } from '@/lib/sources';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LANGS, type DataProvenance } from '@bhar/core';
 import { C, MAX_W, R, S } from '@/lib/theme';
 import { useApp } from '@/lib/app-context';
 import { NAV_SPACE } from '@/components/FloatingNav';
+import { GestureIsland } from '@/components/GestureIsland';
+import { LogoLoader } from '@/components/LogoLoader';
+import { PageScrollLock } from '@/lib/swipeLock';
 
 export function DemoBanner() {
   const { backend, t } = useApp();
@@ -29,6 +34,8 @@ export function Screen({ children, refreshing, onRefresh, scroll = true, title, 
       {right}
     </View>
   ) : null;
+  // Doigt posé sur une carte → la page arrête de défiler (la carte garde le geste).
+  const [pageLocked, setPageLocked] = React.useState(false);
   if (!scroll) {
     return (
       <View style={[st.screen, { paddingTop: insets.top }]}>
@@ -41,13 +48,18 @@ export function Screen({ children, refreshing, onRefresh, scroll = true, title, 
   return (
     <View style={[st.screen, { paddingTop: insets.top }]}>
       <DemoBanner />
-      <ScrollView
-        contentContainerStyle={[st.inner, { paddingBottom: NAV_SPACE + Math.max(insets.bottom, 6) + 24 }]}
-        refreshControl={onRefresh ? <RefreshControl refreshing={!!refreshing} onRefresh={onRefresh} /> : undefined}
-        keyboardShouldPersistTaps="handled">
-        {header}
-        {children}
-      </ScrollView>
+      <PageScrollLock.Provider value={setPageLocked}>
+        <ScrollView
+          scrollEnabled={!pageLocked}
+          decelerationRate="normal"
+          scrollEventThrottle={16}
+          contentContainerStyle={[st.inner, { paddingBottom: NAV_SPACE + Math.max(insets.bottom, 6) + 24 }]}
+          refreshControl={onRefresh ? <RefreshControl refreshing={!!refreshing} onRefresh={onRefresh} /> : undefined}
+          keyboardShouldPersistTaps="handled">
+          {header}
+          {children}
+        </ScrollView>
+      </PageScrollLock.Provider>
     </View>
   );
 }
@@ -104,9 +116,11 @@ export function Chip({ label, active, onPress }: { label: string; active?: boole
 
 export function ChipRow({ children }: { children: React.ReactNode }) {
   return (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, flexShrink: 0 }} contentContainerStyle={{ gap: S.sm, paddingVertical: S.xs, alignItems: 'center' }}>
-      {children}
-    </ScrollView>
+    <GestureIsland style={{ flexGrow: 0, flexShrink: 0 }}>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: S.sm, paddingVertical: S.xs, alignItems: 'center' }}>
+        {children}
+      </ScrollView>
+    </GestureIsland>
   );
 }
 
@@ -142,7 +156,7 @@ export function Stat({ label, value, sub }: { label: string; value: string; sub?
 
 export function Loading() {
   const { t } = useApp();
-  return <View style={{ padding: S.xl, alignItems: 'center' }}><ActivityIndicator color={C.ocean} /><Muted>{t('common.loading')}</Muted></View>;
+  return <View style={{ padding: S.xl, alignItems: 'center', gap: S.sm }}><LogoLoader /><Muted>{t('common.loading')}</Muted></View>;
 }
 
 export function ErrorBox({ message, onRetry }: { message: string; onRetry?: () => void }) {
@@ -161,19 +175,25 @@ export function Empty({ text }: { text: string }) {
 }
 
 /** Source, update time and known limits — shown under every dataset. */
+/** Petit lien « 📚 Sources » : les sources ne s'affichent plus sur l'écran, seulement à la demande. */
+export function SourcesLink({ items }: { items: SourceItem[] }) {
+  const { t } = useApp();
+  if (!items.length) return null;
+  return (
+    <Pressable onPress={() => { setPendingSources(items); router.push('/sources'); }} accessibilityRole="link" hitSlop={8}
+      style={({ pressed }) => [{ marginTop: S.sm, alignSelf: 'flex-start' }, pressed && { opacity: 0.6 }]}>
+      <Text style={{ fontSize: 12, color: C.ocean, textDecorationLine: 'underline' }}>📚 {t('common.sources')}</Text>
+    </Pressable>
+  );
+}
+
+/** Données marines : fournisseur, heure de mise à jour et limites, derrière le lien « Sources ». */
 export function SourceNote({ provenance }: { provenance: DataProvenance[] }) {
   const { t } = useApp();
   if (!provenance.length) return null;
-  const at = new Date(provenance[0].fetchedAt);
-  const limits = Array.from(new Set(provenance.flatMap((p) => p.limitations)));
-  return (
-    <View style={{ marginTop: S.sm }}>
-      <Muted style={{ fontSize: 12 }}>
-        {t('common.source')} : {provenance.map((p) => p.sourceName).join(' · ')} — {t('common.updated')} {at.toLocaleString()}
-      </Muted>
-      {limits.map((l) => <Muted key={l} style={{ fontSize: 11 }}>• {t(l)}</Muted>)}
-    </View>
-  );
+  const at = new Date(provenance[0].fetchedAt).toLocaleString();
+  const limits = Array.from(new Set(provenance.flatMap((p) => p.limitations))).map((l) => t(l));
+  return <SourcesLink items={provenance.map((p) => ({ title: p.sourceName, detail: [`${t('common.updated')} ${at}`, ...limits].join(' · ') }))} />;
 }
 
 export function Section({ title, children, right }: { title: string; children: React.ReactNode; right?: React.ReactNode }) {
@@ -267,6 +287,20 @@ export function MoreInfo({ text, children, label }: { text?: string; children?: 
  * Conseils repliés (choix de la propriétaire, 04/12/2026) : l'écran montre d'abord l'information ;
  * les conseils sont en bas, fermés, sur une seule ligne de titre. Ouvrir pour lire.
  */
+/**
+ * Rappels en bas d'écran (choix du propriétaire, 06/12/2026) : pas de bloc de conseils, seulement
+ * quelques petites lignes discrètes, propres au cas affiché. Une ligne vide est ignorée.
+ */
+export function Reminders({ lines }: { lines: (string | null | false | undefined)[] }) {
+  const shown = lines.filter((x): x is string => !!x);
+  if (!shown.length) return null;
+  return (
+    <View style={{ marginTop: S.lg, paddingTop: S.sm, borderTopWidth: 1, borderTopColor: C.border, gap: 4 }} accessibilityRole="summary">
+      {shown.map((x, k) => <Text key={k} style={{ fontSize: 12, lineHeight: 17, color: C.muted }}>💡 {x}</Text>)}
+    </View>
+  );
+}
+
 export function AdviceBox({ title, children }: { title?: string; children: React.ReactNode }) {
   const { t } = useApp();
   const [open, setOpen] = React.useState(false);

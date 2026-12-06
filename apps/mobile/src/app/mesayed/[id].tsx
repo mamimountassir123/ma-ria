@@ -5,7 +5,7 @@ import { baseLang, cityById, directionsUrl, guidesForSpotTechniques, type Clarit
 import { ClarityCard } from '@/components/Clarity';
 import { useForecast } from '@/lib/marine';
 import { RigsSection } from '@/components/Rigs';
-import { AdviceBox, Badge, Button, Card, Empty, ErrorBox, Field, Gap, H2, Loading, Muted, Row, Screen, Txt } from '@/components/ui';
+import { Reminders, Badge, Button, Card, Empty, ErrorBox, Field, Gap, H2, Loading, Muted, Row, Screen, Txt } from '@/components/ui';
 import LeafletView from '@/components/LeafletView';
 import { buildMapHtml } from '@/components/mapHtml';
 import { cityName, confirmAction, speciesName, statusColor } from '@/components/spots';
@@ -94,15 +94,10 @@ export default function SpotDetail() {
         <RigsSection guides={guidesForSpotTechniques(spot.techniques)} note={t('rigs.spot_note')} />
       </Card>
 
-      <AdviceBox>
-        <Txt>{t('spots.safety_note')}</Txt>
-        {spot.techniques.includes('ghtis') ? (
-          <>
-            <Txt style={{ fontWeight: '700' }}>🤿 {t('spots.ghtis_safety')}</Txt>
-            <Button kind="secondary" small label={t('dive.title')} onPress={() => router.push('/diving')} />
-          </>
-        ) : null}
-      </AdviceBox>
+      {spot.techniques.includes('ghtis') ? (
+        <View style={{ marginTop: S.md }}><Button kind="secondary" small icon="🤿" label={t('dive.title')} onPress={() => router.push('/diving')} /></View>
+      ) : null}
+      <Reminders lines={[t('spots.safety_note'), spot.techniques.includes('ghtis') && t('spots.ghtis_safety')]} />
 
       {pos ? (
         <Card>

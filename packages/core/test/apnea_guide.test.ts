@@ -58,7 +58,7 @@ describe('freediving & spearfishing guide — integrity', () => {
     expect(DISCIPLINES.filter((d) => d.expertOnly).map((d) => d.code)).toEqual(['VWT', 'NLT']);
     expect(SPEAR_STYLES.filter((s) => s.expertOnly).map((s) => s.id).sort()).toEqual(['blue_water', 'deep']);
   });
-  it('links only to species that exist in Lmaria, with a source', () => {
+  it('links only to species that exist in MOUJA, with a source', () => {
     const ids = new Set(SPECIES.map((s) => s.id));
     for (const s of SPEAR_STYLES) for (const x of s.species) {
       expect(ids.has(x.speciesId), x.speciesId).toBe(true);

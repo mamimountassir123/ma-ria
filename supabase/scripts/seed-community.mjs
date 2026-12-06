@@ -1,8 +1,8 @@
 /**
- * Publie le contenu de lancement de l'équipe Lmaria (comptes « équipe », groupes, posts + photos).
+ * Publie le contenu de lancement de l'équipe MOUJA (comptes « équipe », groupes, posts + photos).
  * Contenu : supabase/seed-content/community/content.json et images/.
  *
- * Les comptes sont marqués is_team = true : l'app affiche le badge « Équipe Lmaria » et signale
+ * Les comptes sont marqués is_team = true : l'app affiche le badge « Équipe MOUJA » et signale
  * les photos comme images d'illustration. Aucune coordonnée, aucun poids, aucune taille.
  *
  * Usage (la clé service reste sur votre machine, ne jamais la committer) :

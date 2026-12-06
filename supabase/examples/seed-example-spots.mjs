@@ -1,4 +1,4 @@
-// Comptes et spots d'EXEMPLE pour présenter l'application (Lmaria / لمارية).
+// Comptes et spots d'EXEMPLE pour présenter l'application (MOUJA / موجة).
 //
 // ⚠️ Tout ce que ce script crée est FICTIF et signalé comme tel :
 //    - noms d'utilisateur « exemple_… », nom affiché « … (exemple) », bio explicite ;

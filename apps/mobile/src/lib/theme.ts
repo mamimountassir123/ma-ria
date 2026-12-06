@@ -126,9 +126,15 @@ const WIND_STEPS: [number, string, string][] = [
   [0, '#FFFFFF', '#0D1B2A'], [8, '#E2F5F4', '#0D1B2A'], [15, '#B8EBCB', '#0D1B2A'], [22, '#83D98F', '#0D1B2A'],
   [30, '#F3E36A', '#0D1B2A'], [38, '#F6B04A', '#0D1B2A'], [46, '#EB6B3B', '#FFFFFF'], [56, '#D33C5D', '#FFFFFF'], [70, '#9E2A8C', '#FFFFFF'],
 ];
+// Vagues : dégradé de bleu, plus foncé quand la mer grossit.
 const WAVE_STEPS: [number, string, string][] = [
   [0, '#FFFFFF', '#0D1B2A'], [0.5, '#E3F1FB', '#0D1B2A'], [1, '#BADCF5', '#0D1B2A'], [1.5, '#88C3EE', '#0D1B2A'],
-  [2, '#5AA3E2', '#FFFFFF'], [3, '#3A78CC', '#FFFFFF'], [4, '#6B4FC6', '#FFFFFF'], [5, '#A8399F', '#FFFFFF'],
+  [2, '#5AA3E2', '#FFFFFF'], [3, '#3A78CC', '#FFFFFF'], [4, '#1F5FAE', '#FFFFFF'], [5, '#0B3D7A', '#FFFFFF'],
+];
+// Période : dégradé de rouge, plus foncé quand la houle est longue (plus d'énergie, plus dangereuse au bord).
+const PERIOD_STEPS: [number, string, string][] = [
+  [0, '#FFFFFF', '#0D1B2A'], [6, '#FDE8E8', '#0D1B2A'], [8, '#F9C4C4', '#0D1B2A'], [10, '#F28B8B', '#0D1B2A'],
+  [12, '#E04848', '#FFFFFF'], [14, '#C0202E', '#FFFFFF'], [16, '#8E0F1E', '#FFFFFF'],
 ];
 const scale = (steps: [number, string, string][]) => (v: number | null) => {
   if (v === null) return { bg: C.unknownBg, fg: C.unknown };
@@ -138,6 +144,7 @@ const scale = (steps: [number, string, string][]) => (v: number | null) => {
 };
 export const windScale = scale(WIND_STEPS);
 export const waveScale = scale(WAVE_STEPS);
+export const periodScale = scale(PERIOD_STEPS);
 
 /** WMO weather code → picture. */
 export function weatherIcon(code: number | null): string {

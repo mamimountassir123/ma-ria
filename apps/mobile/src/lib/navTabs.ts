@@ -5,7 +5,7 @@ export type TabId = 'home' | 'map' | 'fishing' | 'community' | 'profile';
 export const TABS: { id: TabId; href: Href; icon: string; label: string }[] = [
   { id: 'home', href: '/', icon: '🌊', label: 'tab.home' },
   { id: 'map', href: '/map', icon: '🗺️', label: 'tab.map' },
-  { id: 'fishing', href: '/fishing', icon: '🎣', label: 'tab.fishing' },
+  { id: 'fishing', href: '/fishing', icon: '🪝', label: 'tab.fishing' },
   { id: 'community', href: '/community', icon: '👥', label: 'tab.community' },
   { id: 'profile', href: '/profile', icon: '👤', label: 'tab.profile' },
 ];
@@ -28,10 +28,11 @@ export const SWIPE_MIN_VX = 0.5;
 /**
  * Onglet visé par un glissement (comme Instagram) : vers la gauche → onglet suivant (à droite),
  * vers la droite → onglet précédent. L'ordre est fixe (Accueil … Profil), même en arabe.
- * Jamais depuis la carte : là, le doigt déplace la carte.
+ * Aussi depuis l'onglet Carte : un geste commencé SUR la carte est ignoré en amont (swipeLock),
+ * seul un geste commencé à côté (titre, légende) change d'onglet.
  */
 export function swipeTarget(current: TabId | null, dx: number, vx: number): TabId | null {
-  if (!current || current === 'map') return null;
+  if (!current) return null;
   const next = dx <= -SWIPE_MIN_DX || vx <= -SWIPE_MIN_VX ? 1 : dx >= SWIPE_MIN_DX || vx >= SWIPE_MIN_VX ? -1 : 0;
   if (next === 0) return null;
   const k = TABS.findIndex((t) => t.id === current) + next;

@@ -4,9 +4,9 @@
  * Chaque point est soit :
  *  - 'documented' : repris d'une source citée (id dans APNEA_SOURCES), avec l'extrait mot pour mot
  *    dans `quote` (pour la relecture) ;
- *  - 'general' : conseil pédagogique général de Lmaria, affiché comme tel (« Conseil général »),
+ *  - 'general' : conseil pédagogique général de MOUJA, affiché comme tel (« Conseil général »),
  *    jamais présenté comme une règle ni comme une donnée mesurée.
- * Tout le contenu est en statut « à vérifier » tant qu'un éditeur Lmaria ne l'a pas relu.
+ * Tout le contenu est en statut « à vérifier » tant qu'un éditeur MOUJA ne l'a pas relu.
  * Aucune règle juridique marocaine n'est affichée comme règle si elle n'est pas confirmée en vigueur.
  */
 export interface LText { fr: string; ar: string; dar: string }
@@ -32,7 +32,7 @@ export interface GuidePoint {
   quote?: string;
 }
 
-/** Repère de difficulté Lmaria (pédagogique, pas une norme) : 1 = découverte … 5 = expert. */
+/** Repère de difficulté MOUJA (pédagogique, pas une norme) : 1 = découverte … 5 = expert. */
 export type Difficulty = 1 | 2 | 3 | 4 | 5;
 
 export interface DisciplineProfile {

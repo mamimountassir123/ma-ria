@@ -10,7 +10,7 @@ const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,
 
 /**
  * Choix du lieu (04/12/2026) : un seul champ de recherche, sans boutons de villes proposées.
- * Résultats : d'abord les lieux de référence Lmaria qui correspondent, puis la recherche libre
+ * Résultats : d'abord les lieux de référence MOUJA qui correspondent, puis la recherche libre
  * (n'importe quel lieu du Maroc). Bouton « ma position » conservé.
  */
 export function PlacePicker() {

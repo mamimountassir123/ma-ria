@@ -6,7 +6,7 @@ Lire d'abord `PROJECT_PROGRESS.md` (état réel) puis `docs/ARCHITECTURE.md`.
 ## Règles non négociables
 - Ne jamais inventer : prévision, observation, règle juridique, taille légale, période de reproduction, distribution, nom darija.
   Donnée absente → `null` → « indisponible ». Règles/calendrier affichés seulement si `verification = 'verified'` avec source + date.
-- Clarté de l'eau (décision du propriétaire, 29/11/2026) : elle peut être affichée seulement comme **indice calculé** (Bonne / Moyenne / Trouble), à partir des vagues et du vent (`clarity.ts`), et **jamais comme une mesure en mètres**. Elle est toujours étiquetée « estimation calculée par Lmaria, à vérifier sur place », avec les raisons. Elle ne change jamais le niveau de sécurité. Les observations des plongeurs sont affichées séparément.
+- Clarté de l'eau (décision du propriétaire, 29/11/2026) : elle peut être affichée seulement comme **indice calculé** (Bonne / Moyenne / Trouble), à partir des vagues et du vent (`clarity.ts`), et **jamais comme une mesure en mètres**. Elle est toujours étiquetée « estimation calculée par MOUJA, à vérifier sur place », avec les raisons. Elle ne change jamais le niveau de sécurité. Les observations des plongeurs sont affichées séparément.
 - Sécurité ≠ pêche : le moteur `safety.ts` prime toujours (`recommendation = not_recommended` dès risque élevé).
 - Coordonnées exactes jamais publiques automatiquement (tables `*_private_locations`, triggers).
 - Observation communautaire ≠ prévision officielle. Prévision calculée ≠ avertissement officiel (DGM).

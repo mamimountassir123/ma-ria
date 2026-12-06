@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { Image, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { baseLang, currentSeason, SEASON_MONTHS, SEASONS, SPECIES, MONTHS_LONG, type CalendarEntry, type FishingSeason } from '@bhar/core';
-import { Button, Card, Chip, ChipRow, ErrorBox, Gap, H2, Loading, Muted, Row, Screen, Section, Txt } from '@/components/ui';
+import { Button, Card, Chip, ChipRow, ErrorBox, Gap, H2, Loading, Muted, Row, Screen, Section, SourcesLink, Txt } from '@/components/ui';
 import { speciesName } from '@/components/spots';
 import { useApp } from '@/lib/app-context';
 import { speciesImage } from '@/lib/speciesImages';
@@ -50,16 +50,18 @@ export default function SeasonScreen() {
       <Section title={`✓ ${t('season.verified')}`}>
         <Card>
           {verifiedSpecies.length ? verifiedSpecies.map((id) => {
-            const srcs = verified.filter((c) => c.speciesId === id).flatMap((c) => c.sources.map((s) => s.title));
             const sb = seasonBaits.filter((b) => b.species_id === id);
             return (
               <View key={id} style={{ paddingVertical: S.xs }}>
                 <Txt style={{ fontWeight: '700' }}>🐟 {speciesName(id, lang)}</Txt>
-                <Muted style={{ fontSize: 12 }}>{Array.from(new Set(srcs)).join(', ')}</Muted>
-                {sb.map((b) => <Muted key={b.id}>🪱 {ar ? b.bait_ar : b.bait_fr}{(ar ? b.explanation_ar : b.explanation_fr) ? ` — ${ar ? b.explanation_ar : b.explanation_fr}` : ''} ({b.sources.map((s) => s.title).join(', ')} · {b.verified_at})</Muted>)}
+                {sb.map((b) => <Muted key={b.id}>🪱 {ar ? b.bait_ar : b.bait_fr}{(ar ? b.explanation_ar : b.explanation_fr) ? ` — ${ar ? b.explanation_ar : b.explanation_fr}` : ''}</Muted>)}
               </View>
             );
           }) : <Txt>{t('season.verified_none')}</Txt>}
+          <SourcesLink items={[
+            ...verified.flatMap((c) => c.sources.map((s) => ({ title: s.title, url: s.url, detail: s.accessed }))),
+            ...seasonBaits.filter((b) => verifiedSpecies.includes(b.species_id)).flatMap((b) => b.sources.map((s) => ({ title: s.title, url: s.url, detail: b.verified_at }))),
+          ]} />
         </Card>
       </Section>
 

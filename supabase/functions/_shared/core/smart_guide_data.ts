@@ -8,7 +8,7 @@ import type { Activity } from './types.ts';
  *  - Chaque règle « condition → montage / conseil » cite au moins une source lue (ids `S*` de
  *    `GUIDE_SOURCES` dans guides.ts, ids `G*` de `RIG_SOURCES` ci-dessous). Aucune règle sans source.
  *  - Les classes de conditions (calme / modérée / forte) ne sont PAS des seuils universels : ce sont
- *    les seuils de sécurité déjà validés pour l'activité (safety.ts), affichés « repère Lmaria ».
+ *    les seuils de sécurité déjà validés pour l'activité (safety.ts), affichés « repère MOUJA ».
  *    Ce fichier ne contient aucun seuil chiffré de vagues, de vent ou de courant.
  *  - Les repères de matériel (poids, diamètres, tailles) viennent des sources et restent « à valider »
  *    pour les côtes marocaines tant qu'un pêcheur de terrain ne les a pas confirmés.
