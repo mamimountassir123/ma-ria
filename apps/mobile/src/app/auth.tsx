@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Image, View } from 'react-native';
+import { Image, View, useWindowDimensions } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { PHONE_COUNTRIES, baseLang, isValidEmail, isValidEmailOtp, isValidOtp, normalizePhone, phoneCountryById } from '@bhar/core';
 import { Button, Card, Chip, ChipRow, Field, Gap, Muted, Screen, Txt } from '@/components/ui';
@@ -12,6 +12,11 @@ type Method = 'phone' | 'email';
 export default function Auth() {
   const { t, backend, lang } = useApp();
   const params = useLocalSearchParams<{ mode?: string }>();
+  // Petit écran (téléphone compact) → logo et titre plus petits ; grand écran → taille normale.
+  const { width: winW, height: winH } = useWindowDimensions();
+  const compact = winH < 700 || winW < 360;
+  const logo = compact ? 64 : 88;
+  const titleSize = compact ? 26 : 32;
   // E-mail first: a code by e-mail is free, SMS is not. The phone option only appears when switched on in Supabase.
   const [method, setMethod] = useState<Method>('email');
   const [mode, setMode] = useState<'code' | 'in' | 'reset' | 'update'>(params.mode === 'update' ? 'update' : 'code');
@@ -140,8 +145,9 @@ export default function Auth() {
 
   return (
     <Screen noRefresh>
-      <Image source={require('../../assets/images/logo.png')} style={{ width: 88, height: 88, alignSelf: 'center', marginBottom: S.sm }} accessibilityIgnoresInvertColors />
-      <Txt style={{ fontSize: 32, fontWeight: '900', color: C.deep, textAlign: 'center' }}>{t('app.name')}</Txt>
+      <Image source={require('../../assets/images/logo.png')} style={{ width: logo, height: logo, alignSelf: 'center', marginBottom: S.sm }} accessibilityIgnoresInvertColors />
+      {/* lineHeight explicite + paddingTop : le haut des lettres arabes (« موجة ») n'est jamais coupé */}
+      <Txt style={{ fontSize: titleSize, lineHeight: Math.ceil(titleSize * 1.5), paddingTop: 2, fontWeight: '900', color: C.deep, textAlign: 'center' }}>{t('app.name')}</Txt>
       <Muted style={{ textAlign: 'center' }}>{t('app.slogan')}</Muted>
       <Gap h={S.sm} />
       <Muted style={{ textAlign: 'center', fontSize: 13 }}>{t('auth.why')}</Muted>

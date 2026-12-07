@@ -13,6 +13,7 @@ import { NAV_SPACE } from '@/components/FloatingNav';
 import { GestureIsland } from '@/components/GestureIsland';
 import { useRouteRefresh } from '@/lib/routeRefresh';
 import { PageScrollLock } from '@/lib/swipeLock';
+import { lineHeightFor } from '@/lib/textMetrics';
 
 export function DemoBanner() {
   const { backend, t } = useApp();
@@ -82,8 +83,13 @@ export function Card({ children, style, onPress, accessibilityLabel }: { childre
 }
 
 export const H2 = ({ children, style }: { children: React.ReactNode; style?: StyleProp<TextStyle> }) => <Text style={[st.h2, style]} accessibilityRole="header">{children}</Text>;
-export const Txt = ({ children, style, numberOfLines, accessibilityLabel }: { children: React.ReactNode; style?: StyleProp<TextStyle>; numberOfLines?: number; accessibilityLabel?: string }) => <Text style={[st.txt, style]} numberOfLines={numberOfLines} accessibilityLabel={accessibilityLabel}>{children}</Text>;
-export const Muted = ({ children, style }: { children: React.ReactNode; style?: StyleProp<TextStyle> }) => <Text style={[st.muted, style]}>{children}</Text>;
+/** Une taille de police changée sans hauteur de ligne → hauteur adaptée (sinon un grand titre arabe est coupé en haut). */
+const fitLine = (style?: StyleProp<TextStyle>): StyleProp<TextStyle> => {
+  const f = StyleSheet.flatten(style);
+  return f?.fontSize && f.lineHeight === undefined ? [style, { lineHeight: lineHeightFor(f.fontSize) }] : style;
+};
+export const Txt = ({ children, style, numberOfLines, accessibilityLabel }: { children: React.ReactNode; style?: StyleProp<TextStyle>; numberOfLines?: number; accessibilityLabel?: string }) => <Text style={[st.txt, fitLine(style)]} numberOfLines={numberOfLines} accessibilityLabel={accessibilityLabel}>{children}</Text>;
+export const Muted = ({ children, style }: { children: React.ReactNode; style?: StyleProp<TextStyle> }) => <Text style={[st.muted, fitLine(style)]}>{children}</Text>;
 export const Row = ({ children, style }: { children: React.ReactNode; style?: StyleProp<ViewStyle> }) => <View style={[st.row, style]}>{children}</View>;
 export const Gap = ({ h = S.md }: { h?: number }) => <View style={{ height: h }} />;
 

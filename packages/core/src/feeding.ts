@@ -38,3 +38,15 @@ export function feedingAt(ts: number, periods: SolunarPeriod[], spanMs = 3600000
   }
   return best;
 }
+
+/**
+ * Pour la carte « Meilleur moment » : la période en cours (si on y est), la prochaine, et celles qui
+ * restent dans la journée (non terminées), dans l'ordre. Aucune note inventée : seulement les périodes calculées.
+ */
+export function feedingNow(periods: SolunarPeriod[], now: number): { current: SolunarPeriod | null; next: SolunarPeriod | null; upcoming: SolunarPeriod[] } {
+  const sorted = [...periods].sort((a, b) => a.start - b.start);
+  const upcoming = sorted.filter((p) => p.end > now);
+  const current = upcoming.filter((p) => p.start <= now).sort((a, b) => (a.type === b.type ? 0 : a.type === 'major' ? -1 : 1))[0] ?? null;
+  const next = upcoming.find((p) => p.start > now) ?? null;
+  return { current, next, upcoming };
+}

@@ -28,6 +28,7 @@ export default function Fishing() {
       </Section>
       <Section title={'📚 ' + t('fishtile.learn')}>
         <View style={st.grid}>
+          <FeatureTile icon="🪱" title={t('bait.title')} desc={t('bait.tile')} onPress={() => router.push('/baits')} />
           <FeatureTile icon="🐟" title={t('fish.species_db')} desc={t('fishtile.species', { n: species.length || '—' })} onPress={() => router.push('/species')} />
           <FeatureTile icon="🪝" title={t('fish.guide_spinning')} desc={t('fishtile.guide', { n: guideById('spinning')?.rigs.length ?? 0 })} onPress={() => router.push('/guide/spinning')} />
           <FeatureTile icon="🏖️" title={t('fish.guide_surfcasting')} desc={t('fishtile.guide', { n: guideById('surfcasting')?.rigs.length ?? 0 })} onPress={() => router.push('/guide/surfcasting')} />

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Image, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import {
+import { baitsForSpecies,
   baseLang, conditionGuide, emptyProfile, GUIDE_SOURCES, guidesForSpeciesTechniques, isDisplayableFact, MONTHS_LONG, profileFor, profileSource, rigById,
   RIG_RULES, RIG_SOURCES, speciesPhoto, type FishingProfile,
   type Band, type CoastCalendar, type MonthMark, type RuleWhen, type Species, type SourcedText, type VerifiedField,
@@ -10,6 +10,7 @@ import { Badge, Button, Card, H2, Loading, MoreInfo, Muted, Row, Screen, Sources
 import { useApp } from '@/lib/app-context';
 import { speciesImage } from '@/lib/speciesImages';
 import { RigsSection } from '@/components/Rigs';
+import { BaitIcon } from '@/components/BaitIcon';
 import { C, R, S, themed } from '@/lib/theme';
 
 /**
@@ -149,6 +150,16 @@ export default function SpeciesDetail() {
         <H2>🦐 {t('sp.d_title')}</H2>
         <Sub title={t('sp.d_diet')} />{facts(p.diet, s.feeding)}
         <Sub title={t('sp.d_baits')} />{facts(p.baits)}
+        {baitsForSpecies(s.id).length ? (
+          <Pressable onPress={() => router.push('/baits')} accessibilityRole="link" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: S.sm, marginTop: S.sm }}>
+            {baitsForSpecies(s.id).map((b) => (
+              <View key={b.id} style={{ alignItems: 'center', width: 76 }}>
+                <BaitIcon id={b.icon} kind={b.kind} size={56} />
+                <Text style={{ fontSize: 12, textAlign: 'center', color: C.muted }} numberOfLines={2}>{baseLang(lang) === 'ar' ? b.name.ar ?? b.name.fr : b.name.fr}</Text>
+              </View>
+            ))}
+          </Pressable>
+        ) : null}
         <Sub title={t('sp.d_lures')} />{facts(p.lures)}
         <Muted style={{ fontSize: 12, marginTop: S.sm }}>{t('sp.d_note')}</Muted>
       </Card>

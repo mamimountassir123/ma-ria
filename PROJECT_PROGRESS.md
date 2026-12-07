@@ -54,6 +54,20 @@ Légende : ✅ implémenté **et testé** · 🟡 implémenté, test partiel/man
 - ✅ `npm run test:db:lite` : migrations + seed + tests Mesayed + annulation/réapplication sur PGlite, sans PostgreSQL installé.
 - ⏳ Annulation : les fichiers photo du bucket ne sont pas supprimés par le script SQL (procédure en tête du fichier de rollback).
 
+## Itération 27 (07/12/2026) — photos en grand, schémas arabes sur téléphone, titres non coupés
+- Communauté : toucher une photo l'ouvre en plein écran (`ImageViewer`) sans recharger la publication : pincer / double-tap pour zoomer (1×–4×), glisser pour se déplacer, glisser vers le bas ou ✕ pour fermer, photo suivante en glissant. Calculs purs dans `lib/zoom.ts`. En bas de la photo, comme Facebook : auteur, texte, nombre de j'aime / commentaires, boutons J'aime (affiché tout de suite), Commenter, Partager ; un tap cache/montre ces infos, cachées pendant le zoom.
+- Schémas des montages (`RigDiagram`) : les textes ne sont plus dessinés par react-native-svg (lettres arabes séparées sur téléphone) mais posés au-dessus du dessin en texte natif (`lib/svgText.ts`, `collectTexts`).
+- `Txt` / `Muted` : une taille de police changée sans hauteur de ligne reçoit une hauteur adaptée (`lib/textMetrics.ts`) → « موجة » n'est plus coupé en haut (écran de connexion, noms d'espèces…). Connexion : logo et titre plus petits sur petit écran.
+- Tests : `apps/mobile/test/zoom.test.ts` (zoom, position des textes, hauteur de ligne). Gestes et rendu arabe à vérifier sur un vrai téléphone Android/iOS.
+
+## Itération 27 (07/12/2026) — accueil plus simple, appâts marocains, fiches poissons en photo
+
+- 🟡 « Meilleur moment pour pêcher » (accueil, `BestTimeCard`) : version simple des heures de nourrissage solunaires — une grande info (« Les poissons mangent maintenant » ou « Prochaine période 15:31–16:31, dans 2 h 52 »), les heures qui restent en grosses tuiles (forte / moyenne), 3 jours au choix. Logique `feedingNow` (core, testée). **Aucune note ni pourcentage** : seulement les périodes calculées, toujours avec la mention méthode traditionnelle (« Plus d'infos »).
+- 🟡 « Spots près de vous » (accueil, `NearbySpots`) : lieux publics OpenStreetMap à moins de 30 km, en grandes cartes avec illustration selon le type de lieu (port, plage, cap, jetée…, pas une photo du lieu), distance et prochaine période ; appui → page de la ville (Mesayed).
+- 🟡 Appâts (`/baits`, core `baits.ts`, testé) : 23 appâts relevés le 07/12/2026 dans des sources marocaines (pecheaumaroc.ma, seamar.ma, mesloisirs.ma, blogs de pêcheurs, boutiques, YouTube) avec extraits mot pour mot ; noms darija gardés seulement en confiance moyenne/haute (ex. بوزروك, الفاسخة / عكريش, القمرون, البوخو, بيلوطا, الحنيش, السيبيا) ; noms ambigus exclus (البيوضة, بوشوك). Grandes icônes illustrées (SVG), recherche fr / ar / darija, filtres Naturels / Vivants / Leurres, poissons liés (vers les fiches). Statut « à vérifier » partout. Accès : onglet Pêche, « Que voulez-vous faire ? », fiche espèce (icônes des appâts cités). Texte sur les appâts toxiques (dahir 1-73-255, art. 17) trouvé mais **non affiché** (à vérifier au BO).
+- 🟡 Liste des poissons : la photo remplit toute la carte, nom en blanc sur un dégradé sombre (lisible), nom darija en jaune ; fond « mer » pour les espèces sans photo.
+- Tests : 208 (core) + 50 (app) ; typecheck OK. Vérifié sur le Web (fr + ar).
+
 ## Itération 26 (07/12/2026) — photos de poissons en fond, carnet de pêche hors ligne
 
 - 🟡 Calendrier annuel et carnet de pêche : chaque carte d'espèce a la photo du poisson en fond (photos livrées avec l'app, donc aussi hors ligne), sous un voile sombre pour garder le texte lisible (`components/FishBgCard.tsx`). Sans photo connue : carte normale. Vérifié sur le Web (calendrier).

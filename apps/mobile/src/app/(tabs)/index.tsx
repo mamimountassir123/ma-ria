@@ -4,7 +4,8 @@ import { router, type Href } from 'expo-router';
 import { analyzeTide, currentHourIndex, formatLocalDate, type MarineForecast } from '@bhar/core';
 import { ActionTile, Button, Card, ErrorBox, Gap, LanguagePicker, Loading, MoreInfo, Muted, Row, Screen, Section, SourceNote, Txt } from '@/components/ui';
 import { ForecastTable } from '@/components/ForecastTable';
-import { FeedingCard } from '@/components/Feeding';
+import { BestTimeCard } from '@/components/Feeding';
+import { NearbySpots } from '@/components/NearbySpots';
 import { SeaStateCard } from '@/components/TideCard';
 import { PlacePicker } from '@/components/PlacePicker';
 import { ThemeToggle } from '@/components/ThemeSwitch';
@@ -71,6 +72,7 @@ function QuickActions() {
         <ActionTile icon="⏰" label={t('tile.hourly')} onPress={go('/hourly')} />
         <ActionTile icon="🗺️" label={t('tile.map')} onPress={go('/map')} />
         <ActionTile icon="🐟" label={t('tile.species')} onPress={go('/species')} />
+        <ActionTile icon="🪱" label={t('bait.title')} onPress={go('/baits')} />
         <ActionTile icon="📅" label={t('tile.calendar')} onPress={go('/calendar')} />
         <ActionTile icon="🔔" label={t('tile.alerts')} onPress={go('/alerts')} />
         <ActionTile icon="💬" label={t('tile.assistant')} onPress={go('/assistant')} />
@@ -108,7 +110,10 @@ function HomeContent({ f }: { f: MarineForecast }) {
       <QuickActions />
 
       {/* 4. Quand les poissons mangent aujourd'hui */}
-      <FeedingCard f={f} compact />
+      <BestTimeCard f={f} />
+
+      {/* 4 bis. Spots près de vous (lieux publics OpenStreetMap) */}
+      <NearbySpots utcOffsetSeconds={f.utcOffsetSeconds} />
 
       {/* 5. Prévisions sur 6 jours : vagues et vent seulement (pas de verdict de risque à l'accueil) */}
       <Section title={`📅 ${t('home.days')}`}>

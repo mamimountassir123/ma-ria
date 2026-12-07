@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Text, View } from 'react-native';
-import Svg, { Circle, G, Line, Path, Rect, Text as SvgText } from 'react-native-svg';
+import Svg, { Circle, G, Line, Path, Rect } from 'react-native-svg';
+import { flatText, textBox, type Anchor, type SvgTextItem } from '@/lib/svgText';
 import { baseLang, type RigDiagramId } from '@bhar/core';
 import { useApp } from '@/lib/app-context';
 import { C } from '@/lib/theme';
@@ -17,7 +18,6 @@ const LEAD = '#90A4AE';
 const BEAD = '#F2C94C';
 const SNOOD = '#D33C3C';
 const INK = '#0D1B2A';
-const FONT = 'sans-serif';
 
 type Tx = (k: string, p?: Record<string, string | number>) => string;
 
@@ -44,42 +44,47 @@ function wrap(text: string, max = 22): string[] {
   return out;
 }
 
-/** Label with a leader line from (px,py) on the drawing to the text at (tx,ty). */
-function Label({ text, px, py, tx, ty, bold, color = INK, max }: { text: string; px: number; py: number; tx: number; ty: number; bold?: boolean; color?: string; max?: number }) {
+/** Lignes d'un libellé (découpage identique pour le trait et pour le texte). */
+function labelLines(text: string, px: number, tx: number, max?: number) {
   const left = tx < px;
-  const lines = wrap(text, max ?? (left ? 15 : 21));
+  return wrap(text, max ?? (left ? 15 : 21));
+}
+
+/**
+ * Label with a leader line from (px,py) on the drawing to the text at (tx,ty).
+ * Only the line is drawn in the SVG: the text is laid over the drawing as normal app text
+ * (see `collectTexts`), because react-native-svg breaks the joining of Arabic letters on phones.
+ */
+function Label({ text, px, py, tx, ty, max }: { text: string; px: number; py: number; tx: number; ty: number; bold?: boolean; color?: string; max?: number }) {
+  const left = tx < px;
+  const lines = labelLines(text, px, tx, max);
   // left labels: text starts at tx and the leader line ends after the text; right labels: line ends before tx
   const longest = Math.max(...lines.map((l) => l.length));
   const lx = left ? Math.min(px - 6, tx + longest * 6.4 + 4) : tx - 4;
-  const anchor = 'start';
-  return (
-    <G>
-      <Line x1={px} y1={py} x2={lx} y2={ty - 4} stroke={INK} strokeWidth={0.8} />
-      {lines.map((l, i) => (
-        <SvgText key={i} x={tx} y={ty + i * 14} fontSize={12} fontFamily={FONT} fontWeight={bold ? '700' : '400'} fill={color} textAnchor={anchor}>{l}</SvgText>
-      ))}
-    </G>
-  );
+  return <Line x1={px} y1={py} x2={lx} y2={ty - 4} stroke={INK} strokeWidth={0.8} />;
+}
+
+/** Free text placed in the drawing (same props as an SVG <text>); drawn by the text layer, not by the SVG. */
+function T(_: { x: number; y: number; fontSize?: number; fontWeight?: string; fill?: string; textAnchor?: Anchor; children?: React.ReactNode }) {
+  return null;
 }
 
 /** Vertical dimension with ticks and a value. */
-function DimV({ x, y1, y2, text }: { x: number; y1: number; y2: number; text: string }) {
+function DimV({ x, y1, y2 }: { x: number; y1: number; y2: number; text: string }) {
   return (
     <G>
       <Line x1={x} y1={y1} x2={x} y2={y2} stroke={INK} strokeWidth={0.8} />
       <Line x1={x - 5} y1={y1} x2={x + 5} y2={y1} stroke={INK} strokeWidth={0.8} />
       <Line x1={x - 5} y1={y2} x2={x + 5} y2={y2} stroke={INK} strokeWidth={0.8} />
-      <SvgText fontFamily={FONT} x={x - 8} y={(y1 + y2) / 2 + 4} fontSize={12} fontWeight="700" fill={INK} textAnchor="end">{text}</SvgText>
     </G>
   );
 }
-function DimH({ y, x1, x2, text }: { y: number; x1: number; x2: number; text: string }) {
+function DimH({ y, x1, x2 }: { y: number; x1: number; x2: number; text: string }) {
   return (
     <G>
       <Line x1={x1} y1={y} x2={x2} y2={y} stroke={INK} strokeWidth={0.8} />
       <Line x1={x1} y1={y - 5} x2={x1} y2={y + 5} stroke={INK} strokeWidth={0.8} />
       <Line x1={x2} y1={y - 5} x2={x2} y2={y + 5} stroke={INK} strokeWidth={0.8} />
-      <SvgText fontFamily={FONT} x={(x1 + x2) / 2} y={y + 16} fontSize={12} fontWeight="700" fill={INK} textAnchor="middle">{text}</SvgText>
     </G>
   );
 }
@@ -139,12 +144,48 @@ const Ground = ({ y }: { y: number }) => (
   </G>
 );
 
-function Frame({ h, title, children }: { h: number; title: string; children: React.ReactNode }) {
+/** Walks the drawing and lists every text (labels, dimensions, free texts) with its SVG position. */
+export function collectTexts(node: React.ReactNode, out: SvgTextItem[] = []): SvgTextItem[] {
+  React.Children.forEach(node, (el) => {
+    if (!React.isValidElement(el)) return;
+    const p = el.props as Record<string, any>;
+    if (el.type === Label) {
+      labelLines(p.text, p.px, p.tx, p.max).forEach((l, i) =>
+        out.push({ x: p.tx, y: p.ty + i * 14, text: l, fontSize: 12, bold: !!p.bold, color: p.color ?? INK, anchor: 'start' }));
+    } else if (el.type === DimV) {
+      out.push({ x: p.x - 8, y: (p.y1 + p.y2) / 2 + 4, text: p.text, fontSize: 12, bold: true, color: INK, anchor: 'end' });
+    } else if (el.type === DimH) {
+      out.push({ x: (p.x1 + p.x2) / 2, y: p.y + 16, text: p.text, fontSize: 12, bold: true, color: INK, anchor: 'middle' });
+    } else if (el.type === T) {
+      out.push({ x: p.x, y: p.y, text: flatText(p.children), fontSize: p.fontSize ?? 12, bold: !!p.fontWeight && p.fontWeight !== '400', color: p.fill ?? INK, anchor: p.textAnchor ?? 'start' });
+    } else if (p?.children) collectTexts(p.children, out);
+  });
+  return out;
+}
+
+function Frame({ h, children }: { h: number; title: string; children: React.ReactNode }) {
+  const [w, setW] = useState(0);
+  const scale = w / W;
+  const texts = collectTexts(children);
   return (
-    <View style={{ direction: 'ltr', width: '100%', aspectRatio: W / h, backgroundColor: '#FFFFFF', borderRadius: 10, borderWidth: 1, borderColor: '#DCE6EE', overflow: 'hidden' }}>
+    <View onLayout={(e) => setW(e.nativeEvent.layout.width)}
+      style={{ direction: 'ltr', width: '100%', aspectRatio: W / h, backgroundColor: '#FFFFFF', borderRadius: 10, borderWidth: 1, borderColor: '#DCE6EE', overflow: 'hidden' }}>
       <Svg width="100%" height="100%" viewBox={`0 0 ${W} ${h}`}>
         {children}
       </Svg>
+      {w > 0 ? (
+        <View pointerEvents="none" style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0, direction: 'ltr' }}>
+          {texts.map((it, i) => {
+            const b = textBox(it, W, scale);
+            return (
+              <Text key={i} allowFontScaling={false}
+                style={{ position: 'absolute', left: b.left, top: b.top, width: b.width, fontSize: b.fontSize, lineHeight: b.lineHeight, textAlign: b.textAlign, color: it.color, fontWeight: it.bold ? '700' : '400', includeFontPadding: false }}>
+                {it.text}
+              </Text>
+            );
+          })}
+        </View>
+      ) : null}
     </View>
   );
 }
@@ -185,7 +226,7 @@ function draw(id: RigDiagramId, t: Tx, lang: string): { h: number; body: React.R
     case 'texas':
       return { h: 430, body: (
         <G>
-          <SvgText fontFamily={FONT} x={60} y={50} fontSize={13} fontWeight="800" fill={C.ocean} textAnchor="middle">Texas</SvgText>
+          <T x={60} y={50} fontSize={13} fontWeight="800" fill={C.ocean} textAnchor="middle">Texas</T>
           <Line x1={60} y1={60} x2={60} y2={250} stroke={LINE} strokeWidth={2.5} />
           <Rect x={55} y={140} width={10} height={6} rx={2} fill="#E53935" />
           <Path d="M60 160 l-9 26 l18 0 z" fill={LEAD} stroke="#607D8B" />
@@ -194,7 +235,7 @@ function draw(id: RigDiagramId, t: Tx, lang: string): { h: number; body: React.R
           <Label text={t('rigd.stopfloat')} px={66} py={143} tx={92} ty={115} max={14} />
           <Label text={t('rigd.bullet_opt')} px={68} py={176} tx={92} ty={172} max={14} />
           <Label text={t('rigd.texas_hook')} px={80} py={266} tx={30} ty={310} bold />
-          <SvgText fontFamily={FONT} x={250} y={50} fontSize={13} fontWeight="800" fill={C.ocean} textAnchor="middle">Carolina</SvgText>
+          <T x={250} y={50} fontSize={13} fontWeight="800" fill={C.ocean} textAnchor="middle">Carolina</T>
           <Line x1={250} y1={60} x2={250} y2={170} stroke={LINE} strokeWidth={2.5} />
           <Path d="M250 110 l-9 26 l18 0 z" fill={LEAD} stroke="#607D8B" />
           <Bead x={250} y={146} />
@@ -229,12 +270,12 @@ function draw(id: RigDiagramId, t: Tx, lang: string): { h: number; body: React.R
     case 'metal_jig':
       return { h: 330, body: (
         <G>
-          <SvgText fontFamily={FONT} x={60} y={52} fontSize={13} fontWeight="800" fill={C.ocean} textAnchor="middle">A</SvgText>
+          <T x={60} y={52} fontSize={13} fontWeight="800" fill={C.ocean} textAnchor="middle">A</T>
           <Line x1={60} y1={60} x2={60} y2={110} stroke={LINE} strokeWidth={2.5} />
           <Snap x={60} y={110} />
           <Path d="M60 145 q10 30 6 80 q-2 14 -6 20 q-4 -6 -6 -20 q-4 -50 6 -80 z" fill="#CFD8DC" stroke={METAL} />
           <Hook x={60} y={246} size={0.8} />
-          <SvgText fontFamily={FONT} x={150} y={52} fontSize={13} fontWeight="800" fill={C.ocean} textAnchor="middle">B</SvgText>
+          <T x={150} y={52} fontSize={13} fontWeight="800" fill={C.ocean} textAnchor="middle">B</T>
           <Line x1={150} y1={60} x2={150} y2={100} stroke={LINE} strokeWidth={2.5} />
           <Swivel x={150} y={110} />
           <Snap x={150} y={119} />
@@ -266,7 +307,7 @@ function draw(id: RigDiagramId, t: Tx, lang: string): { h: number; body: React.R
           <Label text={t('rigd.split_ring')} px={X - 6} py={256} tx={16} ty={200} max={16} />
           <Label text={t('rigd.assist_line')} px={X - 14} py={282} tx={16} ty={300} max={16} />
           <Label text={t('rigd.yoyo')} px={X + 50} py={330} tx={215} ty={150} max={18} />
-          <SvgText fontFamily={FONT} x={262} y={418} fontSize={12} fontWeight="700" fill={INK} textAnchor="middle">{t('rigd.rock_bottom')}</SvgText>
+          <T x={262} y={418} fontSize={12} fontWeight="700" fill={INK} textAnchor="middle">{t('rigd.rock_bottom')}</T>
         </G>
       ) };
     case 'slow_jig':
@@ -296,11 +337,11 @@ function draw(id: RigDiagramId, t: Tx, lang: string): { h: number; body: React.R
           <Path d="M310 116 l0 120" fill="none" stroke={C.ocean} strokeWidth={1.8} strokeDasharray="5 4" />
           <Path d="M310 236 l-24 -14 l-24 18 l-24 -14 l-24 18 l-24 -14 l-24 18 l-24 -14 l-30 -60" fill="none" stroke={C.ok} strokeWidth={2} />
           <Path d="M306 238 q4 14 0 26 q-2 4 -4 0 q-4 -14 4 -26 z" fill="#CFD8DC" stroke={METAL} />
-          <SvgText fontFamily={FONT} x={190} y={66} fontSize={12} fontWeight="700" fill={C.ocean} textAnchor="middle">1 · {t('rigd.cast')}</SvgText>
-          <SvgText fontFamily={FONT} x={300} y={180} fontSize={12} fontWeight="700" fill={C.ocean} textAnchor="end">2 · {t('rigd.sink')}</SvgText>
-          <SvgText fontFamily={FONT} x={150} y={270} fontSize={12} fontWeight="700" fill={C.ok} textAnchor="middle">3 · {t('rigd.retrieve')}</SvgText>
-          <SvgText fontFamily={FONT} x={14} y={305} fontSize={12} fontWeight="700" fill={INK}>{t('rigd.boat_rod')} · {t('rigd.braid')} {dia(lang, 12, 16)}</SvgText>
-          <SvgText fontFamily={FONT} x={14} y={325} fontSize={12} fill={INK}>{t('rigd.jig_weights')}</SvgText>
+          <T x={190} y={66} fontSize={12} fontWeight="700" fill={C.ocean} textAnchor="middle">1 · {t('rigd.cast')}</T>
+          <T x={300} y={180} fontSize={12} fontWeight="700" fill={C.ocean} textAnchor="end">2 · {t('rigd.sink')}</T>
+          <T x={150} y={270} fontSize={12} fontWeight="700" fill={C.ok} textAnchor="middle">3 · {t('rigd.retrieve')}</T>
+          <T x={14} y={305} fontSize={12} fontWeight="700" fill={INK}>{t('rigd.boat_rod')} · {t('rigd.braid')} {dia(lang, 12, 16)}</T>
+          <T x={14} y={325} fontSize={12} fill={INK}>{t('rigd.jig_weights')}</T>
         </G>
       ) };
     case 'sliding':
@@ -322,7 +363,7 @@ function draw(id: RigDiagramId, t: Tx, lang: string): { h: number; body: React.R
           <Label text={t('rigd.swivel')} px={X + 5} py={240} tx={200} ty={240} />
           <Label text={t('rigd.sinker')} px={X - 50} py={350} tx={20} ty={300} />
           <Label text={t('rigd.hook_2_20')} px={X + 186} py={372} tx={255} ty={300} bold />
-          <SvgText fontFamily={FONT} x={X + 90} y={416} fontSize={12} fontWeight="700" fill={INK} textAnchor="middle">{t('rigd.leader')} {lenM(lang, '1–1,5 m', '1–1.5')}</SvgText>
+          <T x={X + 90} y={416} fontSize={12} fontWeight="700" fill={INK} textAnchor="middle">{t('rigd.leader')} {lenM(lang, '1–1,5 m', '1–1.5')}</T>
         </G>
       ) };
     case 'paternoster':
@@ -366,7 +407,7 @@ function draw(id: RigDiagramId, t: Tx, lang: string): { h: number; body: React.R
           <Label text={t('rigd.clip_hold')} px={X + 4} py={337} tx={200} ty={300} />
           <Label text={`${t('rigd.snood_fluoro')} ${dia(lang, 30, 35)}`} px={X - 20} py={250} tx={20} ty={130} />
           <Label text={t('rigd.grapnel')} px={X + 20} py={395} tx={200} ty={400} bold />
-          <SvgText fontFamily={FONT} x={200} y={70} fontSize={12} fill={C.danger} fontWeight="700">{t('rigd.no_braid')}</SvgText>
+          <T x={200} y={70} fontSize={12} fill={C.danger} fontWeight="700">{t('rigd.no_braid')}</T>
         </G>
       ) };
     case 'self_hooking':
@@ -420,7 +461,7 @@ function draw(id: RigDiagramId, t: Tx, lang: string): { h: number; body: React.R
           <Label text={t('rigd.pulley_swivel')} px={X - 6} py={160} tx={14} ty={130} bold />
           <Label text={t('rigd.snood')} px={X + 70} py={210} tx={230} ty={190} />
           <Label text={t('rigd.sinker')} px={X - 12} py={350} tx={14} ty={300} />
-          <SvgText fontFamily={FONT} x={180} y={418} fontSize={12} fontWeight="700" fill={INK} textAnchor="middle">{t('rigd.rock_ground')}</SvgText>
+          <T x={180} y={418} fontSize={12} fontWeight="700" fill={INK} textAnchor="middle">{t('rigd.rock_ground')}</T>
         </G>
       ) };
     case 'high_snood':
@@ -475,7 +516,7 @@ function draw(id: RigDiagramId, t: Tx, lang: string): { h: number; body: React.R
           <Label text={t('rigd.braid')} px={X + 2} py={80} tx={200} ty={70} />
           <Label text={t('rigd.fluoro_leader')} px={X + 2} py={210} tx={200} ty={200} />
           <Label text={t('rigd.egi')} px={X + 40} py={320} tx={220} ty={270} bold max={14} />
-          <SvgText fontFamily={FONT} x={14} y={380} fontSize={12} fontWeight="700" fill={C.ocean}>{t('rigd.egi_anim')}</SvgText>
+          <T x={14} y={380} fontSize={12} fontWeight="700" fill={C.ocean}>{t('rigd.egi_anim')}</T>
         </G>
       ) };
     case 'rotten_bottom':
@@ -504,7 +545,7 @@ function draw(id: RigDiagramId, t: Tx, lang: string): { h: number; body: React.R
           <Path d={`M280 230 q15 -6 40 0 l8 -6 l0 14 l-8 -6 q-25 8 -40 0 z`} fill="#26A69A" stroke="#00695C" strokeWidth={1} />
           <Ground y={320} />
           <DimV x={300} y1={240} y2={318} text="2–5 m" />
-          <SvgText fontFamily={FONT} x={14} y={130} fontSize={12} fontWeight="700" fill={INK}>→ {t('rigd.troll_speed')}</SvgText>
+          <T x={14} y={130} fontSize={12} fontWeight="700" fill={INK}>→ {t('rigd.troll_speed')}</T>
           <Label text={t('rigd.troll_depth')} px={280} py={230} tx={20} ty={200} bold max={22} />
         </G>
       ) };

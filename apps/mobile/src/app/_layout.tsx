@@ -63,6 +63,7 @@ function App({ rtl, t }: { rtl: boolean; t: ReturnType<typeof useApp>['t'] }) {
         <Stack.Screen name="species/index" options={{ title: t('fish.species_db') }} />
         <Stack.Screen name="species/[id]" options={{ title: t('fish.species_db') }} />
         <Stack.Screen name="calendar" options={{ title: t('fish.calendar') }} />
+        <Stack.Screen name="baits" options={{ title: t('bait.title') }} />
         <Stack.Screen name="leisure" options={{ title: t('leisure.title') }} />
         <Stack.Screen name="regulation" options={{ title: t('fish.regulation') }} />
         <Stack.Screen name="solunar" options={{ title: t('fish.solunar_cal') }} />

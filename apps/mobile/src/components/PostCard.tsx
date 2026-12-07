@@ -1,12 +1,14 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Image, Platform, Pressable, Share, StyleSheet, Text, View } from 'react-native';
-import { router } from 'expo-router';
+import { router, usePathname } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { baseLang, speciesById, speciesPhoto } from '@bhar/core';
 import { useApp } from '@/lib/app-context';
 import { speciesImage } from '@/lib/speciesImages';
 import type { Post, ReportReason } from '@/lib/backend';
 import { C, R, S, themed } from '@/lib/theme';
 import { Muted, Row, Txt } from './ui';
+import { ImageViewer } from './ImageViewer';
 
 const TYPE_ICON: Record<string, string> = { catch: '🐟', trip: '⛵', tip: '💡', question: '❓', observation: '🌊', text: '📝' };
 const AVATAR_COLORS = ['#0B5C9E', '#13B5B1', '#1B7F4B', '#B26A00', '#7A3E9D', '#C62828'];
@@ -49,6 +51,13 @@ export function PostCard({ post, onChange }: { post: Post; onChange?: () => void
   const ago = useTimeAgo();
   const [menu, setMenu] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+  const [viewer, setViewer] = useState<number | null>(null); // photo ouverte en grand (index), sans recharger la publication
+  // J'aime affiché tout de suite (carte et photo en grand), puis confirmé par le rechargement.
+  const [liked, setLiked] = useState(post.reacted_by_me);
+  const [likes, setLikes] = useState(post.reaction_count);
+  useEffect(() => { setLiked(post.reacted_by_me); setLikes(post.reaction_count); }, [post.reacted_by_me, post.reaction_count]);
+  const pathname = usePathname();
+  const insets = useSafeAreaInsets();
   const sp = post.species_id ? speciesById(post.species_id) : null;
   const spPhoto = sp ? speciesPhoto(sp.id) : null;
   const spImg = sp ? speciesImage(sp.id, sp.photoUrl) : null;
@@ -61,6 +70,14 @@ export function PostCard({ post, onChange }: { post: Post; onChange?: () => void
     if (Platform.OS === 'web') { await (navigator as Navigator & { share?: (d: { text: string }) => Promise<void> }).share?.({ text }).catch(() => {}); }
     else await Share.share({ message: text });
   };
+  const toggleLike = async () => {
+    if (!session) { setViewer(null); router.push('/auth'); return; }
+    const next = !liked;
+    setLiked(next); setLikes((n) => Math.max(0, n + (next ? 1 : -1)));
+    try { await backend.react(post.id, next); onChange?.(); } catch { setLiked(!next); setLikes((n) => Math.max(0, n + (next ? -1 : 1))); }
+  };
+  // Commenter depuis la photo : ferme la photo ; ouvre la publication seulement si on n'y est pas déjà.
+  const openComments = () => { setViewer(null); if (pathname !== `/post/${post.id}`) router.push(`/post/${post.id}`); };
   const report = (reason: ReportReason) => need(() => backend.report('post', post.id, reason), t('community.reported'));
   const obsCond = post.conditions_observed as Record<string, string> | null;
   const modelCond = post.conditions_model as Record<string, number | string | null> | null;
@@ -101,11 +118,15 @@ export function PostCard({ post, onChange }: { post: Post; onChange?: () => void
       {/* content */}
       <Pressable onPress={() => router.push(`/post/${post.id}`)}>
         {post.body ? <Txt style={{ marginTop: S.sm, paddingHorizontal: S.md, fontSize: 17, lineHeight: 25 }}>{post.body}</Txt> : null}
-        {images.length ? images.map((m) => (
-          <Image key={m.path} source={{ uri: m.url }} style={s.photo} resizeMode="cover" accessibilityLabel="photo" />
+        {images.length ? images.map((m, i) => (
+          <Pressable key={m.path} onPress={() => setViewer(i)} accessibilityRole="imagebutton" accessibilityLabel={t('community.open_photo')}>
+            <Image source={{ uri: m.url }} style={s.photo} resizeMode="cover" accessibilityLabel="photo" />
+          </Pressable>
         )) : post.type === 'catch' && spImg ? (
           <View>
-            <Image source={spImg} style={[s.photo, { height: 200 }]} resizeMode="cover" accessibilityLabel={sp?.frName} />
+            <Pressable onPress={() => setViewer(0)} accessibilityRole="imagebutton" accessibilityLabel={t('community.open_photo')}>
+              <Image source={spImg} style={[s.photo, { height: 200 }]} resizeMode="cover" accessibilityLabel={sp?.frName} />
+            </Pressable>
             <Text style={s.credit} numberOfLines={1}>📷 {spPhoto?.author ?? '—'} · {spPhoto?.license ?? ''}</Text>
           </View>
         ) : null}
@@ -130,17 +151,48 @@ export function PostCard({ post, onChange }: { post: Post; onChange?: () => void
         {post.type === 'observation' ? <Muted style={{ fontSize: 13, paddingHorizontal: S.md }}>{t('community.observation_note')}</Muted> : null}
       </Pressable>
 
+      {viewer !== null ? (
+        <ImageViewer images={images.length ? images.map((m) => ({ uri: m.url })) : spImg ? [spImg] : []} index={viewer} onClose={() => setViewer(null)}
+          footer={
+            <View style={{ paddingHorizontal: S.md, paddingTop: S.md, paddingBottom: Math.max(insets.bottom, S.sm) }}>
+              <Row style={{ gap: S.sm, flexWrap: 'nowrap' }}>
+                <Avatar name={name} url={post.avatar_url} size={32} />
+                <Text style={s.vName} numberOfLines={1}>{name}</Text>
+                <Text style={s.vMuted}>· {ago(post.publish_at)}</Text>
+              </Row>
+              {post.body ? <Text style={s.vBody} numberOfLines={4}>{post.body}</Text> : null}
+              {likes || post.comment_count ? (
+                <Row style={{ justifyContent: 'space-between', marginTop: S.sm }}>
+                  <Text style={s.vMuted}>{likes ? `🐟 ${likes}` : ''}</Text>
+                  <Text style={s.vMuted}>{post.comment_count ? `${post.comment_count} 💬` : ''}</Text>
+                </Row>
+              ) : null}
+              <View style={s.vActions}>
+                <Pressable onPress={toggleLike} accessibilityRole="button" accessibilityLabel={t('community.like')} accessibilityState={{ selected: liked }} style={s.vAction}>
+                  <Text style={{ fontSize: 20 }}>{liked ? '💙' : '🐟'}</Text><Text style={[s.vActionText, liked && { color: '#64B5F6' }]}>{t('community.like')}</Text>
+                </Pressable>
+                <Pressable onPress={openComments} accessibilityRole="button" accessibilityLabel={t('community.comment')} style={s.vAction}>
+                  <Text style={{ fontSize: 20 }}>💬</Text><Text style={s.vActionText}>{t('community.comment')}</Text>
+                </Pressable>
+                <Pressable onPress={share} accessibilityRole="button" accessibilityLabel={t('community.share')} style={s.vAction}>
+                  <Text style={{ fontSize: 20 }}>↗️</Text><Text style={s.vActionText}>{t('community.share')}</Text>
+                </Pressable>
+              </View>
+            </View>
+          } />
+      ) : null}
+
       {/* counters */}
-      {post.reaction_count || post.comment_count ? (
+      {likes || post.comment_count ? (
         <Row style={{ justifyContent: 'space-between', paddingHorizontal: S.md, marginTop: S.sm }}>
-          <Muted>{post.reaction_count ? `🐟 ${post.reaction_count}` : ''}</Muted>
+          <Muted>{likes ? `🐟 ${likes}` : ''}</Muted>
           <Muted>{post.comment_count ? `${post.comment_count} 💬` : ''}</Muted>
         </Row>
       ) : null}
 
       {/* big action bar */}
       <View style={s.actions}>
-        <Action icon={post.reacted_by_me ? '💙' : '🐟'} label={t('community.like')} active={post.reacted_by_me} onPress={need(() => backend.react(post.id, !post.reacted_by_me))} />
+        <Action icon={liked ? '💙' : '🐟'} label={t('community.like')} active={liked} onPress={toggleLike} />
         <Action icon="💬" label={t('community.comment')} onPress={() => router.push(`/post/${post.id}`)} />
         <Action icon="↗️" label={t('community.share')} onPress={share} />
       </View>
@@ -161,4 +213,11 @@ const s = themed(() => StyleSheet.create({
   actionText: { fontSize: 15, fontWeight: '700', color: C.muted },
   menu: { marginHorizontal: S.md, marginTop: S.sm, borderRadius: R.sm, borderWidth: 1, borderColor: C.border, backgroundColor: C.sand },
   menuItem: { padding: S.md, minHeight: 44, justifyContent: 'center' },
+  // photo en grand : texte blanc sur fond sombre
+  vName: { color: '#FFF', fontWeight: '800', fontSize: 15, flexShrink: 1 },
+  vMuted: { color: '#CFD8DC', fontSize: 13 },
+  vBody: { color: '#FFF', fontSize: 15, lineHeight: 22, marginTop: S.sm },
+  vActions: { flexDirection: 'row', borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.2)', marginTop: S.sm },
+  vAction: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, minHeight: 48 },
+  vActionText: { color: '#FFF', fontSize: 14, fontWeight: '700' },
 }));

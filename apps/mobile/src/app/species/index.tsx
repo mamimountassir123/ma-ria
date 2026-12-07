@@ -5,6 +5,7 @@ import {
   baseLang, EDITORIAL_ORDER, editorialTier, profileCoasts, profileFor, searchSpecies, sortByEditorialOrder,
   type GuideTechnique, type Species,
 } from '@bhar/core';
+import Svg, { Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 import { speciesImage } from '@/lib/speciesImages';
 import { Chip, ChipRow, Field, Loading, Muted, Screen } from '@/components/ui';
 import { useApp } from '@/lib/app-context';
@@ -71,9 +72,15 @@ export default function SpeciesList() {
               const photo = speciesImage(sp.id, sp.photoUrl);
               return (
                 <Pressable key={sp.id} onPress={() => router.push(`/species/${sp.id}`)} accessibilityRole="button" accessibilityLabel={ar ? sp.arName : sp.frName}
-                  style={({ pressed }) => [s.card, pressed && { opacity: 0.85 }]}>
-                  {photo ? <Image source={photo} style={s.photo} resizeMode="cover" /> : <View style={[s.photo, s.noPhoto]}><Text style={{ fontSize: 44 }}>🐟</Text></View>}
-                  <View style={{ padding: S.sm }}>
+                  style={({ pressed }) => [s.card, pressed && { opacity: 0.9, transform: [{ scale: 0.98 }] }]}>
+                  {photo ? <Image source={photo} style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' }} resizeMode="cover" /> : <SeaBg />}
+                  {/* Dégradé sombre en bas : le nom reste lisible sur toutes les photos */}
+                  <Svg style={StyleSheet.absoluteFill} viewBox="0 0 10 10" preserveAspectRatio="none">
+                    <Defs><LinearGradient id="spshade" x1="0" y1="0" x2="0" y2="1"><Stop offset="0.3" stopColor="#000" stopOpacity="0" /><Stop offset="1" stopColor="#000" stopOpacity="0.78" /></LinearGradient></Defs>
+                    <Rect width="10" height="10" fill="url(#spshade)" />
+                  </Svg>
+                  {!photo ? <Text style={s.noPhotoIcon}>🐟</Text> : null}
+                  <View style={s.label}>
                     <Text style={s.name} numberOfLines={1}>{ar ? sp.arName : sp.frName}</Text>
                     <Text style={s.sub} numberOfLines={1}>{ar ? sp.frName : sp.scientificName}</Text>
                     {sp.darija[0] ? <Text style={s.darija} numberOfLines={1}>🗣 {sp.darija[0].arabic ?? sp.darija[0].name}</Text> : null}
@@ -92,10 +99,21 @@ export default function SpeciesList() {
 const s = themed(() => StyleSheet.create({
   group: { fontSize: 15, fontWeight: '900', color: C.deep, marginTop: S.md, marginBottom: 2 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -5 },
-  card: { flexBasis: '46%', flexGrow: 1, maxWidth: '50%', margin: 5, backgroundColor: C.card, borderRadius: R.md, borderWidth: 1, borderColor: C.border, overflow: 'hidden' },
-  photo: { width: '100%', height: 120, backgroundColor: C.foam },
-  noPhoto: { alignItems: 'center', justifyContent: 'center' },
-  name: { fontSize: 17, fontWeight: '900', color: C.deep },
-  sub: { fontSize: 13, color: C.muted, fontStyle: 'italic' },
-  darija: { fontSize: 14, color: C.ocean, fontWeight: '700', marginTop: 2 },
+  card: { flexBasis: '46%', flexGrow: 1, maxWidth: '50%', aspectRatio: 1.35, margin: 5, backgroundColor: '#0E5F86', borderRadius: R.lg, overflow: 'hidden' },
+  noPhotoIcon: { position: 'absolute', top: 30, alignSelf: 'center', fontSize: 56 },
+  label: { position: 'absolute', left: 10, right: 10, bottom: 10 },
+  name: { fontSize: 18, fontWeight: '900', color: '#fff', textShadowColor: 'rgba(0,0,0,0.6)', textShadowRadius: 6 },
+  sub: { fontSize: 12, color: 'rgba(255,255,255,0.85)', fontStyle: 'italic' },
+  darija: { fontSize: 14, color: '#FFD27A', fontWeight: '800', marginTop: 2 },
 }));
+
+/** Fond « mer » pour une espèce sans photo. */
+function SeaBg() {
+  return (
+    <Svg style={StyleSheet.absoluteFill} viewBox="0 0 100 100" preserveAspectRatio="none">
+      <Defs><LinearGradient id="seabg" x1="0" y1="0" x2="0" y2="1"><Stop offset="0" stopColor="#3FB6D9" /><Stop offset="1" stopColor="#0B4F7A" /></LinearGradient></Defs>
+      <Rect width="100" height="100" fill="url(#seabg)" />
+      <Path d="M0 30 Q25 24 50 30 T100 30 V34 Q75 28 50 34 T0 34Z" fill="#fff" opacity="0.18" />
+    </Svg>
+  );
+}
