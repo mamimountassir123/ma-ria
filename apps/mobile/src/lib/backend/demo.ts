@@ -245,7 +245,7 @@ export class DemoBackend implements Backend {
 
   // personal
   async listCatches() { this.me(); return [...this.catches].sort((a, b) => b.caught_at.localeCompare(a.caught_at)); }
-  async createCatch(c: Omit<CatchEntry, 'id'>) { this.me(); if (!c.model_consent && c.conditions_model) throw new Error('consent required'); this.catches.push({ ...c, id: id() }); }
+  async createCatch(c: Omit<CatchEntry, 'id'> & { id?: string }) { this.me(); if (!c.model_consent && c.conditions_model) throw new Error('consent required'); if (c.id && this.catches.some((x) => x.id === c.id)) return; this.catches.push({ ...c, id: c.id ?? id() }); }
   async deleteCatch(cid: string) { this.catches = this.catches.filter((c) => c.id !== cid); }
   async listSpots() { this.me(); return this.spots; }
   async createSpot(s: Omit<Spot, 'id'>) { this.me(); this.spots.push({ ...s, id: id() }); }

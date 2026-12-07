@@ -54,6 +54,12 @@ Légende : ✅ implémenté **et testé** · 🟡 implémenté, test partiel/man
 - ✅ `npm run test:db:lite` : migrations + seed + tests Mesayed + annulation/réapplication sur PGlite, sans PostgreSQL installé.
 - ⏳ Annulation : les fichiers photo du bucket ne sont pas supprimés par le script SQL (procédure en tête du fichier de rollback).
 
+## Itération 26 (07/12/2026) — photos de poissons en fond, carnet de pêche hors ligne
+
+- 🟡 Calendrier annuel et carnet de pêche : chaque carte d'espèce a la photo du poisson en fond (photos livrées avec l'app, donc aussi hors ligne), sous un voile sombre pour garder le texte lisible (`components/FishBgCard.tsx`). Sans photo connue : carte normale. Vérifié sur le Web (calendrier).
+- 🟡 Carnet de pêche hors ligne (`lib/catchQueue.ts`, testé) : la dernière liste est gardée sur le téléphone et affichée sans réseau (« 📴 Hors ligne ») ; une prise ajoutée sans réseau est gardée dans une file locale (badge « ⏳ En attente de réseau ») puis envoyée automatiquement au prochain chargement avec réseau. L'id est créé sur le téléphone : un renvoi ne crée pas de doublon (`createCatch` ignore le doublon 23505). Les conditions du modèle demandent le réseau : sans réseau, la prise est gardée sans elles. Données rangées par compte. Espèces : liste livrée avec l'app si le réseau manque. Non testé sur téléphone en mode avion.
+- Tests : 199 (core) + 43 (app) ; typecheck OK.
+
 ## Itération 25 (04/12/2026) — barre de navigation flottante (v1.4.0)
 
 - 🟡 Barre du bas remplacée par une « pilule » flottante (bouts arrondis, icônes seules, point sous l'onglet actif, nom lu par les lecteurs d'écran) montée à la racine (`components/FloatingNav.tsx`) : visible sur **tous** les écrans, y compris les pages ouvertes depuis un onglet (espèces, guides, messages…), jamais cachée. Onglet actif aussi sur les écrans enfants (`lib/navTabs.ts`, testé). Les écrans réservent l'espace en bas (`Screen`). Appui sur Accueil : retour, rechargement, haut de page. Vérifié sur le Web ; Android/iOS non testés.

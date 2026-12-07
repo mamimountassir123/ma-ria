@@ -360,9 +360,12 @@ export class SupabaseBackend implements Backend {
 
   // ---------- personal ----------
   async listCatches() { return must(await this.sb.from('catches').select('*').order('caught_at', { ascending: false })) as CatchEntry[]; }
-  async createCatch(c: Omit<CatchEntry, 'id'>) {
+  async createCatch(c: Omit<CatchEntry, 'id'> & { id?: string }) {
     const { spot_name: _s, ...rest } = c;
-    must(await this.sb.from('catches').insert({ ...rest, user_id: this.me() }));
+    const r = await this.sb.from('catches').insert({ ...rest, user_id: this.me() });
+    // Prise déjà envoyée (synchronisation hors ligne relancée) : même id → rien à refaire.
+    if (r.error && (r.error as { code?: string }).code === '23505' && c.id) return;
+    must(r);
   }
   async deleteCatch(id: string) { must(await this.sb.from('catches').delete().eq('id', id)); }
   async listSpots() { return must(await this.sb.from('spots').select('id, name, lat, lon, notes').order('name')) as Spot[]; }

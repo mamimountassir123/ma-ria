@@ -2,7 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { baseLang } from '@bhar/core';
 import { View } from 'react-native';
 import { CALENDAR_SEED, MONTHS_LONG, REGIONS, type CalendarEntry, type Species } from '@bhar/core';
-import { Card, Chip, ChipRow, Empty, Muted, Row, Screen, SourcesLink, Txt } from '@/components/ui';
+import { Chip, ChipRow, Empty, Muted, Row, Screen, SourcesLink, Txt } from '@/components/ui';
+import { FishBgCard, hasFishPhoto, ON_PHOTO } from '@/components/FishBgCard';
 import { useApp } from '@/lib/app-context';
 import { C, S, themed } from '@/lib/theme';
 
@@ -35,23 +36,24 @@ export default function Calendar() {
       </Row>
       {bySpecies.length === 0 ? <Empty text={t('cal.empty')} /> : bySpecies.map((sid) => {
         const sp = species.find((s) => s.id === sid);
+        const ph = hasFishPhoto(sid);
         return (
-          <Card key={sid}>
-            <Txt style={{ fontWeight: '800' }}>{sp ? (baseLang(lang) === 'ar' ? sp.arName : sp.frName) : sid}</Txt>
+          <FishBgCard key={sid} speciesId={sid}>
+            <Txt style={{ fontWeight: '800', fontSize: 17, ...(ph ? { color: ON_PHOTO.text } : null) }}>{sp ? (baseLang(lang) === 'ar' ? sp.arName : sp.frName) : sid}</Txt>
             {shown.filter((e) => e.speciesId === sid).map((e, k) => (
               <View key={k} style={{ marginTop: S.sm }}>
-                <Muted>{t(KIND_KEY[e.kind])}</Muted>
+                <Muted style={ph ? { color: ON_PHOTO.muted } : undefined}>{t(KIND_KEY[e.kind])}</Muted>
                 <Row style={{ gap: 2 }}>
                   {MONTHS_LONG[lang].map((m, i) => (
-                    <View key={m} style={{ flex: 1, minWidth: 18, height: 18, borderRadius: 3, backgroundColor: e.months.includes(i + 1) ? KIND_COLOR[e.kind] : C.unknownBg, alignItems: 'center' }}>
-                      <Muted style={{ fontSize: 9, color: e.months.includes(i + 1) ? '#fff' : C.muted, fontWeight: '700' }}>{m.slice(0, 1).toUpperCase()}</Muted>
+                    <View key={m} style={{ flex: 1, minWidth: 18, height: 18, borderRadius: 3, backgroundColor: e.months.includes(i + 1) ? KIND_COLOR[e.kind] : ph ? ON_PHOTO.cellOff : C.unknownBg, alignItems: 'center' }}>
+                      <Muted style={{ fontSize: 9, color: e.months.includes(i + 1) || ph ? '#fff' : C.muted, fontWeight: '700' }}>{m.slice(0, 1).toUpperCase()}</Muted>
                     </View>
                   ))}
                 </Row>
-                {e.noteI18n || e.note ? <Muted style={{ fontSize: 12, marginTop: 4 }}>{e.noteI18n ? e.noteI18n[baseLang(lang) === 'ar' ? 'ar' : 'fr'] : e.note}</Muted> : null}
+                {e.noteI18n || e.note ? <Muted style={{ fontSize: 12, marginTop: 4, ...(ph ? { color: ON_PHOTO.muted } : null) }}>{e.noteI18n ? e.noteI18n[baseLang(lang) === 'ar' ? 'ar' : 'fr'] : e.note}</Muted> : null}
               </View>
             ))}
-          </Card>
+          </FishBgCard>
         );
       })}
       <SourcesLink items={shown.flatMap((e) => e.sources.map((s) => ({ title: s.title, url: s.url, detail: s.accessed })))} />

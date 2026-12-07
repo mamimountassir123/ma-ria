@@ -1,11 +1,13 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { baseLang } from '@bhar/core';
-import { computeStats, PLACES, TECHNIQUES, type Species, type Technique } from '@bhar/core';
+import { computeStats, PLACES, SPECIES, TECHNIQUES, type Species, type Technique } from '@bhar/core';
 import { Badge, Button, Card, Empty, Field, Gap, H2, Muted, Row, Screen, Section, Stat, Switch, Txt } from '@/components/ui';
 import { Bars } from '@/components/charts';
 import { Picker } from '@/components/Picker';
 import { RequireAuth } from '@/components/RequireAuth';
+import { FishBgCard, hasFishPhoto, ON_PHOTO } from '@/components/FishBgCard';
 import { useApp } from '@/lib/app-context';
+import { dropFromQueue, enqueue, flushQueue, isNetworkError, mergeCatches, newLocalId, readCache, readQueue, writeCache } from '@/lib/catchQueue';
 import type { CatchEntry } from '@/lib/backend';
 import { C, S } from '@/lib/theme';
 import { MONTHS_LONG } from '@bhar/core';
@@ -15,27 +17,55 @@ export default function Logbook() {
 }
 
 function LogbookInner() {
-  const { t, lang, backend, place, refPlaceId } = useApp();
-  const [list, setList] = useState<CatchEntry[]>([]);
+  const { t, lang, backend, place, refPlaceId, session } = useApp();
+  const uid = session!.userId;
+  const [list, setList] = useState<(CatchEntry & { pending?: true })[]>([]);
+  const [offline, setOffline] = useState(false);
+  const [info, setInfo] = useState<string | null>(null);
   const [species, setSpecies] = useState<Species[]>([]);
   const [adding, setAdding] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [form, setForm] = useState({ species_id: null as string | null, technique: null as Technique | null, size: '', weight: '', bait: '', notes: '', date: new Date().toISOString().slice(0, 16), placeId: refPlaceId, consent: false, sea: '' });
-  const load = useCallback(() => backend.listCatches().then(setList).catch((e) => setErr(e.message)), [backend]);
-  useEffect(() => { load(); backend.listSpecies().then(setSpecies); }, [load, backend]);
+  // Hors ligne : on envoie d'abord les prises en attente, puis on lit la liste ; sans réseau, la
+  // dernière liste gardée sur le téléphone est affichée avec les prises en attente.
+  const load = useCallback(async () => {
+    const f = await flushQueue(uid, (c) => backend.createCatch(c));
+    if (f.error) setErr(f.error.message);
+    const queue = await readQueue(uid);
+    try {
+      const server = await backend.listCatches();
+      await writeCache(uid, server);
+      setOffline(false);
+      setList(mergeCatches(server, queue));
+    } catch (e) {
+      if (!isNetworkError(e)) setErr((e as Error).message);
+      setOffline(true);
+      setList(mergeCatches(await readCache(uid), queue));
+    }
+  }, [backend, uid]);
+  // Sans réseau : la liste des espèces livrée avec l'app.
+  useEffect(() => { load(); backend.listSpecies().then(setSpecies).catch(() => setSpecies(SPECIES)); }, [load, backend]);
 
   const save = async () => {
-    setErr(null);
+    setErr(null); setInfo(null);
     try {
       const p = PLACES.find((x) => x.id === form.placeId)!;
       const caughtAt = new Date(form.date).toISOString();
-      const model = form.consent ? await backend.catchConditions(p.lat, p.lon, caughtAt) : null;
-      await backend.createCatch({
-        caught_at: caughtAt, species_id: form.species_id, technique: form.technique,
+      // Conditions du modèle : besoin du réseau ; sans réseau la prise est gardée sans elles.
+      const model = form.consent ? await backend.catchConditions(p.lat, p.lon, caughtAt).catch((e) => { if (isNetworkError(e)) return null; throw e; }) : null;
+      const entry: CatchEntry = {
+        id: newLocalId(), caught_at: caughtAt, species_id: form.species_id, technique: form.technique,
         size_cm: form.size ? Number(form.size) : null, weight_kg: form.weight ? Number(form.weight) : null,
         bait: form.bait || null, spot_name: p.name.fr, lat: p.lat, lon: p.lon, notes: form.notes || null, photo_paths: [],
         conditions_observed: form.sea ? { sea_state: form.sea } : null, conditions_model: model, model_consent: form.consent,
-      });
+      };
+      try {
+        await backend.createCatch(entry);
+      } catch (e) {
+        if (!isNetworkError(e)) throw e;
+        await enqueue(uid, entry);
+        setInfo(t('logbook.saved_offline'));
+      }
       setAdding(false); load();
     } catch (e) { setErr((e as Error).message); }
   };
@@ -46,6 +76,8 @@ function LogbookInner() {
   return (
     <Screen noRefresh title={t('logbook.title')}>
       <Muted>🔒 {t('logbook.private')}</Muted>
+      {offline ? <Muted>📴 {t('logbook.offline_list')}</Muted> : null}
+      {info ? <Txt style={{ color: C.ok }}>✓ {info}</Txt> : null}
       <Gap h={S.sm} />
       {!adding ? <Button label={t('logbook.add')} onPress={() => setAdding(true)} /> : (
         <Card>
@@ -86,20 +118,26 @@ function LogbookInner() {
         </Card>
       </Section>
       <Section title={t('profile.catches')}>
-        {list.length === 0 ? <Empty text={t('logbook.empty')} /> : list.map((c) => (
-          <Card key={c.id}>
+        {list.length === 0 ? <Empty text={t('logbook.empty')} /> : list.map((c) => {
+          const ph = hasFishPhoto(c.species_id);
+          const tx = ph ? { color: ON_PHOTO.text } : undefined;
+          const mu = ph ? { color: ON_PHOTO.muted } : undefined;
+          return (
+          <FishBgCard key={c.id} speciesId={c.species_id}>
             <Row style={{ justifyContent: 'space-between' }}>
-              <H2>{c.species_id ? spName(c.species_id) : '?'}</H2>
-              <Muted>{c.caught_at.slice(0, 16).replace('T', ' ')}</Muted>
+              <H2 style={tx}>{c.species_id ? spName(c.species_id) : '?'}</H2>
+              <Muted style={mu}>{c.caught_at.slice(0, 16).replace('T', ' ')}</Muted>
             </Row>
-            <Txt>{[c.technique ? t('tech.' + c.technique) : null, c.size_cm ? `${c.size_cm} cm` : null, c.weight_kg ? `${c.weight_kg} kg` : null, c.bait, c.spot_name].filter(Boolean).join(' · ')}</Txt>
-            {c.notes ? <Muted>{c.notes}</Muted> : null}
-            {c.conditions_observed ? <Muted>👁 {t('community.conditions_observed')} : {String((c.conditions_observed as { sea_state?: string }).sea_state ?? '')}</Muted> : null}
-            {c.conditions_model ? (() => { const m = c.conditions_model as Record<string, number | string | null>; return <Muted>🖥 {t('community.conditions_model')} : 🌊 {m.waveHeight ?? '—'} m · 💨 {m.windSpeed ?? '—'} km/h · 🌡 {m.seaTemp ?? '—'} °C · {m.tideState ?? ''}</Muted>; })() : null}
+            {c.pending ? <Badge label={'⏳ ' + t('logbook.pending')} fg="#7A4B00" bg="#FFE7B3" /> : null}
+            <Txt style={tx}>{[c.technique ? t('tech.' + c.technique) : null, c.size_cm ? `${c.size_cm} cm` : null, c.weight_kg ? `${c.weight_kg} kg` : null, c.bait, c.spot_name].filter(Boolean).join(' · ')}</Txt>
+            {c.notes ? <Muted style={mu}>{c.notes}</Muted> : null}
+            {c.conditions_observed ? <Muted style={mu}>👁 {t('community.conditions_observed')} : {String((c.conditions_observed as { sea_state?: string }).sea_state ?? '')}</Muted> : null}
+            {c.conditions_model ? (() => { const m = c.conditions_model as Record<string, number | string | null>; return <Muted style={mu}>🖥 {t('community.conditions_model')} : 🌊 {m.waveHeight ?? '—'} m · 💨 {m.windSpeed ?? '—'} km/h · 🌡 {m.seaTemp ?? '—'} °C · {m.tideState ?? ''}</Muted>; })() : null}
             <Gap h={S.sm} />
-            <Button small kind="ghost" label={t('common.delete')} onPress={() => backend.deleteCatch(c.id).then(load)} />
-          </Card>
-        ))}
+            <Button small kind="ghost" label={t('common.delete')} onPress={() => (c.pending ? dropFromQueue(uid, c.id) : backend.deleteCatch(c.id)).then(load).catch((e) => setErr(isNetworkError(e) ? t('logbook.delete_offline') : e.message))} />
+          </FishBgCard>
+          );
+        })}
       </Section>
     </Screen>
   );

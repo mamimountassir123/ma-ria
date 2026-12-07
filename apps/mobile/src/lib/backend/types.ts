@@ -215,7 +215,8 @@ export interface Backend {
   createObservation(o: NewObservation): Promise<void>;
   // personal
   listCatches(): Promise<CatchEntry[]>;
-  createCatch(c: Omit<CatchEntry, 'id'>): Promise<void>;
+  /** `id` facultatif : fourni par le carnet hors ligne pour que l'envoi soit idempotent. */
+  createCatch(c: Omit<CatchEntry, 'id'> & { id?: string }): Promise<void>;
   deleteCatch(id: string): Promise<void>;
   listSpots(): Promise<Spot[]>;
   createSpot(s: Omit<Spot, 'id'>): Promise<void>;

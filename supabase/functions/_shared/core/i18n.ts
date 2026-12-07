@@ -449,6 +449,10 @@ const fr: Dict = {
   'logbook.spot': 'Spot',
   'logbook.notes': 'Notes',
   'logbook.empty': 'Aucune prise enregistrée.',
+  'logbook.pending': "En attente de réseau — envoi automatique",
+  'logbook.saved_offline': "Pas de réseau : prise gardée sur le téléphone, envoyée dès que le réseau revient.",
+  'logbook.offline_list': "Hors ligne : dernière liste gardée sur le téléphone.",
+  'logbook.delete_offline': "Pas de réseau : réessayez la suppression plus tard.",
 
   'assistant.title': 'Assistant MOUJA',
   'assistant.placeholder': 'Ex : Est-ce que la mer sera calme demain à Salé ?',
@@ -1752,6 +1756,10 @@ const ar: Dict = {
   'logbook.spot': 'المكان',
   'logbook.notes': 'ملاحظات',
   'logbook.empty': 'لا توجد صيدات مسجلة.',
+  'logbook.pending': "في انتظار الشبكة — إرسال تلقائي",
+  'logbook.saved_offline': "لا توجد شبكة: حُفظت الصيدة في الهاتف وستُرسل عند عودة الشبكة.",
+  'logbook.offline_list': "بدون اتصال: آخر قائمة محفوظة في الهاتف.",
+  'logbook.delete_offline': "لا توجد شبكة: أعد محاولة الحذف لاحقاً.",
 
   'assistant.title': 'مساعد موجة',
   'assistant.placeholder': 'مثال: واش البحر غادي يكون هادئ غداً في سلا؟',
