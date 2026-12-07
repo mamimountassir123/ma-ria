@@ -3,6 +3,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { baseLang, currentSeason, publicPlacesForCity, REGIONS, searchSpotCities, spotCities } from '@bhar/core';
 import { Button, Card, Chip, ChipRow, ErrorBox, Field, Gap, H2, LinkRow, Muted, Reminders, Screen, Section, Txt } from '@/components/ui';
 import { speciesName } from '@/components/spots';
+import { NearbySpots } from '@/components/NearbySpots';
 import { useApp } from '@/lib/app-context';
 import { C, S } from '@/lib/theme';
 
@@ -35,6 +36,9 @@ export default function MesayedHome() {
 
   return (
     <Screen title={t('spots.title')} refreshing={loading} onRefresh={load}>
+      {/* En haut : les lieux publics proches de la position choisie (heure locale du téléphone) */}
+      <NearbySpots utcOffsetSeconds={-new Date().getTimezoneOffset() * 60} />
+      <Gap h={S.sm} />
       <Muted>{t('spots.subtitle')}</Muted>
       <ChipRow>
         <Chip label={`🎣 ${t('spots.mode_fishing')}`} active={mode === 'fishing'} onPress={() => setMode('fishing')} />
