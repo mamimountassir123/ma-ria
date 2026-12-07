@@ -4,12 +4,12 @@
 
 | Dossier | Fichiers | Où le mettre dans Play Console |
 |---|---|---|
-| `1_captures_telephone/arabe` | 7 captures 1080 × 1920 | Fiche Play Store (arabe) → Captures d'écran du téléphone |
-| `1_captures_telephone/francais` | 7 captures 1080 × 1920 | Fiche Play Store (français) → Captures d'écran du téléphone |
+| `1_captures_telephone/arabe` | 8 captures 1080 × 1920 | Fiche Play Store (arabe) → Captures d'écran du téléphone |
+| `1_captures_telephone/francais` | 8 captures 1080 × 1920 | Fiche Play Store (français) → Captures d'écran du téléphone |
 | `2_image_de_presentation` | 1024 × 500 | Image de présentation (obligatoire) |
 | `3_icone` | 512 × 512 | Icône de l'application |
 
-`apercu_toutes_les_captures.png` : les 14 captures sur une seule image, pour les revoir d'un coup d'œil. Ne pas la publier.
+`apercu_toutes_les_captures.png` : les 16 captures sur une seule image, pour les revoir d'un coup d'œil. Ne pas la publier.
 
 ## Ordre conseillé (le même dans les deux langues)
 
@@ -20,13 +20,14 @@
 5. La mer heure par heure (البحر ساعة بساعة)
 6. Les marées (المد والجزر)
 7. Les coins de pêche les plus proches (المصايد الأقرب إليك)
+8. Toute la mer dans une seule app (كل شيء في تطبيق واحد)
 
 ## Comment les mettre en ligne
 
 Play Console → Mouja → **Croissance → Présence sur le Play Store → Fiche principale du Play Store**.
 
 1. Choisir la langue : français, puis arabe (« Gérer les traductions »).
-2. Glisser les 7 captures de la bonne langue dans l'ordre ci-dessus.
+2. Glisser les 8 captures de la bonne langue dans l'ordre ci-dessus.
 3. Ajouter l'image de présentation et l'icône.
 4. Enregistrer.
 
