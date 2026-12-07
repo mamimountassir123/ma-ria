@@ -32,5 +32,5 @@ Play Console → MOUJA → **Croissance → Présence sur le Play Store → Fich
 ## Bon à savoir
 
 - Toutes les captures viennent de la vraie application (version web du 07/12/2026). Aucune donnée n'est inventée : les heures, marées et prévisions sont celles calculées ce jour-là pour Salé.
-- Les illustrations des spots (port, plage…) sont des dessins selon le type de lieu, comme dans l'application.
+- Les photos des spots (port, plage, cap…) sont des photos d'illustration selon le type de lieu (Wikimedia Commons, licences libres, auteur affiché sur chaque carte), pas la photo du lieu exact — comme dans l'application.
 - Format accepté par Google Play : PNG ou JPEG, de 320 à 3 840 px, rapport 9:16. Entre 2 et 8 captures par langue.

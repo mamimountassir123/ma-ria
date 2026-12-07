@@ -66,7 +66,10 @@ Légende : ✅ implémenté **et testé** · 🟡 implémenté, test partiel/man
 - 🟡 « Spots près de vous » (accueil, `NearbySpots`) : lieux publics OpenStreetMap à moins de 30 km, en grandes cartes avec illustration selon le type de lieu (port, plage, cap, jetée…, pas une photo du lieu), distance et prochaine période ; appui → page de la ville (Mesayed).
 - 🟡 Appâts (`/baits`, core `baits.ts`, testé) : 23 appâts relevés le 07/12/2026 dans des sources marocaines (pecheaumaroc.ma, seamar.ma, mesloisirs.ma, blogs de pêcheurs, boutiques, YouTube) avec extraits mot pour mot ; noms darija gardés seulement en confiance moyenne/haute (ex. بوزروك, الفاسخة / عكريش, القمرون, البوخو, بيلوطا, الحنيش, السيبيا) ; noms ambigus exclus (البيوضة, بوشوك). Grandes icônes illustrées (SVG), recherche fr / ar / darija, filtres Naturels / Vivants / Leurres, poissons liés (vers les fiches). Statut « à vérifier » partout. Accès : onglet Pêche, « Que voulez-vous faire ? », fiche espèce (icônes des appâts cités). Texte sur les appâts toxiques (dahir 1-73-255, art. 17) trouvé mais **non affiché** (à vérifier au BO).
 - 🟡 Liste des poissons : la photo remplit toute la carte, nom en blanc sur un dégradé sombre (lisible), nom darija en jaune ; fond « mer » pour les espèces sans photo.
-- Tests : 208 (core) + 50 (app) ; typecheck OK. Vérifié sur le Web (fr + ar).
+- 🟡 Spots près de vous : vraies photos en fond selon le type de lieu (port d'Essaouira, plage de Taghazout, Cap Spartel, Plage des Nations, port de Tanger), Wikimedia Commons, licences libres, auteur + licence affichés sur chaque carte (`core/place_photos.ts`, testé), dégradé sombre pour un texte lisible ; mention « photo d'illustration selon le type de lieu, pas la photo du lieu ». Plongée : illustration conservée.
+- Ordre des poissons : sar (chergho) et loup (der3i) en tête (choix de la propriétaire, 07/12/2026).
+- Images Play Store (`store/playstore/`) : 6 captures × fr / ar, image de présentation 1024×500, icône 512, guide.
+- Tests : 210 (core) + 50 (app) ; typecheck OK. Vérifié sur le Web (fr + ar).
 
 ## Itération 26 (07/12/2026) — photos de poissons en fond, carnet de pêche hors ligne
 

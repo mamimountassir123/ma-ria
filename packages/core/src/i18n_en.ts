@@ -196,7 +196,7 @@ export const en: Record<string, string> = {
   'near.title': "Spots near you",
   'near.next_feeding': "Next period {t}",
   'near.feeding_until': "Feeding until {t}",
-  'near.note': "known public places, illustration by type of place",
+  'near.note': "known public places · illustrative photo by type of place, not the place itself",
   'feed.best_title': "Best time to fish",
   'feed.now': "Fish are feeding now",
   'feed.until': "until {t}",

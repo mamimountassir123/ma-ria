@@ -1,12 +1,34 @@
 import React, { useMemo } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 import { router } from 'expo-router';
-import { baseLang, feedingForDay, feedingNow, formatHM, publicPlacesNear, type PublicPlace, type PublicPlaceKind } from '@bhar/core';
+import { baseLang, feedingForDay, feedingNow, formatHM, placePhoto, publicPlacesNear, type PublicPlace, type PublicPlaceKind } from '@bhar/core';
 import { GestureIsland } from '@/components/GestureIsland';
 import { publicPlaceName } from '@/components/PublicPlaces';
 import { useApp } from '@/lib/app-context';
 import { C, S, themed } from '@/lib/theme';
+
+// Photos par type de lieu, livrées avec l'app (hors ligne) ; crédits dans core/place_photos.ts.
+const PHOTO_FILES = {
+  port: require('../../assets/places/port.jpg'), beach: require('../../assets/places/beach.jpg'), cape: require('../../assets/places/cape.jpg'),
+  rocks: require('../../assets/places/rocks.jpg'), harbour: require('../../assets/places/harbour.jpg'),
+};
+
+/** Photo du type de lieu + dégradé sombre en bas (texte toujours lisible) ; sinon l'illustration. */
+function Background({ kind, id }: { kind: PublicPlaceKind; id: string }) {
+  const ph = placePhoto(kind);
+  if (!ph) return <Scene kind={kind} id={id} />;
+  const g = `ph-${id.replace(/\W/g, '')}`;
+  return (
+    <>
+      <Image source={PHOTO_FILES[ph.file]} resizeMode="cover" style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' }} />
+      <Svg width="100%" height="100%" viewBox="0 0 10 10" preserveAspectRatio="none" style={StyleSheet.absoluteFill}>
+        <Defs><LinearGradient id={g} x1="0" y1="0" x2="0" y2="1"><Stop offset="0" stopColor="#000" stopOpacity="0.25" /><Stop offset="0.4" stopColor="#000" stopOpacity="0" /><Stop offset="0.55" stopColor="#000" stopOpacity="0.15" /><Stop offset="1" stopColor="#000" stopOpacity="0.8" /></LinearGradient></Defs>
+        <Rect width="10" height="10" fill={`url(#${g})`} />
+      </Svg>
+    </>
+  );
+}
 
 const KINDS: PublicPlaceKind[] = ['fishing', 'jetty', 'breakwater', 'port', 'beach', 'cape'];
 
@@ -80,7 +102,7 @@ export function NearbySpots({ utcOffsetSeconds }: { utcOffsetSeconds: number }) 
           {spots.map((p) => (
             <Pressable key={p.id} onPress={() => router.push(`/mesayed/city/${p.cityId}`)} accessibilityRole="button" accessibilityLabel={name(p)}
               style={({ pressed }) => [st.card, pressed && { opacity: 0.9, transform: [{ scale: 0.98 }] }]}>
-              <Scene kind={p.kind} id={p.id} />
+              <Background kind={p.kind} id={p.id} />
               <View style={st.top}>
                 <View style={st.pill}><Text style={st.pillText}>{t('pub.kind.' + p.kind)}</Text></View>
                 <View style={[st.pill, { backgroundColor: '#F07A1A' }]}><Text style={[st.pillText, { color: '#fff' }]}>{p.km} km</Text></View>
@@ -89,6 +111,7 @@ export function NearbySpots({ utcOffsetSeconds }: { utcOffsetSeconds: number }) 
                 <Text style={st.name} numberOfLines={2}>{name(p)}</Text>
                 {next ? <Text style={st.sub}>🐟 {next.now ? t('near.feeding_until', { t: formatHM(next.ts, utcOffsetSeconds) }) : t('near.next_feeding', { t: formatHM(next.ts, utcOffsetSeconds) })}</Text> : null}
               </View>
+              {placePhoto(p.kind) ? <Text style={st.credit} numberOfLines={1}>📷 {placePhoto(p.kind)!.artist} · {placePhoto(p.kind)!.license}</Text> : null}
               <View style={st.arrow}><Text style={{ fontSize: 18, fontWeight: '900', color: '#06325A' }}>{lang === 'fr' || lang === 'en' ? '→' : '←'}</Text></View>
             </Pressable>
           ))}
@@ -101,13 +124,14 @@ export function NearbySpots({ utcOffsetSeconds }: { utcOffsetSeconds: number }) 
 
 const st = themed(() => StyleSheet.create({
   title: { fontSize: 20, fontWeight: '900', color: C.deep },
-  card: { width: 270, height: 168, borderRadius: 20, overflow: 'hidden', backgroundColor: '#1593B8' },
+  card: { width: 290, height: 185, borderRadius: 20, overflow: 'hidden', backgroundColor: '#1593B8' },
   top: { flexDirection: 'row', justifyContent: 'space-between', padding: 10 },
   pill: { backgroundColor: 'rgba(255,255,255,0.92)', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
   pillText: { fontSize: 12, fontWeight: '800', color: '#06325A' },
-  bottom: { position: 'absolute', start: 14, end: 58, bottom: 12 },
-  name: { fontSize: 20, fontWeight: '900', color: '#fff', textShadowColor: 'rgba(0,0,0,0.5)', textShadowRadius: 6 },
-  sub: { fontSize: 13, fontWeight: '700', color: '#fff', marginTop: 2, textShadowColor: 'rgba(0,0,0,0.5)', textShadowRadius: 4 },
+  bottom: { position: 'absolute', start: 14, end: 58, bottom: 14 },
+  name: { fontSize: 22, fontWeight: '900', color: '#fff', textShadowColor: 'rgba(0,0,0,0.7)', textShadowRadius: 8 },
+  sub: { fontSize: 14, fontWeight: '800', color: '#fff', marginTop: 2, textShadowColor: 'rgba(0,0,0,0.7)', textShadowRadius: 6 },
+  credit: { position: 'absolute', top: 44, end: 12, fontSize: 9, color: 'rgba(255,255,255,0.85)', maxWidth: 160, textShadowColor: 'rgba(0,0,0,0.8)', textShadowRadius: 3 },
   arrow: { position: 'absolute', end: 12, bottom: 12, width: 36, height: 36, borderRadius: 18, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' },
   note: { fontSize: 11, color: C.muted },
 }));

@@ -198,7 +198,7 @@ export const dar: Record<string, string> = {
   'near.title': "بلايص قراب ليك",
   'near.next_feeding': "الوقت الجاي {t}",
   'near.feeding_until': "كياكل حتى ل {t}",
-  'near.note': "بلايص عمومية معروفة، الرسمة على حساب نوع البلاصة",
+  'near.note': "بلايص عمومية معروفة · تصويرة على حساب نوع البلاصة، ماشي تصويرة البلاصة براسها",
   'feed.best_title': "أحسن وقت للصيد",
   'feed.now': "الحوت كياكل دابا",
   'feed.until': "حتى ل {t}",

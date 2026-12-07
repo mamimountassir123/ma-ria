@@ -176,7 +176,8 @@ export const greyMonths = (): MonthMark[] => Array.from({ length: 12 }, () => nu
  * Les céphalopodes forment un groupe à part. Les ids absents de species.ts sont ignorés.
  */
 export const EDITORIAL_ORDER: { speciesId: string; tier: 1 | 2 | 3; group: 'fish' | 'cephalopod' }[] = [
-  ...['dorade-royale', 'sar', 'loup', 'marbre', 'bogue', 'mulet', 'pageot', 'rouget'].map((speciesId) => ({ speciesId, tier: 1 as const, group: 'fish' as const })),
+  // Sar (chergho) et loup (der3i) en tête : choix de la propriétaire (07/12/2026), les plus pêchés à la canne selon elle.
+  ...['sar', 'loup', 'dorade-royale', 'marbre', 'bogue', 'mulet', 'pageot', 'rouget'].map((speciesId) => ({ speciesId, tier: 1 as const, group: 'fish' as const })),
   ...['tassergal', 'bonite', 'barracuda', 'seriole', 'liche', 'dente'].map((speciesId) => ({ speciesId, tier: 2 as const, group: 'fish' as const })),
   ...['congre', 'courbine', 'ombrine', 'pagre', 'merou', 'chinchard'].map((speciesId) => ({ speciesId, tier: 3 as const, group: 'fish' as const })),
   ...['calamar', 'seiche'].map((speciesId) => ({ speciesId, tier: 1 as const, group: 'cephalopod' as const })),

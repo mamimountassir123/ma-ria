@@ -306,8 +306,8 @@ describe('corrections après relecture', () => {
   });
   it('ordre éditorial : P1 d\'abord, céphalopodes à part', () => {
     const { fish, cephalopods } = sortByEditorialOrder(SPECIES);
-    expect(fish[0].id).toBe('dorade-royale');
-    expect(fish.slice(0, 8).map((s) => s.id)).toEqual(['dorade-royale', 'sar', 'loup', 'marbre', 'bogue', 'mulet', 'pageot', 'rouget']);
+    expect(fish[0].id).toBe('sar');
+    expect(fish.slice(0, 8).map((s) => s.id)).toEqual(['sar', 'loup', 'dorade-royale', 'marbre', 'bogue', 'mulet', 'pageot', 'rouget']);
     expect(cephalopods.map((s) => s.id)).toEqual(expect.arrayContaining(['calamar', 'seiche']));
     expect(fish.some((s) => s.id === 'calamar')).toBe(false);
   });
