@@ -183,6 +183,8 @@ export const en: Record<string, string> = {
   'feed.major': 'Strong period (about 2 h)',
   'feed.minor': 'Medium period (about 1 h)',
   'feed.none': 'No period calculated for this day.',
+  'spots.nearest': "Closest to {place}",
+  'spots.all_cities': "See all cities",
   'bait.title': "Baits",
   'bait.search_ph': "Sardine, shrimp, القمرون…",
   'bait.all': "All",

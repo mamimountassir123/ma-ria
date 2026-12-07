@@ -48,3 +48,15 @@ describe('Mesayed — filtres et itinéraire', () => {
     expect(directionsUrl(34.075, -6.825)).toBe('https://www.google.com/maps/dir/?api=1&destination=34.07500,-6.82500');
   });
 });
+
+import { citiesByDistance } from '../src/spots.ts';
+describe('villes les plus proches (mesayed)', () => {
+  it('sorts cities from nearest to farthest with distance', () => {
+    const sale = citiesByDistance(34.04, -6.8); // Salé
+    expect(sale[0].km).toBeLessThanOrEqual(sale[1].km);
+    expect(sale.slice(0, 3).map((c) => c.id)).toContain('sale');
+    expect(sale.at(-1)!.km).toBeGreaterThan(300);
+    const nador = citiesByDistance(35.17, -2.93);
+    expect(nador[0].id).toBe('nador');
+  });
+});

@@ -185,6 +185,8 @@ export const dar: Record<string, string> = {
   'feed.major': 'وقت قوي (تقريبا جوج سوايع)',
   'feed.minor': 'وقت متوسط (تقريبا ساعة)',
   'feed.none': 'ما كاين حتى وقت محسوب فهاد النهار.',
+  'spots.nearest': "الأقرب ل {place}",
+  'spots.all_cities': "شوف كاع المدن",
   'bait.title': "الطعوم",
   'bait.search_ph': "السردين، القمرون، بوزروك…",
   'bait.all': "كلشي",

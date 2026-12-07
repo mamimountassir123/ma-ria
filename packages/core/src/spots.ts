@@ -46,6 +46,10 @@ export function kmBetween(lat1: number, lon1: number, lat2: number, lon2: number
 
 export const spotCities = (): Place[] => PLACES;
 export const cityById = (id: string) => PLACES.find((p) => p.id === id) ?? null;
+/** Villes des mesayed triées de la plus proche à la plus loin d'un point (position ou lieu choisi), avec la distance en km. */
+export function citiesByDistance(lat: number, lon: number): (Place & { km: number })[] {
+  return PLACES.map((p) => ({ ...p, km: Math.round(kmBetween(lat, lon, p.lat, p.lon)) })).sort((a, b) => a.km - b.km);
+}
 
 export interface SpotSpeciesInput { species_id: string; seasons: FishingSeason[]; baits?: string | null; bait_note?: string | null }
 

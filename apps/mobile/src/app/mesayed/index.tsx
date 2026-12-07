@@ -1,14 +1,13 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { router, useLocalSearchParams } from 'expo-router';
-import { baseLang, currentSeason, publicPlacesForCity, REGIONS, searchSpotCities, spotCities } from '@bhar/core';
+import { baseLang, citiesByDistance, currentSeason, publicPlacesForCity, searchSpotCities } from '@bhar/core';
 import { Button, Card, Chip, ChipRow, ErrorBox, Field, Gap, H2, LinkRow, Muted, Reminders, Screen, Section, Txt } from '@/components/ui';
 import { speciesName } from '@/components/spots';
-import { NearbySpots } from '@/components/NearbySpots';
 import { useApp } from '@/lib/app-context';
 import { C, S } from '@/lib/theme';
 
 export default function MesayedHome() {
-  const { t, lang, backend, session } = useApp();
+  const { t, lang, backend, session, place } = useApp();
   const season = currentSeason();
   const params = useLocalSearchParams<{ mode?: string }>();
   const [mode, setMode] = useState<'fishing' | 'ghtis'>(params.mode === 'ghtis' ? 'ghtis' : 'fishing');
@@ -29,6 +28,8 @@ export default function MesayedHome() {
 
   const add = () => router.push(session ? '/mesayed/new' : '/auth');
   const [q, setQ] = useState('');
+  const [showAll, setShowAll] = useState(false);
+  const nearest = useMemo(() => citiesByDistance(place.lat, place.lon), [place]);
   const searching = q.trim().length > 0;
   const matches = useMemo(() => (searching ? searchSpotCities(q) : []), [q, searching]);
   const openCity = (id: string) => router.push(mode === 'ghtis' ? `/mesayed/city/${id}?technique=ghtis` : `/mesayed/city/${id}`);
@@ -36,9 +37,6 @@ export default function MesayedHome() {
 
   return (
     <Screen title={t('spots.title')} refreshing={loading} onRefresh={load}>
-      {/* En haut : les lieux publics proches de la position choisie (heure locale du téléphone) */}
-      <NearbySpots utcOffsetSeconds={-new Date().getTimezoneOffset() * 60} />
-      <Gap h={S.sm} />
       <Muted>{t('spots.subtitle')}</Muted>
       <ChipRow>
         <Chip label={`🎣 ${t('spots.mode_fishing')}`} active={mode === 'fishing'} onPress={() => setMode('fishing')} />
@@ -75,19 +73,17 @@ export default function MesayedHome() {
 
       {session ? <Card><LinkRow icon="📌" label={t('spots.mine')} onPress={() => router.push('/mesayed/city/mine')} /></Card> : null}
 
-      {searching ? null : REGIONS.map((reg) => {
-        const cities = spotCities().filter((c) => c.region === reg.id);
-        if (!cities.length) return null;
-        return (
-          <Section key={reg.id} title={baseLang(lang) === 'ar' ? reg.ar : reg.fr}>
-            <Card>
-              {cities.map((c) => (
-                <LinkRow key={c.id} icon="📍" label={c.name[baseLang(lang)]} sub={citySub(c.id)} onPress={() => openCity(c.id)} />
-              ))}
-            </Card>
-          </Section>
-        );
-      })}
+      {/* Les villes les plus proches du lieu choisi (position GPS ou ville mentionnée) d'abord */}
+      {searching ? null : (
+        <Section title={`📍 ${t('spots.nearest', { place: place.name[baseLang(lang)] })}`}>
+          <Card>
+            {nearest.slice(0, showAll ? nearest.length : 6).map((c) => (
+              <LinkRow key={c.id} icon="📍" label={`${c.name[baseLang(lang)]} · ${c.km} km`} sub={citySub(c.id)} onPress={() => openCity(c.id)} />
+            ))}
+          </Card>
+          {!showAll ? <Button kind="secondary" small label={t('spots.all_cities')} onPress={() => setShowAll(true)} /> : null}
+        </Section>
+      )}
       <Muted style={{ fontSize: 13, marginTop: S.md }}>{t('spots.community_note')}</Muted>
       {mode === 'ghtis' ? <Reminders lines={[t('spots.ghtis_intro')]} /> : null}
     </Screen>
