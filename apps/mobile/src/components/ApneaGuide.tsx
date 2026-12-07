@@ -10,7 +10,7 @@ import { useApp } from '@/lib/app-context';
 import { speciesImage } from '@/lib/speciesImages';
 import { C, R, S, themed } from '@/lib/theme';
 
-/** Difficulté sur 5 (repère MOUJA). */
+/** Difficulté sur 5 (repère Mouja). */
 export function DifficultyDots({ level }: { level: Difficulty }) {
   const { t } = useApp();
   return (
@@ -44,7 +44,7 @@ export function ApneaSourcesLink() {
 
 const STATUS_LIGHT: Record<RowStatus, keyof typeof LIGHT> = { ok: 'green', caution: 'yellow', danger: 'red', unavailable: 'grey', info: 'grey' };
 
-/** Conditions du moment, branchées sur les prévisions MOUJA ; le niveau vient de safety.ts. */
+/** Conditions du moment, branchées sur les prévisions Mouja ; le niveau vient de safety.ts. */
 export function ApneaConditionsCard({ hours, index }: { hours: HourlyPoint[]; index: number }) {
   const { t, lang, place } = useApp();
   const [mode, setMode] = useState<ApneaMode>('spearfishing');

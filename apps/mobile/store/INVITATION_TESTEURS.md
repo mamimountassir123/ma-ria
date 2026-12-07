@@ -13,7 +13,7 @@ Remplace `[LIEN]` par le lien « Participer au test » copié dans la Play Conso
 **Message 1**
 ```
 Salut ! 👋
-Je lance MOUJA 🌊, une appli gratuite pour les pêcheurs, plongeurs et amoureux de la mer au Maroc : vagues, vent, marées, heures où les poissons mangent et niveau de danger, de Saïdia à Dakhla.
+Je lance Mouja 🌊, une appli gratuite pour les pêcheurs, plongeurs et amoureux de la mer au Maroc : vagues, vent, marées, heures où les poissons mangent et niveau de danger, de Saïdia à Dakhla.
 
 Avant la sortie officielle sur le Play Store, Google me demande des testeurs. Tu veux m'aider ? 🙏
 Il faut juste un téléphone Android.
@@ -22,7 +22,7 @@ Il faut juste un téléphone Android.
 
 **Message 2**
 ```
-Merci ! 🙌 Voici comment installer MOUJA :
+Merci ! 🙌 Voici comment installer Mouja :
 
 1️⃣ Ouvre ce lien sur ton téléphone Android : [LIEN]
 2️⃣ Appuie sur « Devenir testeur »
@@ -94,7 +94,7 @@ Si quelque chose ne marche pas ou si tu as une idée, envoie-moi un message ou u
 **Message 1**
 ```
 Salam! 👋
-Khrrejt wa7d l'application smitha MOUJA 🌊, fabor, l sayada w l ghtatsa w ga3 li kayb8i lb7er f lmghrib: lmouj, ri7, lmed w ljazr, wa9t li kaykoul fih l7out, w wach lb7er khatir wla la, mn Saïdia 7ta l Dakhla.
+Khrrejt wa7d l'application smitha Mouja 🌊, fabor, l sayada w l ghtatsa w ga3 li kayb8i lb7er f lmghrib: lmouj, ri7, lmed w ljazr, wa9t li kaykoul fih l7out, w wach lb7er khatir wla la, mn Saïdia 7ta l Dakhla.
 
 9bel ma nkhrjouha rasmiyan f Play Store, Google katsoul 3la nas ijarbouha. Wach t3awnni? 🙏
 Khassek ghir téléphone Android.
@@ -103,7 +103,7 @@ Khassek ghir téléphone Android.
 
 **Message 2**
 ```
-Choukran bzaf! 🙌 Hakkach t7et MOUJA:
+Choukran bzaf! 🙌 Hakkach t7et Mouja:
 
 1️⃣ 7el had lien f téléphone: [LIEN]
 2️⃣ Wrek 3la « Devenir testeur »

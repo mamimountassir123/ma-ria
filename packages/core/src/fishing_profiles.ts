@@ -24,13 +24,13 @@ export interface ProfileSource {
   publisher: string | null;
   /** Date de publication (AAAA ou AAAA-MM-JJ) si la source l'indique. */
   published: string | null;
-  /** Date à laquelle MOUJA a lu la source. */
+  /** Date à laquelle Mouja a lu la source. */
   accessed: string;
   kind: 'official' | 'scientific' | 'reference_db' | 'local_usage' | 'secondary';
   geography: Geography;
 }
 
-/** Une information sourcée. `verification` : 'verified' seulement après relecture par un éditeur MOUJA. */
+/** Une information sourcée. `verification` : 'verified' seulement après relecture par un éditeur Mouja. */
 export interface Sourced<T> {
   value: T;
   sources: string[];

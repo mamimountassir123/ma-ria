@@ -22,13 +22,13 @@ utilisé comme nom d'utilisateur (nom neutre `pecheur…`).
 | Fournisseur | État |
 |---|---|
 | E-mail | ✅ activé, mais **pas de SMTP personnalisé** : le service d'e-mail par défaut de Supabase n'envoie qu'aux membres de l'équipe du projet → configurer Brevo (§ 3) |
-| Google | ✅ activé et testé le 25/11/2026 (client OAuth « MOUJA Supabase », écran de consentement en mode Test) |
+| Google | ✅ activé et testé le 25/11/2026 (client OAuth « Mouja Supabase », écran de consentement en mode Test) |
 | Téléphone | ❌ désactivé (Twilio payant) : le bouton est masqué dans l'app |
 
 ## 1. Activer Google (gratuit, environ 15 min)
 
-1. https://console.cloud.google.com → créer un projet « MOUJA ».
-2. *APIs & Services → OAuth consent screen* : type **External**, nom « MOUJA », e-mail de support, domaine si vous en avez un.
+1. https://console.cloud.google.com → créer un projet « Mouja ».
+2. *APIs & Services → OAuth consent screen* : type **External**, nom « Mouja », e-mail de support, domaine si vous en avez un.
    Laisser en mode **Testing** et ajouter vos adresses Gmail de test, ou **Publish** pour tout le monde (les scopes de base email/profile ne demandent pas de vérification Google).
 3. *APIs & Services → Credentials → Create credentials → OAuth client ID* :
    - Type : **Web application**
@@ -65,12 +65,12 @@ très basse. Pour le public il faut un SMTP : **Brevo** (offre gratuite d'enviro
 2. Brevo → *SMTP & API* → onglet *SMTP* : noter le serveur (`smtp-relay.brevo.com`), le port (`587`),
    l'identifiant (login SMTP) et **générer une clé SMTP** (c'est le mot de passe).
 3. Supabase → *Authentication → Emails → SMTP Settings* → *Enable Custom SMTP* : coller ces valeurs,
-   *Sender email* = l'adresse vérifiée à l'étape 1, *Sender name* = `MOUJA`.
+   *Sender email* = l'adresse vérifiée à l'étape 1, *Sender name* = `Mouja`.
 4. Supabase → *Authentication → Emails → Templates* : les modèles **Magic Link** et **Confirm signup**
    doivent contenir le code `{{ .Token }}` (sinon l'e-mail ne contient qu'un lien). Exemple :
 
    ```html
-   <h2>MOUJA</h2>
+   <h2>Mouja</h2>
    <p>Votre code de connexion : <strong style="font-size:24px">{{ .Token }}</strong></p>
    <p dir="rtl">رمز الدخول الخاص بك: <strong>{{ .Token }}</strong></p>
    <p>Si vous n'avez rien demandé, ignorez cet e-mail.</p>

@@ -23,7 +23,7 @@ const input = (o: Partial<SmartGuideInput> = {}): SmartGuideInput => ({
 });
 const none = emptyProfile('dorade-royale');
 
-describe('classes de conditions (repère MOUJA = seuils de sécurité existants)', () => {
+describe('classes de conditions (repère Mouja = seuils de sécurité existants)', () => {
   it('utilise la grille de sécurité de l\'activité, sans la modifier', () => {
     const band = DEFAULT_THRESHOLDS.surfcasting.waveHeight;
     expect(band).toEqual({ moderate: 1.8, high: 2.5, veryHigh: 3.5 });

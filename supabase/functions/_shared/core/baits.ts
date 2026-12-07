@@ -4,7 +4,7 @@
  * Relevé du 07/12/2026 dans des sources marocaines (blogs et guides de pêcheurs, boutiques, chaînes
  * YouTube) : chaque appât, chaque nom darija et chaque espèce liée cite sa source (BAIT_SOURCES) et un
  * extrait mot pour mot. Ce sont des usages de pêcheurs, pas des règles ni des données mesurées :
- * statut 'to_verify' (relecture par un éditeur MOUJA). Noms darija retenus : confiance moyenne ou
+ * statut 'to_verify' (relecture par un éditeur Mouja). Noms darija retenus : confiance moyenne ou
  * haute seulement (au moins une source clairement marocaine) ; les noms ambigus sont exclus
  * (« البيوضة » désigne selon les sources des céphalopodes ou un leurre clair ; « بوشوك » un appât ou un poisson).
  * Aucune règle juridique n'est affichée ici (le texte sur les appâts toxiques n'est pas encore vérifié au BO).
@@ -23,7 +23,7 @@ export interface Bait {
   name: { fr: string; ar: string | null };
   darija: BaitName[];
   desc: { fr: string; ar: string };
-  /** Espèces MOUJA citées par les sources pour cet appât. */
+  /** Espèces Mouja citées par les sources pour cet appât. */
   species: string[];
   sources: string[];
   quote: string;

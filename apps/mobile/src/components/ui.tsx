@@ -1,6 +1,6 @@
 import React from 'react';
 import {
-  ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View,
+  Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View,
   type StyleProp, type TextInputProps, type TextStyle, type ViewStyle,
 } from 'react-native';
 import { router } from 'expo-router';
@@ -14,6 +14,7 @@ import { GestureIsland } from '@/components/GestureIsland';
 import { useRouteRefresh } from '@/lib/routeRefresh';
 import { PageScrollLock } from '@/lib/swipeLock';
 import { lineHeightFor } from '@/lib/textMetrics';
+import { LogoLoader } from '@/components/LogoLoader';
 
 export function DemoBanner() {
   const { backend, t } = useApp();
@@ -168,7 +169,8 @@ export function Stat({ label, value, sub }: { label: string; value: string; sub?
 
 export function Loading() {
   const { t } = useApp();
-  return <View style={{ padding: S.xl, alignItems: 'center' }}><ActivityIndicator color={C.ocean} /><Muted>{t('common.loading')}</Muted></View>;
+  // Chargement : le logo Mouja qui se dessine (même animation qu'au démarrage).
+  return <View style={{ padding: S.xl, alignItems: 'center' }}><LogoLoader size={64} color={C.ocean} label={t('common.loading')} /></View>;
 }
 
 export function ErrorBox({ message, onRetry }: { message: string; onRetry?: () => void }) {

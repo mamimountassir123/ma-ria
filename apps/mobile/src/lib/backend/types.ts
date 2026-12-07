@@ -33,7 +33,7 @@ export interface Post {
   username: string;
   display_name: string | null;
   avatar_url: string | null;
-  /** Compte de l'équipe MOUJA (badge ; ses photos sont des images d'illustration) */
+  /** Compte de l'équipe Mouja (badge ; ses photos sont des images d'illustration) */
   author_is_team?: boolean;
   type: PostType;
   body: string | null;

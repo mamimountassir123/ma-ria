@@ -1,4 +1,4 @@
-# Publier MOUJA sur Google Play — tout ce qu'il faut
+# Publier Mouja sur Google Play — tout ce qu'il faut
 
 Dossier préparé le 26/11/2026. Identifiant de l'application : **`ma.lmaria.app`** (définitif après le premier envoi).
 
@@ -8,7 +8,7 @@ Contenu du dossier :
 - `images/` — icône 512×512, bannière 1024×500, captures d'écran.
 - Ce fichier : textes de la fiche et réponses aux formulaires.
 
-Éditeur : **MOUJA**, Sidi Moussa, Salé. Contact : **bharlmaria@gmail.com**.
+Éditeur : **Mouja**, Sidi Moussa, Salé. Contact : **bharlmaria@gmail.com**.
 
 ---
 
@@ -28,14 +28,14 @@ Pour les mettre à jour : copier `docs/play-store/legal/*.html` (et une `index.h
 
 | Champ | Français | العربية |
 |---|---|---|
-| **Nom** (30 caractères max) | MOUJA : mer, pêche, plongée | موجة: البحر والصيد والغوص |
+| **Nom** (30 caractères max) | Mouja : mer, pêche, plongée | موجة: البحر والصيد والغوص |
 | **Description courte** (80 max) | Météo marine, risque en mer, heures des poissons et communauté de pêcheurs. | حالة البحر، الخطر في البحر، أوقات أكل الأسماك ومجتمع الصيادين. |
 | **Catégorie** | Météo | |
 | **E-mail de contact** | bharlmaria@gmail.com | |
 
 ### Description complète — français
 
-MOUJA vous dit en un coup d'œil si la mer est praticable, sur toute la côte marocaine.
+Mouja vous dit en un coup d'œil si la mer est praticable, sur toute la côte marocaine.
 
 🟢🟡🟠🔴 **Le risque en mer, tout de suite**
 Une couleur simple selon votre activité : pêche du bord, depuis les rochers, surfcasting, bateau, chasse sous-marine, plongée, nage. Touchez ⓘ pour savoir pourquoi (vagues, houle, vent, courant, orage).
@@ -57,7 +57,7 @@ Partagez vos prises, posez vos questions, signalez l'état de la mer.
 
 🌐 Français, العربية, الدارجة, English.
 
-⚠️ MOUJA calcule le risque à partir de modèles météo : ce n'est pas un avertissement officiel. Consultez aussi les bulletins de la Direction Générale de la Météorologie et les autorités portuaires.
+⚠️ Mouja calcule le risque à partir de modèles météo : ce n'est pas un avertissement officiel. Consultez aussi les bulletins de la Direction Générale de la Météorologie et les autorités portuaires.
 
 ### الوصف الكامل — العربية
 

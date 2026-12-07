@@ -6,7 +6,7 @@ import { findWindows, type FishingContext, type Window } from './fishing.ts';
 import type { Technique } from './types.ts';
 
 /**
- * MOUJA — 7-day marine indicators, one calculation per forecast time slot.
+ * Mouja — 7-day marine indicators, one calculation per forecast time slot.
  *
  * Every value is either a forecast from the source (Open-Meteo, hourly) or a clearly identified
  * calculation from those forecasts. Nothing is interpolated or invented:

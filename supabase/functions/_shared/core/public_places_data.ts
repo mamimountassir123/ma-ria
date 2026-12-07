@@ -1,6 +1,6 @@
 // GENERATED from OpenStreetMap (© OpenStreetMap contributors, ODbL 1.0), retrieved on 2026-11-26
 // (Overpass, Morocco-wide) merged with the earlier Nominatim extract. Named public coastal places
-// within 60 km of a MOUJA city: fishing spots, piers, breakwaters, harbours/marinas, beaches,
+// within 60 km of a Mouja city: fishing spots, piers, breakwaters, harbours/marinas, beaches,
 // capes, dive sites and dive centres (near the sea only). Only OSM facts — no fishing data.
 import type { PublicPlace } from './public_places.ts';
 

@@ -1,4 +1,4 @@
--- MOUJA — tests des notifications sociales (migration 20261204000001_social_notifications.sql).
+-- Mouja — tests des notifications sociales (migration 20261204000001_social_notifications.sql).
 -- SQL pur, exécuté par run-pglite.mjs après message_notifications_tests.sql.
 reset role;
 create or replace function public._as(mail text) returns void language sql security definer as $$

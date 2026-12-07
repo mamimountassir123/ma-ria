@@ -2,7 +2,7 @@ import type { Factor, HourlyPoint } from './types.ts';
 import type { SpotPlaceType } from './spots.ts';
 
 /**
- * Indice de CLARTÉ DE L'EAU (estimation calculée par MOUJA) : Bonne / Moyenne / Trouble.
+ * Indice de CLARTÉ DE L'EAU (estimation calculée par Mouja) : Bonne / Moyenne / Trouble.
  *
  * Ce n'est PAS une visibilité en mètres : aucune source publiée ne permet de convertir vagues et vent
  * en mètres de visibilité. On estime seulement à quel point le fond est remué (remise en suspension

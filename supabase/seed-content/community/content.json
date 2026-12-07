@@ -1,13 +1,13 @@
 {
-  "_note": "Contenu de lancement publié par des comptes de l'équipe MOUJA (is_team = true, badge visible). Photos générées par IA, affichées comme images d'illustration. Aucun poids, lieu ni coordonnée : ce ne sont pas des observations.",
+  "_note": "Contenu de lancement publié par des comptes de l'équipe Mouja (is_team = true, badge visible). Photos générées par IA, affichées comme images d'illustration. Aucun poids, lieu ni coordonnée : ce ne sont pas des observations.",
   "accounts": [
-    { "key": "equipe", "username": "lmaria.equipe", "display_name": "Équipe MOUJA", "language": "ar", "techniques": ["general"] },
-    { "key": "surf", "username": "lmaria.surfcasting", "display_name": "MOUJA · Surfcasting", "language": "ar", "techniques": ["surfcasting", "shore"] },
-    { "key": "rochers", "username": "lmaria.rochers", "display_name": "MOUJA · Rochers", "language": "ar", "techniques": ["rock_fishing"] },
-    { "key": "bateau", "username": "lmaria.bateau", "display_name": "MOUJA · Bateau", "language": "ar", "techniques": ["boat"] },
-    { "key": "plongee", "username": "lmaria.plongee", "display_name": "MOUJA · Plongée", "language": "ar", "techniques": ["spearfishing"] }
+    { "key": "equipe", "username": "lmaria.equipe", "display_name": "Équipe Mouja", "language": "ar", "techniques": ["general"] },
+    { "key": "surf", "username": "lmaria.surfcasting", "display_name": "Mouja · Surfcasting", "language": "ar", "techniques": ["surfcasting", "shore"] },
+    { "key": "rochers", "username": "lmaria.rochers", "display_name": "Mouja · Rochers", "language": "ar", "techniques": ["rock_fishing"] },
+    { "key": "bateau", "username": "lmaria.bateau", "display_name": "Mouja · Bateau", "language": "ar", "techniques": ["boat"] },
+    { "key": "plongee", "username": "lmaria.plongee", "display_name": "Mouja · Plongée", "language": "ar", "techniques": ["spearfishing"] }
   ],
-  "bio": "حساب رسمي ديال فريق MOUJA. التصاور اللي كننشرو هي تصاور توضيحية. — Compte officiel de l'équipe MOUJA. Les photos publiées sont des images d'illustration.",
+  "bio": "حساب رسمي ديال فريق Mouja. التصاور اللي كننشرو هي تصاور توضيحية. — Compte officiel de l'équipe Mouja. Les photos publiées sont des images d'illustration.",
   "groups": [
     { "slug": "surfcasting-maroc", "owner": "surf", "name": "Surfcasting Maroc", "technique": "surfcasting", "description": "الصيد من الشاطئ بالقصبة الطويلة : المونتاج، الطعم، والنصائح. — Pêche du bord à la longue canne : montages, appâts et conseils." },
     { "slug": "peche-aux-rochers", "owner": "rochers", "name": "Pêche aux rochers", "technique": "rock_fishing", "description": "الصيد من الصخور : السبينينغ، الطعم، والسلامة. — Pêche depuis les rochers : spinning, appâts et sécurité." },

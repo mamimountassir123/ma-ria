@@ -20,7 +20,7 @@ export default forwardRef<LeafletHandle, { html: string; onEvent?: (e: MapEvent)
   return React.createElement('iframe', {
     ref: frame,
     srcDoc: html,
-    title: 'MOUJA map',
+    title: 'Mouja map',
     sandbox: 'allow-scripts allow-popups',
     style: { border: 0, width: '100%', height: '100%', flex: 1 },
   });

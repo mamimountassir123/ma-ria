@@ -1,20 +1,20 @@
 {
   "expo": {
-    "name": "MOUJA",
+    "name": "Mouja",
     "slug": "bhar",
     "version": "1.4.1",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "bhar",
     "userInterfaceStyle": "automatic",
-    "description": "MOUJA (موجة) — La mer dans votre poche. Conditions marines, pêche, plongée et communauté.",
+    "description": "Mouja (موجة) — La mer dans votre poche. Conditions marines, pêche, plongée et communauté.",
     "ios": {
       "bundleIdentifier": "ma.lmaria.app",
       "supportsTablet": true,
       "infoPlist": {
-        "NSLocationWhenInUseUsageDescription": "MOUJA utilise votre position uniquement si vous choisissez de l'associer à une publication ou une observation.",
-        "NSPhotoLibraryUsageDescription": "MOUJA accède à vos photos pour publier vos prises.",
-        "NSCameraUsageDescription": "MOUJA utilise l'appareil photo uniquement quand vous prenez une photo à publier."
+        "NSLocationWhenInUseUsageDescription": "Mouja utilise votre position uniquement si vous choisissez de l'associer à une publication ou une observation.",
+        "NSPhotoLibraryUsageDescription": "Mouja accède à vos photos pour publier vos prises.",
+        "NSCameraUsageDescription": "Mouja utilise l'appareil photo uniquement quand vous prenez une photo à publier."
       }
     },
     "android": {
@@ -37,7 +37,7 @@
     "web": {
       "output": "single",
       "favicon": "./assets/images/favicon.png",
-      "name": "MOUJA",
+      "name": "Mouja",
       "themeColor": "#06325A"
     },
     "plugins": [
@@ -59,15 +59,15 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "MOUJA utilise votre position uniquement si vous choisissez de l'associer à une publication."
+          "locationWhenInUsePermission": "Mouja utilise votre position uniquement si vous choisissez de l'associer à une publication."
         }
       ],
       [
         "expo-image-picker",
         {
-          "photosPermission": "MOUJA accède à vos photos pour publier vos prises.",
+          "photosPermission": "Mouja accède à vos photos pour publier vos prises.",
           "microphonePermission": false,
-          "cameraPermission": "MOUJA utilise l'appareil photo uniquement quand vous prenez une photo à publier."
+          "cameraPermission": "Mouja utilise l'appareil photo uniquement quand vous prenez une photo à publier."
         }
       ]
     ],

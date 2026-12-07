@@ -9,6 +9,7 @@ import { AppProvider, useApp } from '@/lib/app-context';
 import { registerForPush, evaluateRulesLocally } from '@/lib/notifications';
 import { notificationHref } from '@/lib/notifRoute';
 import { FloatingNav } from '@/components/FloatingNav';
+import { DRAW_MS, HOLD_MS, StartupScreen } from '@/components/LogoLoader';
 import { RouteRefresh } from '@/lib/routeRefresh';
 import { C, IS_DARK, onThemeChange } from '@/lib/theme';
 import { restorePosition, savePosition } from '@/lib/tabNav';
@@ -17,8 +18,11 @@ SplashScreen.preventAutoHideAsync().catch(() => {});
 
 function Root() {
   const { ready, rtl, t, session, backend, lang } = useApp();
-  // Écran de démarrage d'origine (choix du propriétaire, 06/12/2026) : l'écran natif reste jusqu'à ce que l'app soit prête.
-  useEffect(() => { if (ready) SplashScreen.hideAsync().catch(() => {}); }, [ready]);
+  // Démarrage (demande du propriétaire, 07/12/2026) : l'écran natif (logo fixe, même fond) laisse tout de suite
+  // la place à l'écran animé (le logo se dessine), affiché au moins un dessin complet, puis l'app.
+  useEffect(() => { SplashScreen.hideAsync().catch(() => {}); }, []);
+  const [minShown, setMinShown] = useState(false);
+  useEffect(() => { const id = setTimeout(() => setMinShown(true), DRAW_MS + HOLD_MS); return () => clearTimeout(id); }, []);
   useEffect(() => {
     if (!session) return;
     registerForPush(backend).catch(() => {});
@@ -36,7 +40,7 @@ function Root() {
     Notifications.getLastNotificationResponseAsync().then((r) => { if (r) open(r.notification.request.content.data as Record<string, unknown>); }).catch(() => {});
     return () => sub.remove();
   }, []);
-  if (!ready) return <View style={{ flex: 1, backgroundColor: C.deep }} />;
+  if (!ready || !minShown) return <StartupScreen name={t('app.name')} slogan={t('app.slogan')} />;
   return <App rtl={rtl} t={t} />;
 }
 
@@ -58,7 +62,7 @@ function App({ rtl, t }: { rtl: boolean; t: ReturnType<typeof useApp>['t'] }) {
     <View key={themeVersion} style={{ flex: 1, direction: rtl ? 'rtl' : 'ltr', backgroundColor: C.bg }}>
       <StatusBar style={IS_DARK ? 'light' : 'dark'} />
       <Stack screenLayout={({ children }) => <RouteRefresh>{children}</RouteRefresh>} screenOptions={{ headerTintColor: C.deep, headerStyle: { backgroundColor: C.card }, headerTitleStyle: { fontWeight: '700' }, contentStyle: { backgroundColor: C.bg } }}>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false, title: 'MOUJA' }} />
+        <Stack.Screen name="(tabs)" options={{ headerShown: false, title: 'Mouja' }} />
         <Stack.Screen name="auth" options={{ title: t('auth.sign_in') }} />
         <Stack.Screen name="species/index" options={{ title: t('fish.species_db') }} />
         <Stack.Screen name="species/[id]" options={{ title: t('fish.species_db') }} />

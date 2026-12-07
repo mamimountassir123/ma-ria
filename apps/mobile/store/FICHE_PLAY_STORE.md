@@ -1,4 +1,4 @@
-# Fiche Play Store — MOUJA
+# Fiche Play Store — Mouja
 
 Textes à copier dans **Play Console → Croissance des utilisateurs → Fiches Play Store → Fiche principale**.
 Chaque fonction citée existe dans l'app (vérifié le 30/11/2026). Rien n'est promis au-delà.
@@ -14,7 +14,7 @@ Visuels (dossier `apps/mobile/store/`) :
 
 **Nom de l'appli** (30 max)
 ```
-MOUJA – Mer, marées et pêche
+Mouja – Mer, marées et pêche
 ```
 
 **Description courte** (80 max)
@@ -24,9 +24,9 @@ Vagues, vent, marées et pêche au Maroc, en un coup d'œil. La sécurité d'abo
 
 **Description complète** (4000 max)
 ```
-MOUJA — la mer dans votre poche.
+Mouja — la mer dans votre poche.
 
-Pêcheurs du bord, chasseurs sous-marins, plongeurs, nageurs et surfeurs : MOUJA vous dit en un coup d'œil si la mer est calme ou dangereuse, sur toute la côte marocaine, de Tangé à Dakhla.
+Pêcheurs du bord, chasseurs sous-marins, plongeurs, nageurs et surfeurs : Mouja vous dit en un coup d'œil si la mer est calme ou dangereuse, sur toute la côte marocaine, de Tangé à Dakhla.
 
 🌊 CONDITIONS DE LA MER
 • Hauteur et période des vagues, houle, vent et rafales, température de l'eau et de l'air
@@ -58,7 +58,7 @@ Pêcheurs du bord, chasseurs sous-marins, plongeurs, nageurs et surfeurs : MOUJA
 
 🌍 En français, en arabe, en darija et en anglais.
 
-⚠️ Important : les prévisions viennent de modèles numériques (Open-Meteo) et sont calculées par MOUJA. Elles ne remplacent ni les bulletins officiels de la Direction Générale de la Météorologie, ni votre jugement sur place. Ne partez jamais seul en mer.
+⚠️ Important : les prévisions viennent de modèles numériques (Open-Meteo) et sont calculées par Mouja. Elles ne remplacent ni les bulletins officiels de la Direction Générale de la Météorologie, ni votre jugement sur place. Ne partez jamais seul en mer.
 ```
 
 ---
