@@ -106,6 +106,7 @@ do $$ begin
   assert (select count(*) from public.fishing_spots) = 0, 'other user cannot see pending spot';
   assert (select count(*) from public.fishing_spot_species) = 0, 'nor its species';
   assert (select count(*) from public.search_fishing_spots(p_city => 'sale')) = 0, 'search hides pending';
+  assert (select count(*) from public.search_fishing_spots(p_q => 'phare')) = 0, 'name search hides pending';
   raise notice 'OK spot en attente invisible des autres membres';
 end $$;
 reset role;
@@ -142,6 +143,10 @@ do $$ declare r record; sid uuid := (select v from public._mt where k = 's1'); o
   assert (select count(*) from public.search_fishing_spots(p_species => 'loup', p_season => 'winter')) = 1, 'species+season filter';
   assert (select count(*) from public.search_fishing_spots(p_species => 'loup', p_season => 'summer')) = 0, 'season filter is per species';
   assert (select count(*) from public.search_fishing_spots(p_technique => 'surfcasting')) = 0, 'technique filter';
+  assert (select id from public.search_fishing_spots(p_q => '  PHARE ')) = sid, 'name search (case, spaces)';
+  assert (select count(*) from public.search_fishing_spots(p_q => '%')) = 0, 'name search: no wildcard';
+  assert (select count(*) from public.search_fishing_spots(p_q => 'rochers', p_city => 'rabat')) = 0, 'name search + city';
+  assert (select count(*) from public.search_fishing_spots(p_q => '')) = 1, 'empty query = no name filter';
   assert (select count(*) from public.search_fishing_spots(p_place_type => 'rocks', p_min_lat => 33.9, p_min_lon => -7.0, p_max_lat => 34.2, p_max_lon => -6.7)) = 1, 'bbox filter';
   assert (select count(*) from public.search_fishing_spots(p_min_lat => 35, p_min_lon => -6, p_max_lat => 36, p_max_lon => -5)) = 0, 'outside bbox';
   ok := false; begin perform * from public.search_fishing_spots(p_min_lat => 35, p_max_lat => 34, p_min_lon => -7, p_max_lon => -6); exception when invalid_parameter_value then ok := true; end;

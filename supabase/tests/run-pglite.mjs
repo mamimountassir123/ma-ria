@@ -38,10 +38,12 @@ await run('rollback notifications messages', 'rollbacks/20261203000001_message_n
 await run('réapplication notifications messages', 'migrations/20261203000001_message_notifications.sql');
 await run('rollback équipe', 'rollbacks/20261125000001_team_profiles.down.sql');
 await run('réapplication équipe', 'migrations/20261125000001_team_profiles.sql');
+await run('rollback recherche par nom', 'rollbacks/20261208000001_spot_name_search.down.sql');
 await run('rollback Mesayed', 'rollbacks/20261120000001_mesayed.down.sql');
 const left = (await db.query("select count(*)::int n from pg_tables where schemaname = 'public' and tablename in ('cities','fishing_spots','fishing_spot_locations','fishing_spot_media','fishing_spot_species','species_baits')")).rows[0].n;
 const moderate = (await db.query("select pg_get_functiondef('public.moderate'::regproc) d")).rows[0].d;
 if (left !== 0 || moderate.includes('fishing_spot')) { console.error('FAIL  rollback incomplet'); process.exit(1); }
 console.log('OK    rollback : tables supprimées, fonctions d\'origine restaurées');
 await run('réapplication Mesayed', 'migrations/20261120000001_mesayed.sql');
+await run('réapplication recherche par nom', 'migrations/20261208000001_spot_name_search.sql');
 console.log('ALL PGLITE DATABASE TESTS PASSED');

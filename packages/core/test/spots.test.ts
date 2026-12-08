@@ -44,6 +44,13 @@ describe('Mesayed — filtres et itinéraire', () => {
     expect(matchesSpot(s, {}, { minLat: 34, minLon: -7, maxLat: 34.2, maxLon: -6.7 })).toBe(true);
     expect(matchesSpot(s, {}, { minLat: 35, minLon: -6, maxLat: 36, maxLon: -5 })).toBe(false);
   });
+  it('finds a spot by its name (case and spaces ignored)', () => {
+    const named = { ...s, name: 'Rochers du phare' };
+    expect(matchesSpot(named, { q: '  PHARE ' })).toBe(true);
+    expect(matchesSpot(named, { q: 'port' })).toBe(false);
+    expect(matchesSpot(named, { q: 'rochers', city_id: 'rabat' })).toBe(false);
+    expect(matchesSpot(named, { q: '' })).toBe(true);
+  });
   it('builds a directions link', () => {
     expect(directionsUrl(34.075, -6.825)).toBe('https://www.google.com/maps/dir/?api=1&destination=34.07500,-6.82500');
   });

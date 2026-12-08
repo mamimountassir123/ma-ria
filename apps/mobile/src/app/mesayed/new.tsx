@@ -5,7 +5,7 @@ import * as ImagePicker from 'expo-image-picker';
 import * as Location from 'expo-location';
 import { reencodePhoto } from '@/lib/photos';
 import {
-  baseLang, cityById, SEASONS, SPECIES, SPOT_LIMITS, SPOT_PLACE_TYPES, SPOT_TECHNIQUES, spotCities, validateSpot,
+  baseLang, citiesByDistance, cityById, SEASONS, SPECIES, SPOT_LIMITS, SPOT_PLACE_TYPES, SPOT_TECHNIQUES, spotCities, validateSpot,
   type FishingSeason, type SpotLocationVisibility, type SpotPlaceType, type SpotSpeciesInput, type SpotTechnique,
 } from '@bhar/core';
 import { Button, Card, Chip, ChipRow, ErrorBox, Field, Gap, H2, Loading, Muted, Row, Screen, Txt } from '@/components/ui';
@@ -37,6 +37,8 @@ function SpotForm() {
   const [dangers, setDangers] = useState('');
   const [bestTime, setBestTime] = useState('');
   const [loc, setLoc] = useState<{ lat: number; lon: number } | null>(null);
+  /** Ville choisie automatiquement d'après le point placé (la plus proche) ; reste modifiable. */
+  const [autoCity, setAutoCity] = useState(false);
   const [visibility, setVisibility] = useState<SpotLocationVisibility>('approximate');
   const [species, setSpecies] = useState<SpotSpeciesInput[]>([]);
   const [photos, setPhotos] = useState<Media[]>([]);
@@ -67,8 +69,15 @@ function SpotForm() {
     [rtl, loading]);
   useEffect(() => { if (city) map.current?.post(mapCommand({ type: 'center', lat: loc?.lat ?? city.lat, lon: loc?.lon ?? city.lon, zoom: 11 })); }, [cityId]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (loc) map.current?.post(mapCommand({ type: 'pick', lat: loc.lat, lon: loc.lon })); }, [loc]);
+  // Placer le spot : la ville la plus proche du point devient sa ville (le spot apparaît dans la
+  // liste et la recherche de cette ville une fois validé). L'utilisateur peut encore la changer.
+  const setPoint = (lat: number, lon: number) => {
+    setLoc({ lat: Number(lat.toFixed(6)), lon: Number(lon.toFixed(6)) });
+    const nearest = citiesByDistance(lat, lon)[0];
+    if (nearest) { setCityId(nearest.id); setAutoCity(true); }
+  };
   const onMapEvent = (e: MapEvent) => {
-    if (e.type === 'click') setLoc({ lat: Number(e.lat.toFixed(6)), lon: Number(e.lon.toFixed(6)) });
+    if (e.type === 'click') setPoint(e.lat, e.lon);
     // quand la carte est prête, réaffiche le point déjà choisi
     if (e.type === 'bounds' && loc) map.current?.post(mapCommand({ type: 'pick', lat: loc.lat, lon: loc.lon }));
   };
@@ -78,7 +87,7 @@ function SpotForm() {
       const { status } = await Location.requestForegroundPermissionsAsync();
       if (status !== 'granted') { setServerErr(t('spots.gps_denied')); return; }
       const p = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High });
-      setLoc({ lat: Number(p.coords.latitude.toFixed(6)), lon: Number(p.coords.longitude.toFixed(6)) });
+      setPoint(p.coords.latitude, p.coords.longitude);
       map.current?.post(mapCommand({ type: 'center', lat: p.coords.latitude, lon: p.coords.longitude, zoom: 14 }));
     } catch { setServerErr(t('spots.gps_denied')); }
   };
@@ -132,7 +141,8 @@ function SpotForm() {
       <Stack.Screen options={{ title: editId ? t('spots.edit') : t('spots.add') }} />
       <Card>
         <Field label={t('spots.name')} value={name} onChangeText={setName} maxLength={SPOT_LIMITS.nameMax} />
-        <Picker label={t('spots.city')} value={cityId} onChange={setCityId} options={spotCities().map((c) => ({ value: c.id, label: c.name[b] }))} />
+        <Picker label={t('spots.city')} value={cityId} onChange={(v) => { setCityId(v); setAutoCity(false); }} options={spotCities().map((c) => ({ value: c.id, label: c.name[b] }))} />
+        {autoCity && city ? <Muted style={{ marginTop: -4 }}>📍 {t('spots.city_auto', { city: city.name[b] })}</Muted> : null}
         <Picker label={t('spots.place_type')} value={placeType} onChange={setPlaceType}
           options={SPOT_PLACE_TYPES.map((x) => ({ value: x as SpotPlaceType | null, label: t('spots.place.' + x) }))} />
         <Muted style={{ fontWeight: '600' }}>{t('spots.techniques')}</Muted>
@@ -147,6 +157,7 @@ function SpotForm() {
         </View>
         <Button kind="secondary" icon="🎯" label={t('spots.use_gps')} onPress={useGps} />
         {loc ? <Muted style={{ marginTop: S.xs }}>{t('spots.position_set', { lat: loc.lat.toFixed(5), lon: loc.lon.toFixed(5) })}</Muted> : null}
+        {autoCity && city ? <Muted>📍 {t('spots.city_auto', { city: city.name[b] })}</Muted> : null}
         <Gap h={S.sm} />
         <Picker label={t('spots.visibility')} value={visibility} onChange={setVisibility}
           options={[{ value: 'approximate' as SpotLocationVisibility, label: t('spots.vis.approximate') }, { value: 'exact' as SpotLocationVisibility, label: t('spots.vis.exact') }]} />

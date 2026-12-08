@@ -185,6 +185,8 @@ export const en: Record<string, string> = {
   'feed.none': 'No period calculated for this day.',
   'spots.nearest': "Closest to {place}",
   'spots.all_cities': "See all cities",
+  'spots.city_auto': "City picked from the spot's position: {city}. You can change it.",
+  'spots.search_members': "Members' spots",
   'bait.title': "Baits",
   'bait.search_ph': "Sardine, shrimp, القمرون…",
   'bait.all': "All",

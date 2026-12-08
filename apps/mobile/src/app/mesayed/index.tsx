@@ -2,7 +2,8 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { router, useLocalSearchParams } from 'expo-router';
 import { baseLang, citiesByDistance, currentSeason, publicPlacesForCity, searchSpotCities } from '@bhar/core';
 import { Button, Card, Chip, ChipRow, ErrorBox, Field, Gap, H2, LinkRow, Muted, Reminders, Screen, Section, Txt } from '@/components/ui';
-import { speciesName } from '@/components/spots';
+import { cityName, speciesName } from '@/components/spots';
+import type { FishingSpotSummary } from '@/lib/backend';
 import { useApp } from '@/lib/app-context';
 import { C, S } from '@/lib/theme';
 
@@ -32,6 +33,17 @@ export default function MesayedHome() {
   const nearest = useMemo(() => citiesByDistance(place.lat, place.lon), [place]);
   const searching = q.trim().length > 0;
   const matches = useMemo(() => (searching ? searchSpotCities(q) : []), [q, searching]);
+  // Spots des membres trouvés par leur nom (publiés et validés), en plus des villes et lieux publics.
+  const [memberSpots, setMemberSpots] = useState<FishingSpotSummary[]>([]);
+  useEffect(() => {
+    const text = q.trim();
+    if (text.length < 2) { setMemberSpots([]); return; }
+    let live = true;
+    const timer = setTimeout(() => {
+      backend.searchFishingSpots({ q: text }, { limit: 10 }).then((p) => { if (live) setMemberSpots(p.items); }).catch(() => { if (live) setMemberSpots([]); });
+    }, 300);
+    return () => { live = false; clearTimeout(timer); };
+  }, [q, backend]);
   const openCity = (id: string) => router.push(mode === 'ghtis' ? `/mesayed/city/${id}?technique=ghtis` : `/mesayed/city/${id}`);
   const citySub = (id: string) => t('spots.count', { n: counts[id] ?? 0 }) + (publicPlacesForCity(id).length ? ' · ' + t('pub.count', { n: publicPlacesForCity(id).length }) : '');
 
@@ -51,7 +63,11 @@ export default function MesayedHome() {
             <LinkRow key={c.id} icon="📍" label={c.name[baseLang(lang)]}
               sub={places.length ? places.slice(0, 4).map((p) => (baseLang(lang) === 'ar' && p.nameAr) || p.name).join(' · ') : citySub(c.id)}
               onPress={() => openCity(c.id)} />
-          )) : <Muted>{t('spots.search_none')}</Muted>}
+          )) : memberSpots.length ? null : <Muted>{t('spots.search_none')}</Muted>}
+          {memberSpots.length ? <Muted style={{ marginTop: S.sm, fontWeight: '700' }}>🎣 {t('spots.search_members')}</Muted> : null}
+          {memberSpots.map((sp) => (
+            <LinkRow key={sp.id} icon="🎣" label={sp.name} sub={`${cityName(sp.city_id, lang)} · ${sp.username}`} onPress={() => router.push(`/mesayed/${sp.id}`)} />
+          ))}
         </Card>
       ) : null}
       <Gap h={S.sm} />

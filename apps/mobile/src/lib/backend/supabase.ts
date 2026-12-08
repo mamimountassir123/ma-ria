@@ -385,6 +385,8 @@ export class SupabaseBackend implements Backend {
       p_min_lat: opts.bbox?.minLat ?? null, p_min_lon: opts.bbox?.minLon ?? null, p_max_lat: opts.bbox?.maxLat ?? null, p_max_lon: opts.bbox?.maxLon ?? null,
       p_before: opts.cursor?.before ?? null, p_before_id: opts.cursor?.before_id ?? null,
       p_limit: limit, p_mine: q.mine ?? false, p_status: q.status ?? null,
+      // p_q envoyé seulement s'il y a un texte : les autres appels restent compatibles avec l'ancienne fonction
+      ...(q.q?.trim() ? { p_q: q.q.trim() } : {}),
     })) as (Omit<FishingSpotSummary, 'cover_url'> & { cover_path: string | null })[];
     const urls = await this.signed(rows.map((r) => r.cover_path).filter((p): p is string => !!p));
     const items = rows.map(({ cover_path, ...r }) => ({ ...r, cover_url: cover_path ? urls[cover_path] ?? null : null }));

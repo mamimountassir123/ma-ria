@@ -34,7 +34,8 @@ done
 echo "SEED"; $PSQL -d bhar -f "$ROOT/seed.sql" >/dev/null
 echo "TESTS"; $PSQL -d bhar -f "$HERE/rls_tests.sql" -o /dev/null 2>&1 | sed -n "s/.*NOTICE: *//p; /ERROR/p; /passed/p"
 echo "TESTS MESAYED"; $PSQL -d bhar -f "$HERE/mesayed_tests.sql" 2>&1 | sed -n "s/.*NOTICE: *//p; /ERROR/p; /passed/p"
+$PSQL -d bhar -f "$ROOT/rollbacks/20261208000001_spot_name_search.down.sql" >/dev/null
 echo "ROLLBACK MESAYED"; $PSQL -d bhar -f "$ROOT/rollbacks/20261120000001_mesayed.down.sql" >/dev/null
 $PSQL -d bhar -tAc "select count(*) from pg_tables where tablename in ('fishing_spots','cities')" | grep -qx 0
-$PSQL -d bhar -f "$ROOT/migrations/20261120000001_mesayed.sql" >/dev/null && echo "OK rollback + re-apply"
+$PSQL -d bhar -f "$ROOT/migrations/20261120000001_mesayed.sql" >/dev/null && $PSQL -d bhar -f "$ROOT/migrations/20261208000001_spot_name_search.sql" >/dev/null && echo "OK rollback + re-apply"
 echo "ALL DATABASE TESTS PASSED"

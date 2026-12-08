@@ -53,6 +53,8 @@ Légende : ✅ implémenté **et testé** · 🟡 implémenté, test partiel/man
 - 🟡 Photos réencodées en JPEG avant envoi (`expo-image-manipulator`) pour retirer les métadonnées GPS : typé, non testé avec une vraie photo (sélecteur de fichiers non pilotable en test automatique).
 - ✅ `npm run test:db:lite` : migrations + seed + tests Mesayed + annulation/réapplication sur PGlite, sans PostgreSQL installé.
 - ⏳ Annulation : les fichiers photo du bucket ne sont pas supprimés par le script SQL (procédure en tête du fichier de rollback).
+- ✅ (08/12/2026) Ville d'un nouveau spot choisie **automatiquement** d'après le point placé (carte ou GPS) : la ville Mesayed la plus proche (`citiesByDistance`), modifiable, avec une ligne qui l'indique.
+- ✅ (08/12/2026) Recherche Mesayed : trouve aussi les **spots des membres par leur nom** (publiés seulement). Migration `20261208000001_spot_name_search.sql` (paramètre `p_q` de `search_fishing_spots`, sans jokers) + annulation ; tests SQL (PGlite) et test core `matchesSpot({ q })`. ⏳ Migration **à déployer** sur le projet Supabase (en attendant, la recherche par nom ne renvoie rien, le reste fonctionne).
 
 ## Itération 27 (07/12/2026) — photos en grand, schémas arabes sur téléphone, titres non coupés
 - Communauté : toucher une photo l'ouvre en plein écran (`ImageViewer`) sans recharger la publication : pincer / double-tap pour zoomer (1×–4×), glisser pour se déplacer, glisser vers le bas ou ✕ pour fermer, photo suivante en glissant. Calculs purs dans `lib/zoom.ts`. En bas de la photo, comme Facebook : auteur, texte, nombre de j'aime / commentaires, boutons J'aime (affiché tout de suite), Commenter, Partager ; un tap cache/montre ces infos, cachées pendant le zoom.

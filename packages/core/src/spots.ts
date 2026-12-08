@@ -105,15 +105,19 @@ export interface SpotFilters {
   technique?: SpotTechnique | null;
   species_id?: string | null;
   season?: FishingSeason | null;
+  /** Texte cherché dans le nom du spot (insensible à la casse ; même règle que search_fishing_spots). */
+  q?: string | null;
 }
 export interface BBox { minLat: number; minLon: number; maxLat: number; maxLon: number }
 
 /** Même sémantique que la RPC search_fishing_spots (utilisée par le mode démo). */
 export function matchesSpot(
-  s: { city_id: string; place_type: SpotPlaceType; techniques: SpotTechnique[]; public_lat: number | null; public_lon: number | null; species: { species_id: string; seasons: FishingSeason[] }[] },
+  s: { name?: string; city_id: string; place_type: SpotPlaceType; techniques: SpotTechnique[]; public_lat: number | null; public_lon: number | null; species: { species_id: string; seasons: FishingSeason[] }[] },
   f: SpotFilters, bbox?: BBox | null,
 ): boolean {
   if (f.city_id && s.city_id !== f.city_id) return false;
+  const q = f.q?.trim().toLowerCase();
+  if (q && !(s.name ?? '').toLowerCase().includes(q)) return false;
   if (f.place_type && s.place_type !== f.place_type) return false;
   if (f.technique && !s.techniques.includes(f.technique)) return false;
   if (f.species_id || f.season) {

@@ -187,6 +187,8 @@ export const dar: Record<string, string> = {
   'feed.none': 'ما كاين حتى وقت محسوب فهاد النهار.',
   'spots.nearest': "الأقرب ل {place}",
   'spots.all_cities': "شوف كاع المدن",
+  'spots.city_auto': "تختارت المدينة على حساب البلاصة: {city}. تقدر تبدلها.",
+  'spots.search_members': "بلايص الأعضاء",
   'bait.title': "الطعوم",
   'bait.search_ph': "السردين، القمرون، بوزروك…",
   'bait.all': "كلشي",
