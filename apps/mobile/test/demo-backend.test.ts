@@ -14,6 +14,18 @@ describe('DemoBackend (mode démo)', () => {
     expect(await b.searchProfiles('%,(')).toEqual([]);
   });
 
+  it('shows the reported content to the team (text, author, link)', async () => {
+    const b = await login();
+    await b.report('post', 'demo-p1', 'spam', 'pub répétée');
+    const [r] = await b.listReports();
+    expect(r.details).toBe('pub répétée');
+    const target = await b.getReportTarget(r.target_type, r.target_id);
+    expect(target?.text).toContain('[DÉMO]');
+    expect(target?.author).toBeTruthy();
+    expect(target?.href).toBe('/post/demo-p1');
+    expect(await b.getReportTarget('post', 'nope')).toBeNull();
+  });
+
   it('requires a session for personal data', async () => {
     const b = new DemoBackend();
     await expect(b.listCatches()).rejects.toThrow('auth.required');

@@ -142,6 +142,14 @@ export interface AppNotification { id: string; kind: string; title: string; body
 export interface Conversation { id: string; other: { id: string; username: string }; last_message: string | null; last_at: string | null }
 export interface Message { id: string; conversation_id: string; sender_id: string; body: string; created_at: string }
 
+/** Ce qui a été signalé, pour que l'équipe juge sur pièce (texte, photo, auteur). null = introuvable ou supprimé. */
+export interface ReportTarget {
+  author_id: string | null; author: string | null; title: string | null; text: string | null;
+  photo_url: string | null; created_at: string | null; removed: boolean;
+  /** Page de l'app où voir l'élément en entier (null si aucune). */
+  href: string | null;
+}
+
 export interface Report { id: string; target_type: string; target_id: string; reason: string; details: string | null; status: string; created_at: string; reporter_id: string }
 export type ReportReason = 'spam' | 'harassment' | 'illegal_fishing' | 'protected_species' | 'dangerous' | 'fake_account' | 'private_location' | 'other';
 
@@ -253,6 +261,8 @@ export interface Backend {
   listSources(): Promise<DataSource[]>;
   // admin
   listReports(): Promise<Report[]>;
+  /** Contenu signalé (équipe uniquement, droits du serveur). */
+  getReportTarget(target_type: string, target_id: string): Promise<ReportTarget | null>;
   moderate(target_type: string, target_id: string, action: string, note?: string): Promise<void>;
   upsertRegulation(r: RegulationRecord): Promise<void>;
   upsertCalendar(e: CalendarEntry): Promise<void>;

@@ -7,7 +7,7 @@ import { cleanSearch, validateSpot, type BBox, type CalendarEntry, type FishingS
 import { config } from '../config';
 import type {
   AppNotification, AuthMethods, Backend, CatchEntry, Comment, Conversation, DataSource, FeedFilters, Group, Message, NewObservation, NewPost,
-  OAuthProvider, OAuthResult, Observation, Post, Profile, ProfileStats, Report, ReportReason, Role, Session, Spot, StoredAlertRule,
+  OAuthProvider, OAuthResult, Observation, Post, Profile, ProfileStats, Report, ReportReason, ReportTarget, Role, Session, Spot, StoredAlertRule,
   FishingSpot, FishingSpotDraft, FishingSpotSpecies, FishingSpotSummary, SpeciesBait, SpotCursor, SpotPage, SpotQuery,
 } from './types';
 
@@ -542,6 +542,34 @@ export class SupabaseBackend implements Backend {
 
   // ---------- admin ----------
   async listReports() { return must(await this.sb.from('reports').select('*').eq('status', 'open').order('created_at', { ascending: false })) as Report[]; }
+  async getReportTarget(type: string, tid: string): Promise<ReportTarget | null> {
+    const name = (pr: unknown) => (pr as { username?: string } | null)?.username ?? null;
+    if (type === 'post') {
+      const p = await this.getPost(tid);
+      return p ? { author_id: p.author_id, author: p.username, title: null, text: p.body, photo_url: p.media.find((m) => m.kind === 'image')?.url ?? null, created_at: p.created_at, removed: p.is_removed, href: `/post/${p.id}` } : null;
+    }
+    if (type === 'comment') {
+      const c = must(await this.sb.from('comments').select('author_id, post_id, body, is_removed, created_at, profiles(username)').eq('id', tid).maybeSingle()) as { author_id: string; post_id: string; body: string; is_removed: boolean; created_at: string; profiles: unknown } | null;
+      return c ? { author_id: c.author_id, author: name(c.profiles), title: null, text: c.body, photo_url: null, created_at: c.created_at, removed: c.is_removed, href: `/post/${c.post_id}` } : null;
+    }
+    if (type === 'user') {
+      const u = await this.getProfile(tid);
+      return u ? { author_id: u.id, author: u.username, title: u.display_name, text: u.bio, photo_url: u.avatar_url, created_at: null, removed: !!u.is_suspended, href: `/user/${u.id}` } : null;
+    }
+    if (type === 'group') {
+      const g = must(await this.sb.from('groups').select('name, description, created_by, created_at').eq('id', tid).maybeSingle()) as { name: string; description: string | null; created_by: string | null; created_at: string } | null;
+      return g ? { author_id: g.created_by, author: null, title: g.name, text: g.description, photo_url: null, created_at: g.created_at, removed: false, href: `/group/${tid}` } : null;
+    }
+    if (type === 'message') {
+      const m = must(await this.sb.from('messages').select('sender_id, body, is_removed, created_at, profiles(username)').eq('id', tid).maybeSingle()) as { sender_id: string; body: string; is_removed: boolean; created_at: string; profiles: unknown } | null;
+      return m ? { author_id: m.sender_id, author: name(m.profiles), title: null, text: m.body, photo_url: null, created_at: m.created_at, removed: m.is_removed, href: null } : null;
+    }
+    if (type === 'observation') {
+      const o = must(await this.sb.from('observations').select('author_id, body, is_removed, created_at, profiles(username)').eq('id', tid).maybeSingle()) as { author_id: string; body: string | null; is_removed: boolean; created_at: string; profiles: unknown } | null;
+      return o ? { author_id: o.author_id, author: name(o.profiles), title: null, text: o.body, photo_url: null, created_at: o.created_at, removed: o.is_removed, href: null } : null;
+    }
+    return null;
+  }
   async moderate(target_type: string, target_id: string, action: string, note?: string) { must(await this.sb.rpc('moderate', { target_type, target_id, action, note: note ?? null })); }
   async upsertRegulation(r: RegulationRecord) {
     must(await this.sb.from('regulations').upsert({ id: r.id, title: r.title, kind: r.kind, species_id: r.speciesId ?? null, scope: r.scope, value: r.value ?? null, verification: r.verification, official_source: r.officialSource, verified_at: r.verifiedAt }));

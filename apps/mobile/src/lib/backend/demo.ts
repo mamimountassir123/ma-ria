@@ -6,7 +6,7 @@
 import { cleanSearch, SPECIES, REGULATION_SEED, CALENDAR_SEED, type Lang, type RegulationRecord, type CalendarEntry, publicLocation, matchesSpot, validateSpot, type BBox, type FishingSeason, normalizePhone, isValidOtp, isValidEmail, isValidEmailOtp } from '@bhar/core';
 import type {
   AppNotification, Backend, CatchEntry, Comment, Conversation, DataSource, FeedFilters, Group, Message, NewObservation, NewPost,
-  OAuthProvider, OAuthResult, Observation, Post, Profile, ProfileStats, Report, ReportReason, Role, Session, Spot, StoredAlertRule,
+  OAuthProvider, OAuthResult, Observation, Post, Profile, ProfileStats, Report, ReportReason, ReportTarget, Role, Session, Spot, StoredAlertRule,
   FishingSpot, FishingSpotDraft, FishingSpotSummary, SpeciesBait, SpotCursor, SpotPage, SpotQuery,
 } from './types';
 
@@ -393,6 +393,30 @@ export class DemoBackend implements Backend {
 
   // admin
   async listReports() { return this.reports.filter((r) => r.status === 'open'); }
+  async getReportTarget(type: string, tid: string): Promise<ReportTarget | null> {
+    const who = (uid: string) => this.profiles.find((x) => x.id === uid)?.username ?? null;
+    if (type === 'post') {
+      const p = this.posts.find((x) => x.id === tid);
+      return p ? { author_id: p.author_id, author: who(p.author_id), title: null, text: p.body, photo_url: p.media.find((m) => m.kind === 'image')?.url ?? null, created_at: p.created_at, removed: p.is_removed, href: `/post/${p.id}` } : null;
+    }
+    if (type === 'comment') {
+      const c = this.comments.find((x) => x.id === tid);
+      return c ? { author_id: c.author_id, author: who(c.author_id), title: null, text: c.body, photo_url: null, created_at: c.created_at, removed: false, href: `/post/${c.post_id}` } : null;
+    }
+    if (type === 'user') {
+      const u = this.profiles.find((x) => x.id === tid);
+      return u ? { author_id: u.id, author: u.username, title: u.display_name, text: u.bio, photo_url: u.avatar_url, created_at: null, removed: !!u.is_suspended, href: `/user/${u.id}` } : null;
+    }
+    if (type === 'group') {
+      const g = this.groups.find((x) => x.id === tid);
+      return g ? { author_id: null, author: null, title: g.name, text: g.description, photo_url: null, created_at: null, removed: false, href: `/group/${tid}` } : null;
+    }
+    if (type === 'message') {
+      const m = this.messages.find((x) => x.id === tid);
+      return m ? { author_id: m.sender_id, author: who(m.sender_id), title: null, text: m.body, photo_url: null, created_at: m.created_at, removed: false, href: null } : null;
+    }
+    return null;
+  }
   async moderate(target_type: string, target_id: string, action: string) {
     if (target_type === 'post') { const p = this.posts.find((x) => x.id === target_id); if (p) p.is_removed = action === 'remove'; }
     if (target_type === 'user') { const p = this.profiles.find((x) => x.id === target_id); if (p) p.is_suspended = action === 'suspend'; }

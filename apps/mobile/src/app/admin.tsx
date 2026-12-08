@@ -1,4 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { Image, View } from 'react-native';
+import { router, type Href } from 'expo-router';
 import { baseLang } from '@bhar/core';
 import { REGIONS, type CalendarEntry, type RegulationRecord, type Species, type SourceRef } from '@bhar/core';
 import { Badge, Button, Card, Chip, ChipRow, Empty, Field, Gap, H2, Muted, Row, Screen, Txt } from '@/components/ui';
@@ -6,7 +8,7 @@ import { Picker } from '@/components/Picker';
 import { useApp } from '@/lib/app-context';
 import { SpotCard } from '@/components/spots';
 import type { FishingSpotSummary } from '@/lib/backend';
-import type { DataSource, Report } from '@/lib/backend';
+import type { DataSource, Report, ReportTarget } from '@/lib/backend';
 import { C, S } from '@/lib/theme';
 
 type Tab = 'reports' | 'spots' | 'regulations' | 'species' | 'calendar' | 'sources' | 'settings';
@@ -77,19 +79,55 @@ function Reports() {
   return (
     <>
       {msg ? <Muted style={{ color: C.danger }}>{msg}</Muted> : null}
-      {list.length === 0 ? <Empty text="Aucun signalement ouvert." /> : list.map((r) => (
-        <Card key={r.id}>
-          <Row style={{ gap: S.sm }}><Badge label={r.target_type} fg={C.deep} bg={C.foam} /><Badge label={r.reason} fg={C.danger} bg={C.dangerBg} /></Row>
-          <Muted>{r.target_id} · {new Date(r.created_at).toLocaleString()}</Muted>
-          {r.details ? <Txt>{r.details}</Txt> : null}
-          <Row style={{ gap: S.sm, marginTop: S.sm }}>
-            {r.target_type !== 'user' && r.target_type !== 'group' ? <Button small kind="danger" label={t('admin.remove_content')} onPress={act(r, 'remove')} /> : null}
-            {r.target_type === 'user' ? <Button small kind="danger" label={t('admin.suspend')} onPress={act(r, 'suspend')} /> : null}
-            <Button small kind="ghost" label={t('admin.resolve')} onPress={act(r, 'dismiss_report')} />
-          </Row>
-        </Card>
-      ))}
+      {list.length === 0 ? <Empty text={t('admin.no_reports')} /> : list.map((r) => <ReportCard key={r.id} r={r} act={act} />)}
     </>
+  );
+}
+
+/** Un signalement avec le contenu visé (texte, photo, auteur) et qui l'a signalé, pour décider sur pièce. */
+function ReportCard({ r, act }: { r: Report; act: (r: Report, action: string) => () => Promise<void> }) {
+  const { t, backend } = useApp();
+  const [target, setTarget] = useState<ReportTarget | null | undefined>(undefined);
+  const [reporter, setReporter] = useState<string | null>(null);
+  useEffect(() => {
+    let live = true;
+    backend.getReportTarget(r.target_type, r.target_id).then((x) => { if (live) setTarget(x); }).catch(() => { if (live) setTarget(null); });
+    backend.getProfile(r.reporter_id).then((p) => { if (live) setReporter(p?.username ?? null); }).catch(() => {});
+    return () => { live = false; };
+  }, [backend, r]);
+  const when = (iso: string) => new Date(iso).toLocaleString();
+  return (
+    <Card>
+      <Row style={{ gap: S.sm }}>
+        <Badge label={t('admin.target.' + r.target_type)} fg={C.deep} bg={C.foam} />
+        <Badge label={t('admin.reason.' + r.reason)} fg={C.danger} bg={C.dangerBg} />
+        {target?.removed ? <Badge label={t('admin.hidden')} fg={C.warn} bg={C.foam} /> : null}
+      </Row>
+      <Muted style={{ marginTop: 4 }}>⚑ {t('admin.reported_by', { user: reporter ?? '…', date: when(r.created_at) })}</Muted>
+      {r.details ? <Txt style={{ marginTop: 4 }}>💬 {r.details}</Txt> : null}
+
+      {/* Contenu signalé */}
+      <View style={{ marginTop: S.sm, padding: S.sm, borderRadius: 12, borderWidth: 1, borderColor: C.border, backgroundColor: C.bg }}>
+        {target === undefined ? <Muted>…</Muted> : target === null ? <Muted>{t('admin.target_missing')}</Muted> : (
+          <>
+            <Txt style={{ fontWeight: '800' }}>👤 {target.author ?? '—'}{target.created_at ? <Muted> · {when(target.created_at)}</Muted> : null}</Txt>
+            {target.title ? <Txt style={{ fontWeight: '700', marginTop: 2 }}>{target.title}</Txt> : null}
+            <Txt style={{ marginTop: 4 }}>{target.text?.trim() ? target.text : <Muted>{t('admin.no_text')}</Muted>}</Txt>
+            {target.photo_url ? <Image source={{ uri: target.photo_url }} style={{ width: '100%', height: 180, borderRadius: 10, marginTop: S.sm }} resizeMode="cover" accessibilityIgnoresInvertColors /> : null}
+            <Row style={{ gap: S.sm, marginTop: S.sm }}>
+              {target.href ? <Button small kind="secondary" label={`👁 ${t('admin.open')}`} onPress={() => router.push(target.href as Href)} /> : null}
+              {target.author_id && r.target_type !== 'user' ? <Button small kind="ghost" label={`👤 ${t('admin.author_profile')}`} onPress={() => router.push(`/user/${target.author_id}`)} /> : null}
+            </Row>
+          </>
+        )}
+      </View>
+
+      <Row style={{ gap: S.sm, marginTop: S.sm }}>
+        {r.target_type !== 'user' && r.target_type !== 'group' ? <Button small kind="danger" label={t('admin.remove_content')} onPress={act(r, 'remove')} /> : null}
+        {r.target_type === 'user' ? <Button small kind="danger" label={t('admin.suspend')} onPress={act(r, 'suspend')} /> : null}
+        <Button small kind="ghost" label={t('admin.resolve')} onPress={act(r, 'dismiss_report')} />
+      </Row>
+    </Card>
   );
 }
 
