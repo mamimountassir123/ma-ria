@@ -124,6 +124,9 @@ do $$ declare ok boolean := false; sid uuid := (select v from public._mt where k
   assert ok, 'approval of a stale version refused';
   perform public.review_fishing_spot(sid, 'approve', null, (select updated_at from public.fishing_spots where id = sid));
   assert (select status from public.fishing_spots where id = sid) = 'published';
+  -- l'équipe corrige le texte d'un spot publié : il reste publié
+  update public.fishing_spots set dangers = 'Houle sur la digue' where id = sid;
+  assert (select (status, dangers) from public.fishing_spots where id = sid) = ('published'::spot_status, 'Houle sur la digue'::text), 'staff text edit keeps the spot published';
   raise notice 'OK modération : publication par le staff, motif obligatoire pour un refus';
 end $$;
 reset role;

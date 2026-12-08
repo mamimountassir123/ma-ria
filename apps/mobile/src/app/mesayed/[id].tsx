@@ -148,7 +148,8 @@ export default function SpotDetail() {
       {isAuthor || isStaff ? (
         <View>
           {isAuthor ? <Muted style={{ fontSize: 13 }}>{t('spots.edit_review_note')}</Muted> : null}
-          {isAuthor ? <Button kind="secondary" label={t('spots.edit')} onPress={() => router.push(`/mesayed/new?id=${spot.id}`)} /> : null}
+          {!isAuthor ? <Muted style={{ fontSize: 13 }}>{t('spots.staff_edit_note')}</Muted> : null}
+          <Button kind="secondary" icon="✏️" label={t('spots.edit')} onPress={() => router.push(`/mesayed/new?id=${spot.id}`)} />
           <Gap h={S.sm} />
           <Button kind="danger" label={t('spots.delete')} onPress={remove} />
         </View>

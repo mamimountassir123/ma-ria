@@ -192,6 +192,17 @@ describe('Mesayed (mode démo)', () => {
     expect(await b.getFishingSpot(sid)).toBeNull();
   });
 
+  it('the team corrects the text of a member spot without changing its status', async () => {
+    const b = await login(); // le compte démo connecté a le rôle admin
+    const before = (await b.getFishingSpot('demo-s2'))!;
+    await b.updateFishingSpotInfo('demo-s2', { name: 'Digue corrigée', place_type: before.place_type, techniques: before.techniques, description: 'Texte corrigé', access_info: null, dangers: null, best_time: null });
+    const after = (await b.getFishingSpot('demo-s2'))!;
+    expect(after.name).toBe('Digue corrigée');
+    expect(after.description).toBe('Texte corrigé');
+    expect(after.status).toBe(before.status);
+    await expect(new DemoBackend().updateFishingSpotInfo('demo-s2', { ...after })).rejects.toThrow();
+  });
+
   it('paginates with a cursor without duplicates', async () => {
     const b = await login();
     const p1 = await b.searchFishingSpots({}, { limit: 1 });

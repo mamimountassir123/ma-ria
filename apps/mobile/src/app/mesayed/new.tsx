@@ -26,7 +26,10 @@ export default function NewSpotScreen() {
 function SpotForm() {
   const params = useLocalSearchParams<{ id?: string; city?: string }>();
   const editId = params.id;
-  const { t, lang, rtl, backend, place, session, refPlaceId } = useApp();
+  const { t, lang, rtl, backend, place, session, refPlaceId, roles } = useApp();
+  const isStaff = roles.includes('admin') || roles.includes('moderator');
+  /** Équipe qui corrige le spot d'un membre : texte et type seulement (position exacte, photos et poissons restent à l'auteur). */
+  const [staffMode, setStaffMode] = useState(false);
   const [loading, setLoading] = useState(!!editId);
   const [name, setName] = useState('');
   const [cityId, setCityId] = useState(params.city && cityById(params.city) ? params.city : refPlaceId);
@@ -53,13 +56,15 @@ function SpotForm() {
   useEffect(() => {
     if (!editId) return;
     backend.getFishingSpot(editId).then((s) => {
-      if (!s || s.author_id !== session?.userId) { setServerErr(t('spots.not_found')); setLoading(false); return; }
+      const mine = !!s && s.author_id === session?.userId;
+      if (!s || (!mine && !isStaff)) { setServerErr(t('spots.not_found')); setLoading(false); return; }
+      setStaffMode(!mine);
       setName(s.name); setCityId(s.city_id); setPlaceType(s.place_type); setTechniques(s.techniques);
       setDescription(s.description); setAccess(s.access_info ?? ''); setDangers(s.dangers ?? ''); setBestTime(s.best_time ?? '');
       setLoc(s.exact); setVisibility(s.location_visibility); setSpecies(s.species); setPhotos(s.photos);
       setLoading(false);
     }).catch((e) => { setServerErr((e as Error).message); setLoading(false); });
-  }, [editId, backend, session, t]);
+  }, [editId, backend, session, t, isStaff]);
 
   // ---- carte : toucher pour placer le spot ----
   const map = useRef<LeafletHandle>(null);
@@ -117,11 +122,19 @@ function SpotForm() {
       name, city_id: cityId, place_type: placeType, techniques, description, access_info: access, dangers, best_time: bestTime,
       location: loc, location_visibility: visibility, species, photoCount, newPhotos, removePhotoPaths: removed,
     };
-    const errs = validateSpot(draft);
+    // Mode équipe : la position n'est pas chargée (privée) ; on ne valide que le texte et le type.
+    const errs = validateSpot(staffMode ? { ...draft, location: city ? { lat: city.lat, lon: city.lon } : null, species: [] } : draft);
     setErrors(errs);
     if (errs.length) return;
     setBusy(true);
     try {
+      if (staffMode && editId) {
+        await backend.updateFishingSpotInfo(editId, { name, place_type: placeType!, techniques, description, access_info: access, dangers, best_time: bestTime });
+        setInfo(t('spots.staff_saved'));
+        setTimeout(() => router.replace(`/mesayed/${editId}`), 1000);
+        setBusy(false);
+        return;
+      }
       const sid = await backend.saveFishingSpot(draft, editId);
       setInfo(t('spots.submitted'));
       setTimeout(() => router.replace(`/mesayed/${sid}`), 1200);
@@ -141,7 +154,8 @@ function SpotForm() {
       <Stack.Screen options={{ title: editId ? t('spots.edit') : t('spots.add') }} />
       <Card>
         <Field label={t('spots.name')} value={name} onChangeText={setName} maxLength={SPOT_LIMITS.nameMax} />
-        <Picker label={t('spots.city')} value={cityId} onChange={(v) => { setCityId(v); setAutoCity(false); }} options={spotCities().map((c) => ({ value: c.id, label: c.name[b] }))} />
+        {staffMode ? <Muted>📍 {city?.name[b] ?? cityId} · {t('spots.staff_edit_note')}</Muted> : null}
+        {staffMode ? null : <Picker label={t('spots.city')} value={cityId} onChange={(v) => { setCityId(v); setAutoCity(false); }} options={spotCities().map((c) => ({ value: c.id, label: c.name[b] }))} />}
         {autoCity && city ? <Muted style={{ marginTop: -4 }}>📍 {t('spots.city_auto', { city: city.name[b] })}</Muted> : null}
         <Picker label={t('spots.place_type')} value={placeType} onChange={setPlaceType}
           options={SPOT_PLACE_TYPES.map((x) => ({ value: x as SpotPlaceType | null, label: t('spots.place.' + x) }))} />
@@ -149,7 +163,7 @@ function SpotForm() {
         <ChipRow>{SPOT_TECHNIQUES.map((x) => <Chip key={x} label={t('spots.tech.' + x)} active={techniques.includes(x)} onPress={() => toggleTech(x)} />)}</ChipRow>
       </Card>
 
-      <Card>
+      {staffMode ? null : <Card>
         <H2>📍 {t('spots.position')}</H2>
         <Muted>{t('spots.pick_on_map')}</Muted>
         <View style={{ height: 300, borderRadius: 12, overflow: 'hidden', marginVertical: S.sm }}>
@@ -162,7 +176,7 @@ function SpotForm() {
         <Picker label={t('spots.visibility')} value={visibility} onChange={setVisibility}
           options={[{ value: 'approximate' as SpotLocationVisibility, label: t('spots.vis.approximate') }, { value: 'exact' as SpotLocationVisibility, label: t('spots.vis.exact') }]} />
         {visibility === 'exact' ? <Txt style={{ color: C.warn }}>⚠️ {t('spots.vis.exact_warning')}</Txt> : null}
-      </Card>
+      </Card>}
 
       <Card>
         <Field label={t('spots.description')} value={description} onChangeText={setDescription} multiline maxLength={SPOT_LIMITS.descriptionMax} />
@@ -171,6 +185,7 @@ function SpotForm() {
         <Field label={t('spots.best_time')} value={bestTime} onChangeText={setBestTime} multiline maxLength={SPOT_LIMITS.bestTimeMax} />
       </Card>
 
+      {staffMode ? null : <>
       <Card>
         <H2>🐟 {t('spots.species_section')}</H2>
         <Muted>{t('spots.community_note')}</Muted>
@@ -210,11 +225,12 @@ function SpotForm() {
         </Row>
         {photoCount < SPOT_LIMITS.photosMax ? <Button kind="secondary" icon="📷" label={t('spots.add_photo')} onPress={pickPhotos} /> : null}
       </Card>
+      </>}
 
       {errors.length ? <Card style={{ borderColor: C.danger, borderWidth: 1 }}>{errors.map((e) => <Txt key={e} style={{ color: C.danger }}>• {t(e)}</Txt>)}</Card> : null}
       {serverErr ? <ErrorBox message={serverErr} /> : null}
       {info ? <Txt style={{ color: C.ok, fontWeight: '700', marginBottom: S.sm }}>{info}</Txt> : null}
-      {editId ? <Muted style={{ fontSize: 13 }}>{t('spots.edit_review_note')}</Muted> : null}
+      {editId && !staffMode ? <Muted style={{ fontSize: 13 }}>{t('spots.edit_review_note')}</Muted> : null}
       <Button label={editId ? t('common.save') : t('spots.submit')} onPress={submit} disabled={busy} />
       <Gap h={S.xl} />
     </Screen>

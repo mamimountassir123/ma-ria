@@ -129,6 +129,8 @@ export interface FishingSpotDraft extends SpotInput {
   newPhotos: { uri: string; mime?: string }[];
   removePhotoPaths: string[];
 }
+/** Texte et type d'un spot, modifiables par l'équipe (admin / modérateur) sans toucher position, photos ni poissons. */
+export type FishingSpotInfo = Pick<FishingSpot, 'name' | 'place_type' | 'techniques' | 'description' | 'access_info' | 'dangers' | 'best_time'>;
 export interface SpotCursor { before: string; before_id: string }
 export interface SpotPage { items: FishingSpotSummary[]; next: SpotCursor | null }
 export interface SpotQuery extends SpotFilters { mine?: boolean; status?: SpotStatus | null }
@@ -249,6 +251,8 @@ export interface Backend {
   /** Création (sans id) ou modification ; renvoie l'id. Valide avec `validateSpot` avant l'envoi. */
   saveFishingSpot(d: FishingSpotDraft, id?: string): Promise<string>;
   deleteFishingSpot(id: string): Promise<void>;
+  /** Équipe : corriger le texte d'un spot d'un membre (le statut ne change pas). */
+  updateFishingSpotInfo(id: string, info: FishingSpotInfo): Promise<void>;
   /** `seenUpdatedAt` = version affichée au modérateur : refus ("spots.err.changed") si l'auteur a modifié le spot entre-temps. */
   reviewFishingSpot(id: string, decision: 'approve' | 'reject', reason: string | undefined, seenUpdatedAt: string): Promise<void>;
   seasonSpeciesReports(season: FishingSeason, cityId?: string | null): Promise<{ species_id: string; spot_count: number }[]>;

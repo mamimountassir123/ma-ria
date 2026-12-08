@@ -7,7 +7,7 @@ import { cleanSearch, SPECIES, REGULATION_SEED, CALENDAR_SEED, type Lang, type R
 import type {
   AppNotification, Backend, CatchEntry, Comment, Conversation, DataSource, FeedFilters, Group, Message, NewObservation, NewPost,
   OAuthProvider, OAuthResult, Observation, Post, Profile, ProfileStats, Report, ReportReason, ReportTarget, Role, Session, Spot, StoredAlertRule,
-  FishingSpot, FishingSpotDraft, FishingSpotSummary, SpeciesBait, SpotCursor, SpotPage, SpotQuery,
+  FishingSpot, FishingSpotDraft, FishingSpotInfo, FishingSpotSummary, SpeciesBait, SpotCursor, SpotPage, SpotQuery,
 } from './types';
 
 let n = 0;
@@ -288,6 +288,14 @@ export class DemoBackend implements Backend {
       exact: s.author_id === this.session?.userId ? { lat: s.exactLat, lon: s.exactLon } : null,
     };
   }
+  async updateFishingSpotInfo(sid: string, i: FishingSpotInfo): Promise<void> {
+    const s = this.fishingSpots.find((x) => x.id === sid);
+    if (!s) throw new Error('spots.not_found');
+    const me = this.me();
+    if (s.author_id !== me && !(await this.myRoles()).length) throw new Error('auth.forbidden');
+    Object.assign(s, { name: i.name.trim(), place_type: i.place_type, techniques: i.techniques, description: (i.description ?? '').trim(),
+      access_info: i.access_info?.trim() || null, dangers: i.dangers?.trim() || null, best_time: i.best_time?.trim() || null, updated_at: new Date().toISOString() });
+  }
   async saveFishingSpot(d: FishingSpotDraft, sid?: string): Promise<string> {
     const me = this.me();
     const errors = validateSpot({ ...d, photoCount: d.photoCount ?? d.newPhotos.length });
@@ -398,6 +406,10 @@ export class DemoBackend implements Backend {
     if (type === 'post') {
       const p = this.posts.find((x) => x.id === tid);
       return p ? { author_id: p.author_id, author: who(p.author_id), title: null, text: p.body, photo_url: p.media.find((m) => m.kind === 'image')?.url ?? null, created_at: p.created_at, removed: p.is_removed, href: `/post/${p.id}` } : null;
+    }
+    if (type === 'fishing_spot') {
+      const f = await this.getFishingSpot(tid);
+      return f ? { author_id: f.author_id, author: f.username, title: f.name, text: f.description, photo_url: f.photos[0]?.url ?? null, created_at: f.created_at, removed: f.status !== 'published', href: `/mesayed/${f.id}` } : null;
     }
     if (type === 'comment') {
       const c = this.comments.find((x) => x.id === tid);

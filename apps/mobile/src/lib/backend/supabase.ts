@@ -8,7 +8,7 @@ import { config } from '../config';
 import type {
   AppNotification, AuthMethods, Backend, CatchEntry, Comment, Conversation, DataSource, FeedFilters, Group, Message, NewObservation, NewPost,
   OAuthProvider, OAuthResult, Observation, Post, Profile, ProfileStats, Report, ReportReason, ReportTarget, Role, Session, Spot, StoredAlertRule,
-  FishingSpot, FishingSpotDraft, FishingSpotSpecies, FishingSpotSummary, SpeciesBait, SpotCursor, SpotPage, SpotQuery,
+  FishingSpot, FishingSpotDraft, FishingSpotInfo, FishingSpotSpecies, FishingSpotSummary, SpeciesBait, SpotCursor, SpotPage, SpotQuery,
 } from './types';
 
 const PAGE = 20;
@@ -394,7 +394,7 @@ export class SupabaseBackend implements Backend {
     return { items, next: items.length === limit && last ? { before: last.created_at, before_id: last.id } : null };
   }
   async getFishingSpot(id: string): Promise<FishingSpot | null> {
-    const s = must(await this.sb.from('fishing_spots').select(SPOT_COLUMNS + ', profiles(username)').eq('id', id).maybeSingle()) as (Record<string, unknown> & { profiles: { username: string } | null }) | null;
+    const s = must(await this.sb.from('fishing_spots').select(SPOT_COLUMNS + ', profiles!fishing_spots_author_id_fkey(username)').eq('id', id).maybeSingle()) as (Record<string, unknown> & { profiles: { username: string } | null }) | null;
     if (!s) return null;
     const [species, media, exact] = await Promise.all([
       this.sb.from('fishing_spot_species').select('species_id, seasons, baits, bait_note').eq('spot_id', id).then(must),
@@ -413,6 +413,12 @@ export class SupabaseBackend implements Backend {
       photos, photo_count: photos.length, cover_url: photos[0]?.url ?? null,
       exact: (exact as { lat: number; lon: number } | null) ?? null,
     };
+  }
+  async updateFishingSpotInfo(id: string, i: FishingSpotInfo): Promise<void> {
+    must(await this.sb.from('fishing_spots').update({
+      name: i.name.trim(), place_type: i.place_type, techniques: i.techniques, description: (i.description ?? '').trim(),
+      access_info: i.access_info?.trim() || null, dangers: i.dangers?.trim() || null, best_time: i.best_time?.trim() || null,
+    }).eq('id', id));
   }
   async saveFishingSpot(d: FishingSpotDraft, id?: string): Promise<string> {
     const errors = validateSpot({ ...d, photoCount: d.photoCount ?? d.newPhotos.length });
@@ -547,6 +553,10 @@ export class SupabaseBackend implements Backend {
     if (type === 'post') {
       const p = await this.getPost(tid);
       return p ? { author_id: p.author_id, author: p.username, title: null, text: p.body, photo_url: p.media.find((m) => m.kind === 'image')?.url ?? null, created_at: p.created_at, removed: p.is_removed, href: `/post/${p.id}` } : null;
+    }
+    if (type === 'fishing_spot') {
+      const f = await this.getFishingSpot(tid);
+      return f ? { author_id: f.author_id, author: f.username, title: f.name, text: f.description, photo_url: f.photos[0]?.url ?? null, created_at: f.created_at, removed: f.status !== 'published', href: `/mesayed/${f.id}` } : null;
     }
     if (type === 'comment') {
       const c = must(await this.sb.from('comments').select('author_id, post_id, body, is_removed, created_at, profiles(username)').eq('id', tid).maybeSingle()) as { author_id: string; post_id: string; body: string; is_removed: boolean; created_at: string; profiles: unknown } | null;
