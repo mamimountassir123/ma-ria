@@ -38,7 +38,9 @@ export function FloatingNav() {
           const on = tab.id === active;
           return (
             <Pressable key={tab.id} accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={t(tab.label)}
-              onPress={() => { goToTab(tab.id); if (tab.id === 'home') emitHomeTap(); }}
+              // Rechargement de l'accueil seulement si on y est déjà (2e appui) : venir d'un autre onglet
+              // ne refait ni la page ni le téléchargement (c'était la cause du ralentissement).
+              onPress={() => { const again = path === '/'; goToTab(tab.id); if (tab.id === 'home' && again) emitHomeTap(); }}
               style={({ pressed }) => [s.tab, pressed && { opacity: 0.7 }]}>
               <View style={[s.capsule, on && { backgroundColor: ON_BG }]}>
                 <NavIcon id={tab.id} active={on} color={ICON} bg={on ? ON_BG : BAR_BG} size={24} />
