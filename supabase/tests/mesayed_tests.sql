@@ -143,6 +143,8 @@ do $$ declare r record; sid uuid := (select v from public._mt where k = 's1'); o
   assert (select count(*) from public.fishing_spot_locations) = 0, 'exact location stays private';
   ok := false; begin perform reviewed_by from public.fishing_spots limit 1; exception when insufficient_privilege then ok := true; end;
   assert ok, 'reviewer identity not readable by members';
+  -- colonnes lues par la fiche du spot (dont l'indice de clarté) : lisibles par les membres
+  perform id, author_id, depth_m, shore_facing_deg, near_river from public.fishing_spots where id = sid;
   assert (select count(*) from public.search_fishing_spots(p_species => 'loup', p_season => 'winter')) = 1, 'species+season filter';
   assert (select count(*) from public.search_fishing_spots(p_species => 'loup', p_season => 'summer')) = 0, 'season filter is per species';
   assert (select count(*) from public.search_fishing_spots(p_technique => 'surfcasting')) = 0, 'technique filter';
