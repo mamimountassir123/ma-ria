@@ -1,7 +1,7 @@
 ﻿# Build Android (.aab) gratuitement sur GitHub, sans consommer le quota de builds Expo.
-# Utilise le mÃªme compte Expo et la mÃªme clÃ© de signature Play Store (tÃ©lÃ©chargÃ©e depuis Expo).
-# PrÃ©requis : secret GitHub EXPO_TOKEN (expo.dev â†’ Account settings â†’ Access tokens).
-# Lancement : onglet Actions â†’ "Android build (.aab)" â†’ Run workflow, ou pousser un tag android-v*.
+# Utilise le même compte Expo et la même clé de signature Play Store (téléchargée depuis Expo).
+# Prérequis : secret GitHub EXPO_TOKEN (expo.dev → Account settings → Access tokens).
+# Lancement : onglet Actions → "Android build (.aab)" → Run workflow, ou pousser un tag android-v*.
 name: Android build (.aab)
 on:
   workflow_dispatch:
