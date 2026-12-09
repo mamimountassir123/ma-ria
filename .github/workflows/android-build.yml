@@ -1,7 +1,7 @@
-# Build Android (.aab) gratuitement sur GitHub, sans consommer le quota de builds Expo.
-# Utilise le même compte Expo et la même clé de signature Play Store (téléchargée depuis Expo).
-# Prérequis : secret GitHub EXPO_TOKEN (expo.dev → Account settings → Access tokens).
-# Lancement : onglet Actions → "Android build (.aab)" → Run workflow, ou pousser un tag android-v*.
+﻿# Build Android (.aab) gratuitement sur GitHub, sans consommer le quota de builds Expo.
+# Utilise le mÃªme compte Expo et la mÃªme clÃ© de signature Play Store (tÃ©lÃ©chargÃ©e depuis Expo).
+# PrÃ©requis : secret GitHub EXPO_TOKEN (expo.dev â†’ Account settings â†’ Access tokens).
+# Lancement : onglet Actions â†’ "Android build (.aab)" â†’ Run workflow, ou pousser un tag android-v*.
 name: Android build (.aab)
 on:
   workflow_dispatch:
@@ -12,10 +12,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
         with: { distribution: temurin, java-version: 17 }
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with: { node-version: 22, cache: npm }
       - uses: expo/expo-github-action@v8
         with:
@@ -27,7 +27,7 @@ jobs:
         env:
           EAS_BUILD_NO_EXPO_GO_WARNING: 'true'
         run: eas build -p android --profile production --local --non-interactive --output "$GITHUB_WORKSPACE/mouja.aab"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: mouja-aab
           path: mouja.aab
