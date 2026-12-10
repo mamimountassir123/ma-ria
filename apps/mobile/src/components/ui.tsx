@@ -59,6 +59,7 @@ export function Screen({ children, refreshing, onRefresh, noRefresh, scroll = tr
       <PageScrollLock.Provider value={setPageLocked}>
         <ScrollView
           scrollEnabled={!pageLocked}
+          showsVerticalScrollIndicator={false}
           decelerationRate="normal"
           scrollEventThrottle={16}
           contentContainerStyle={[st.inner, { paddingBottom: NAV_SPACE + Math.max(insets.bottom, 6) + 24 }]}

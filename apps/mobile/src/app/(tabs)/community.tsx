@@ -44,14 +44,16 @@ export default function Community() {
   const [err, setErr] = useState<string | null>(null);
   const go = (h: Href) => () => router.push(session ? h : '/auth');
 
-  const load = useCallback(async () => {
-    setLoading(true); setErr(null);
+  // quiet : mise à jour après une action (enregistrer, supprimer…) sans l'indicateur de chargement.
+  const load = useCallback(async (quiet?: unknown) => {
+    const silent = quiet === true;
+    if (!silent) { setLoading(true); setErr(null); }
     try {
       if (tab === 'feed') setPosts(await backend.listPosts({ region_id: region, technique, type, following: scope === 'following', saved: scope === 'saved' }));
       if (tab === 'groups') setGroups(await backend.listGroups());
       if (tab === 'observations') setObs(await backend.listObservations(region));
-    } catch (e) { setErr((e as Error).message); }
-    setLoading(false);
+    } catch (e) { if (!silent) setErr((e as Error).message); }
+    if (!silent) setLoading(false);
   }, [backend, tab, region, technique, type, scope]);
   useEffect(() => { load(); }, [load]);
 
@@ -122,7 +124,7 @@ export default function Community() {
           <Gap h={S.md} />
 
           {err ? <Muted style={{ color: C.danger }}>{err}</Muted> : null}
-          {!posts ? <Loading /> : posts.length === 0 ? <Empty text={t('community.empty')} /> : posts.map((p) => <PostCard key={p.id} post={p} onChange={load} />)}
+          {!posts ? <Loading /> : posts.length === 0 ? <Empty text={t('community.empty')} /> : posts.map((p) => <PostCard key={p.id} post={p} onChange={() => load(true)} />)}
           {posts && posts.length >= 20 ? <Button kind="secondary" label={t('community.load_more')} onPress={more} /> : null}
 
           <Card style={{ backgroundColor: C.foam, marginTop: S.md }}>

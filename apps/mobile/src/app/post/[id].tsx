@@ -24,7 +24,7 @@ export default function PostDetail() {
   const send = async () => {
     setErr(null);
     if (checkSpam(body).block) { setErr(t('ui.spam')); return; }
-    try { await backend.addComment(id, body.trim()); setBody(''); load(); } catch (e) { setErr((e as Error).message); }
+    try { await backend.addComment(id, body.trim()); setBody(''); setComments(await backend.listComments(id).catch(() => comments)); } catch (e) { setErr((e as Error).message); }
   };
   return (
     <Screen>

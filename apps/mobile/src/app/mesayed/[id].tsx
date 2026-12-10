@@ -73,7 +73,7 @@ export default function SpotDetail() {
     <Screen>
       <Stack.Screen options={{ title: spot.name }} />
       {spot.photos.length ? (
-        <ScrollView horizontal style={{ flexGrow: 0, marginBottom: S.sm }} contentContainerStyle={{ gap: S.sm }}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, marginBottom: S.sm }} contentContainerStyle={{ gap: S.sm }}>
           {spot.photos.map((p) => <Image key={p.path} source={{ uri: p.url }} style={{ width: 260, height: 180, borderRadius: 12, backgroundColor: C.foam }} accessibilityLabel={spot.name} />)}
         </ScrollView>
       ) : null}

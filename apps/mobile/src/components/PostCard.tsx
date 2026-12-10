@@ -52,7 +52,7 @@ export function PostCard({ post, onChange }: { post: Post; onChange?: () => void
   const [menu, setMenu] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [viewer, setViewer] = useState<number | null>(null); // photo ouverte en grand (index), sans recharger la publication
-  // J'aime affiché tout de suite (carte et photo en grand), puis confirmé par le rechargement.
+  // J'aime affiché tout de suite (carte et photo en grand), sans recharger la liste.
   const [liked, setLiked] = useState(post.reacted_by_me);
   const [likes, setLikes] = useState(post.reaction_count);
   useEffect(() => { setLiked(post.reacted_by_me); setLikes(post.reaction_count); }, [post.reacted_by_me, post.reaction_count]);
@@ -74,7 +74,7 @@ export function PostCard({ post, onChange }: { post: Post; onChange?: () => void
     if (!session) { setViewer(null); router.push('/auth'); return; }
     const next = !liked;
     setLiked(next); setLikes((n) => Math.max(0, n + (next ? 1 : -1)));
-    try { await backend.react(post.id, next); onChange?.(); } catch { setLiked(!next); setLikes((n) => Math.max(0, n + (next ? -1 : 1))); }
+    try { await backend.react(post.id, next); } catch { setLiked(!next); setLikes((n) => Math.max(0, n + (next ? -1 : 1))); }
   };
   // Commenter depuis la photo : ferme la photo ; ouvre la publication seulement si on n'y est pas déjà.
   const openComments = () => { setViewer(null); if (pathname !== `/post/${post.id}`) router.push(`/post/${post.id}`); };
