@@ -205,7 +205,7 @@ export interface Backend {
   exportMyData(): Promise<unknown>;
   deleteMyAccount(): Promise<void>;
   // feed
-  listPosts(f: FeedFilters, before?: string | null): Promise<Post[]>;
+  listPosts(f: FeedFilters, before?: string | null, limit?: number): Promise<Post[]>;
   getPost(id: string): Promise<Post | null>;
   createPost(p: NewPost): Promise<string>;
   deletePost(id: string): Promise<void>;

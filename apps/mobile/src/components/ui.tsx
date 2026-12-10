@@ -26,8 +26,10 @@ export function DemoBanner() {
   );
 }
 
-export function Screen({ children, refreshing, onRefresh, noRefresh, scroll = true, title, right }: {
+export function Screen({ children, refreshing, onRefresh, noRefresh, scroll = true, title, right, onEndReached }: {
   children: React.ReactNode; refreshing?: boolean; onRefresh?: () => void; scroll?: boolean; title?: string; right?: React.ReactNode;
+  /** Appelé quand on approche du bas de la page (chargement progressif, comme un fil de réseau social). */
+  onEndReached?: () => void;
   /** Pas de « glisser vers le bas pour actualiser » (formulaires : on ne veut pas effacer la saisie). */
   noRefresh?: boolean;
 }) {
@@ -62,6 +64,10 @@ export function Screen({ children, refreshing, onRefresh, noRefresh, scroll = tr
           showsVerticalScrollIndicator={false}
           decelerationRate="normal"
           scrollEventThrottle={16}
+          onScroll={onEndReached ? (e) => {
+            const { layoutMeasurement: l, contentOffset: o, contentSize: c } = e.nativeEvent;
+            if (l.height + o.y >= c.height - l.height * 1.5) onEndReached();
+          } : undefined}
           contentContainerStyle={[st.inner, { paddingBottom: NAV_SPACE + Math.max(insets.bottom, 6) + 24 }]}
           refreshControl={onRefresh ? <RefreshControl refreshing={!!refreshing} onRefresh={onRefresh} /> : undefined}
           keyboardShouldPersistTaps="handled">

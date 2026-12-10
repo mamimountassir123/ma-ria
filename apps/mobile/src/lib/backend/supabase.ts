@@ -262,8 +262,8 @@ export class SupabaseBackend implements Backend {
   }
 
   // ---------- feed ----------
-  async listPosts(f: FeedFilters, before?: string | null): Promise<Post[]> {
-    let q = this.sb.from('feed').select('*').eq('is_removed', false).order('publish_at', { ascending: false }).limit(PAGE);
+  async listPosts(f: FeedFilters, before?: string | null, limit = PAGE): Promise<Post[]> {
+    let q = this.sb.from('feed').select('*').eq('is_removed', false).order('publish_at', { ascending: false }).limit(limit);
     if (f.region_id) q = q.eq('region_id', f.region_id);
     if (f.technique) q = q.eq('technique', f.technique);
     if (f.species_id) q = q.eq('species_id', f.species_id);

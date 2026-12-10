@@ -181,7 +181,7 @@ export class DemoBackend implements Backend {
     const a = this.profiles.find((x) => x.id === p.author_id);
     return !a?.is_private || this.follows.some((f) => f.a === uid && f.b === p.author_id && f.status === 'accepted');
   }
-  async listPosts(f: FeedFilters, before?: string | null) {
+  async listPosts(f: FeedFilters, before?: string | null, limit = 20) {
     const uid = this.session?.userId ?? '';
     return this.posts
       .filter((p) => this.visible(p))
@@ -191,7 +191,7 @@ export class DemoBackend implements Backend {
       .filter((p) => !f.following || p.author_id === uid || this.follows.some((x) => x.a === uid && x.b === p.author_id && x.status === 'accepted'))
       .filter((p) => !before || p.publish_at < before)
       .sort((a, b) => b.publish_at.localeCompare(a.publish_at))
-      .slice(0, 20)
+      .slice(0, limit)
       .map((p) => this.view(p));
   }
   async getPost(pid: string) { const p = this.posts.find((x) => x.id === pid); return p && this.visible(p) ? this.view(p) : null; }

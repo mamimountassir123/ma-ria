@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { router, type Href } from 'expo-router';
 import { baseLang, REGIONS, TECHNIQUES, type Technique } from '@bhar/core';
@@ -9,6 +9,8 @@ import type { Group, Observation, Post, PostType } from '@/lib/backend';
 import { C, R, S, themed } from '@/lib/theme';
 
 type Tab = 'feed' | 'groups' | 'observations';
+// Taille d'une page du fil : peu de postes au départ, la suite au défilement.
+const FEED_PAGE = 6;
 const TYPES: PostType[] = ['catch', 'trip', 'tip', 'question', 'observation', 'text'];
 
 function BigTab({ icon, label, active, onPress }: { icon: string; label: string; active: boolean; onPress: () => void }) {
@@ -41,6 +43,10 @@ export default function Community() {
   const [groups, setGroups] = useState<Group[]>([]);
   const [obs, setObs] = useState<Observation[]>([]);
   const [loading, setLoading] = useState(false);
+  const [hasMore, setHasMore] = useState(false);
+  const [moreBusy, setMoreBusy] = useState(false);
+  const loadingMore = useRef(false);
+  const feedFilters = useMemo(() => ({ region_id: region, technique, type, following: scope === 'following', saved: scope === 'saved' }), [region, technique, type, scope]);
   const [err, setErr] = useState<string | null>(null);
   const go = (h: Href) => () => router.push(session ? h : '/auth');
 
@@ -49,24 +55,36 @@ export default function Community() {
     const silent = quiet === true;
     if (!silent) { setLoading(true); setErr(null); }
     try {
-      if (tab === 'feed') setPosts(await backend.listPosts({ region_id: region, technique, type, following: scope === 'following', saved: scope === 'saved' }));
+      if (tab === 'feed') {
+        const first = await backend.listPosts(feedFilters, null, FEED_PAGE);
+        // Mise à jour discrète : on garde les pages déjà chargées plus bas (plus anciennes que la 1re page).
+        const edge = first.length === FEED_PAGE ? first[first.length - 1].publish_at : null;
+        setPosts((cur) => (silent && cur && edge ? [...first, ...cur.filter((x) => x.publish_at < edge)] : first));
+        if (!silent) setHasMore(first.length === FEED_PAGE);
+      }
       if (tab === 'groups') setGroups(await backend.listGroups());
       if (tab === 'observations') setObs(await backend.listObservations(region));
     } catch (e) { if (!silent) setErr((e as Error).message); }
     if (!silent) setLoading(false);
-  }, [backend, tab, region, technique, type, scope]);
+  }, [backend, tab, feedFilters]);
   useEffect(() => { load(); }, [load]);
 
+  // Chargement progressif : les postes suivants arrivent quand on approche du bas (pas tout d'un coup).
   const more = async () => {
-    if (!posts?.length) return;
-    const next = await backend.listPosts({ region_id: region, technique, type, following: scope === 'following', saved: scope === 'saved' }, posts[posts.length - 1].publish_at);
-    setPosts([...posts, ...next]);
+    if (tab !== 'feed' || !posts?.length || !hasMore || loadingMore.current) return;
+    loadingMore.current = true; setMoreBusy(true);
+    try {
+      const next = await backend.listPosts(feedFilters, posts[posts.length - 1].publish_at, FEED_PAGE);
+      setPosts((cur) => [...(cur ?? []), ...next.filter((x) => !(cur ?? []).some((c) => c.id === x.id))]);
+      setHasMore(next.length === FEED_PAGE);
+    } catch { /* on réessaiera au prochain défilement */ }
+    loadingMore.current = false; setMoreBusy(false);
   };
   const regionName = (id: string) => { const r = REGIONS.find((x) => x.id === id); return r ? (baseLang(lang) === 'ar' ? r.ar : r.fr) : id; };
   const me = profile?.display_name ?? profile?.username ?? '?';
 
   return (
-    <Screen refreshing={loading} onRefresh={load}>
+    <Screen refreshing={loading} onRefresh={load} onEndReached={more}>
       {/* header */}
       <Row style={{ justifyContent: 'space-between', marginBottom: S.sm }}>
         <Text style={s.h1}>👥 {t('tab.community')}</Text>
@@ -125,7 +143,7 @@ export default function Community() {
 
           {err ? <Muted style={{ color: C.danger }}>{err}</Muted> : null}
           {!posts ? <Loading /> : posts.length === 0 ? <Empty text={t('community.empty')} /> : posts.map((p) => <PostCard key={p.id} post={p} onChange={() => load(true)} />)}
-          {posts && posts.length >= 20 ? <Button kind="secondary" label={t('community.load_more')} onPress={more} /> : null}
+          {moreBusy ? <Loading /> : null}
 
           <Card style={{ backgroundColor: C.foam, marginTop: S.md }}>
             <Txt style={{ fontWeight: '700' }}>ℹ️ {t('community.help')}</Txt>

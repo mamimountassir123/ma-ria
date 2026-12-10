@@ -81,6 +81,15 @@ describe('DemoBackend (mode démo)', () => {
     expect(mine.some((p) => p.body === 'plus tard')).toBe(true); // author sees own
   });
 
+  it('feed loads page by page (first page, then older posts, no repeats)', async () => {
+    const b = new DemoBackend();
+    const all = await b.listPosts({});
+    const first = await b.listPosts({}, null, 1);
+    expect(first.map((p) => p.id)).toEqual([all[0].id]);
+    const next = await b.listPosts({}, first[0].publish_at, 1);
+    expect(next.map((p) => p.id)).toEqual([all[1].id]);
+  });
+
   it('comments, reactions, saves and filters', async () => {
     const b = await login();
     await b.react('demo-p1', true);
