@@ -7,7 +7,7 @@ import { cleanSearch, validateSpot, type BBox, type CalendarEntry, type FishingS
 import { config } from '../config';
 import type {
   AppNotification, AuthMethods, Backend, CatchEntry, Comment, Conversation, DataSource, FeedFilters, Group, Message, NewObservation, NewPost,
-  OAuthProvider, OAuthResult, Observation, Post, Profile, ProfileStats, Report, ReportReason, ReportTarget, Role, Session, Spot, StoredAlertRule,
+  Liker, OAuthProvider, OAuthResult, Observation, Post, Profile, ProfileStats, Report, ReportReason, ReportTarget, Role, Session, Spot, StoredAlertRule,
   FishingSpot, FishingSpotDraft, FishingSpotInfo, FishingSpotSpecies, FishingSpotSummary, SpeciesBait, SpotCursor, SpotPage, SpotQuery,
 } from './types';
 
@@ -312,6 +312,11 @@ export class SupabaseBackend implements Backend {
   async react(id: string, on: boolean) {
     if (on) must(await this.sb.from('reactions').upsert({ post_id: id, user_id: this.me(), kind: 'like' }));
     else must(await this.sb.from('reactions').delete().eq('post_id', id).eq('user_id', this.me()));
+  }
+  async postLikers(id: string): Promise<Liker[]> {
+    const rows = must(await this.sb.from('reactions').select('user_id, profiles(username, display_name, avatar_url)')
+      .eq('post_id', id).order('created_at', { ascending: false }).limit(100)) as unknown as { user_id: string; profiles: { username: string; display_name: string | null; avatar_url: string | null } | null }[];
+    return (rows ?? []).filter((r) => r.profiles).map((r) => ({ user_id: r.user_id, username: r.profiles!.username, display_name: r.profiles!.display_name, avatar_url: r.profiles!.avatar_url }));
   }
   async save(id: string, on: boolean) {
     if (on) must(await this.sb.from('saves').upsert({ post_id: id, user_id: this.me() }));

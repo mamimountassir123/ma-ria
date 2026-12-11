@@ -314,6 +314,7 @@ export const dar: Record<string, string> = {
   'community.btn_sea': 'حالة البحر',
   'community.filters': 'ختار',
   'community.like': 'عجبني',
+  'community.likers': 'شكون عجباتو',
   'community.open_photo': 'شوف التصويرة كبيرة',
   'community.more_actions': 'خيارات خرين',
   'community.live_sea': 'البحر دابا',

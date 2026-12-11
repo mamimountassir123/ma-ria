@@ -5,6 +5,8 @@ import type {
 
 export type PostType = 'text' | 'catch' | 'trip' | 'tip' | 'question' | 'observation';
 
+export interface Liker { user_id: string; username: string; display_name: string | null; avatar_url: string | null }
+
 export interface Profile {
   id: string;
   username: string;
@@ -210,6 +212,8 @@ export interface Backend {
   createPost(p: NewPost): Promise<string>;
   deletePost(id: string): Promise<void>;
   react(id: string, on: boolean): Promise<void>;
+  /** Qui a aimé une publication (plus récent d'abord). */
+  postLikers(postId: string): Promise<Liker[]>;
   save(id: string, on: boolean): Promise<void>;
   listComments(postId: string): Promise<Comment[]>;
   addComment(postId: string, body: string): Promise<void>;

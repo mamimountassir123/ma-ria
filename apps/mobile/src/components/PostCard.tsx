@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { baseLang, speciesById, speciesPhoto } from '@bhar/core';
 import { useApp } from '@/lib/app-context';
 import { speciesImage } from '@/lib/speciesImages';
-import type { Post, ReportReason } from '@/lib/backend';
+import type { Liker, Post, ReportReason } from '@/lib/backend';
 import { C, R, S, themed } from '@/lib/theme';
 import { Muted, Row, Txt } from './ui';
 import { ImageViewer } from './ImageViewer';
@@ -75,6 +75,13 @@ export function PostCard({ post, onChange }: { post: Post; onChange?: () => void
     const next = !liked;
     setLiked(next); setLikes((n) => Math.max(0, n + (next ? 1 : -1)));
     try { await backend.react(post.id, next); } catch { setLiked(!next); setLikes((n) => Math.max(0, n + (next ? -1 : 1))); }
+    if (likers) backend.postLikers(post.id).then(setLikers).catch(() => {});
+  };
+  // Qui a aimé : liste chargée seulement quand on touche le compteur.
+  const [likers, setLikers] = useState<Liker[] | null>(null);
+  const toggleLikers = () => {
+    if (likers) { setLikers(null); return; }
+    backend.postLikers(post.id).then(setLikers).catch(() => setLikers([]));
   };
   // Commenter depuis la photo : ferme la photo ; ouvre la publication seulement si on n'y est pas déjà.
   const openComments = () => { setViewer(null); if (pathname !== `/post/${post.id}`) router.push(`/post/${post.id}`); };
@@ -185,9 +192,27 @@ export function PostCard({ post, onChange }: { post: Post; onChange?: () => void
       {/* counters */}
       {likes || post.comment_count ? (
         <Row style={{ justifyContent: 'space-between', paddingHorizontal: S.md, marginTop: S.sm }}>
-          <Muted>{likes ? `🐟 ${likes}` : ''}</Muted>
+          {likes ? (
+            <Pressable onPress={toggleLikers} accessibilityRole="button" accessibilityLabel={t('community.likers')} hitSlop={8}>
+              <Muted style={{ textDecorationLine: 'underline' }}>🐟 {likes}</Muted>
+            </Pressable>
+          ) : <Muted>{''}</Muted>}
           <Muted>{post.comment_count ? `${post.comment_count} 💬` : ''}</Muted>
         </Row>
+      ) : null}
+      {likers && likes ? (
+        <View style={s.menu}>
+          <Muted style={{ fontSize: 13, fontWeight: '700', paddingHorizontal: S.md, paddingTop: S.sm }}>{t('community.likers')}</Muted>
+          {likers.map((u) => (
+            <Pressable key={u.user_id} onPress={() => router.push(`/user/${u.user_id}`)} accessibilityRole="link" style={s.menuItem}>
+              <Row style={{ gap: S.sm, flexWrap: 'nowrap' }}>
+                <Avatar name={u.display_name || u.username} url={u.avatar_url} size={28} />
+                <Txt numberOfLines={1}>{u.display_name || u.username}</Txt>
+                {u.display_name ? <Muted style={{ fontSize: 12 }}>@{u.username}</Muted> : null}
+              </Row>
+            </Pressable>
+          ))}
+        </View>
       ) : null}
 
       {/* big action bar */}

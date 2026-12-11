@@ -6,7 +6,7 @@
 import { cleanSearch, SPECIES, REGULATION_SEED, CALENDAR_SEED, type Lang, type RegulationRecord, type CalendarEntry, publicLocation, matchesSpot, validateSpot, type BBox, type FishingSeason, normalizePhone, isValidOtp, isValidEmail, isValidEmailOtp } from '@bhar/core';
 import type {
   AppNotification, Backend, CatchEntry, Comment, Conversation, DataSource, FeedFilters, Group, Message, NewObservation, NewPost,
-  OAuthProvider, OAuthResult, Observation, Post, Profile, ProfileStats, Report, ReportReason, ReportTarget, Role, Session, Spot, StoredAlertRule,
+  Liker, OAuthProvider, OAuthResult, Observation, Post, Profile, ProfileStats, Report, ReportReason, ReportTarget, Role, Session, Spot, StoredAlertRule,
   FishingSpot, FishingSpotDraft, FishingSpotInfo, FishingSpotSummary, SpeciesBait, SpotCursor, SpotPage, SpotQuery,
 } from './types';
 
@@ -210,6 +210,12 @@ export class DemoBackend implements Backend {
   }
   async deletePost(pid: string) { this.posts = this.posts.filter((p) => !(p.id === pid && p.author_id === this.me())); }
   async react(pid: string, on: boolean) { const k = `${pid}:${this.me()}`; if (on) this.reactions.add(k); else this.reactions.delete(k); }
+  async postLikers(pid: string): Promise<Liker[]> {
+    return [...this.reactions].filter((r) => r.startsWith(pid + ':')).reverse()
+      .map((r) => this.profiles.find((p) => p.id === r.slice(pid.length + 1)))
+      .filter((p): p is Profile => !!p)
+      .map((p) => ({ user_id: p.id, username: p.username, display_name: p.display_name, avatar_url: p.avatar_url }));
+  }
   async save(pid: string, on: boolean) { const k = `${pid}:${this.me()}`; if (on) this.saves.add(k); else this.saves.delete(k); }
   async listComments(pid: string) { return this.comments.filter((c) => c.post_id === pid && !this.blocked(c.author_id, this.session?.userId ?? '')); }
   async addComment(pid: string, body: string) {

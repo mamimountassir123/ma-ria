@@ -90,6 +90,16 @@ describe('DemoBackend (mode démo)', () => {
     expect(next.map((p) => p.id)).toEqual([all[1].id]);
   });
 
+  it('lists who liked a post, by name', async () => {
+    const b = await login();
+    expect(await b.postLikers('demo-p1')).toEqual([]);
+    await b.react('demo-p1', true);
+    const [u] = await b.postLikers('demo-p1');
+    expect(u.username).toBeTruthy();
+    await b.react('demo-p1', false);
+    expect(await b.postLikers('demo-p1')).toEqual([]);
+  });
+
   it('comments, reactions, saves and filters', async () => {
     const b = await login();
     await b.react('demo-p1', true);

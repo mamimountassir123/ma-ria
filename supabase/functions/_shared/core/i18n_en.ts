@@ -312,6 +312,7 @@ export const en: Record<string, string> = {
   'community.btn_sea': 'Sea state',
   'community.filters': 'Filter',
   'community.like': 'Like',
+  'community.likers': 'Liked by',
   'community.open_photo': 'View the photo full screen',
   'community.more_actions': 'More actions',
   'community.live_sea': 'Live sea',
