@@ -13,6 +13,7 @@
     "typecheck": "npm run typecheck -w @bhar/core && npm run typecheck -w mobile",
     "web": "npm run web -w mobile",
     "build:web": "npm run build:web -w mobile",
+    "build:web:prod": "node scripts/build-web-prod.mjs",
     "sync:functions": "node -e \"const fs=require('fs');fs.rmSync('supabase/functions/_shared/core',{recursive:true,force:true});fs.cpSync('packages/core/src','supabase/functions/_shared/core',{recursive:true})\"",
     "seed:generate": "node supabase/scripts/generate-seed.ts > supabase/seed.sql",
     "test:db:lite": "node supabase/tests/run-pglite.mjs",
