@@ -1,16 +1,30 @@
-﻿# Build Android (.aab) gratuitement sur GitHub, sans consommer le quota de builds Expo.
+﻿# Pipeline Android : tests → build (.aab) → envoi sur Google Play, gratuitement sur GitHub.
 # Utilise le même compte Expo et la même clé de signature Play Store (téléchargée depuis Expo).
-# Prérequis : secret GitHub EXPO_TOKEN (expo.dev → Account settings → Access tokens).
-# Lancement : onglet Actions → "Android build (.aab)" → Run workflow, ou pousser un tag android-v*.
+# Secrets GitHub requis :
+#   EXPO_TOKEN                 (expo.dev → Account settings → Access tokens)
+#   PLAY_SERVICE_ACCOUNT_JSON  (clé JSON du compte de service github-play-upload ; optionnel :
+#                               sans lui, le .aab est seulement disponible dans « Artifacts »)
+# Lancement :
+#   - pousser un tag android-v*  → envoi automatique sur le test fermé (piste « alpha »)
+#   - onglet Actions → "Android build (.aab)" → Run workflow → choisir la piste
 name: Android build (.aab)
 on:
   workflow_dispatch:
+    inputs:
+      track:
+        description: 'Piste Google Play (alpha = test fermé, internal = test interne, none = pas d''envoi)'
+        type: choice
+        options: [alpha, internal, none]
+        default: alpha
   push:
     tags: ['android-v*']
 jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 90
+    env:
+      PLAY_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+      TRACK: ${{ inputs.track || 'alpha' }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-java@v5
@@ -22,6 +36,11 @@ jobs:
           eas-version: latest
           token: ${{ secrets.EXPO_TOKEN }}
       - run: npm ci
+      # Contrôle qualité : si un test ou la vérification des types échoue, rien n'est construit ni envoyé.
+      - name: Tests
+        run: npm test
+      - name: Typecheck
+        run: npm run typecheck
       - name: Build .aab (local EAS build on the GitHub runner)
         working-directory: apps/mobile
         env:
@@ -32,3 +51,13 @@ jobs:
           name: mouja-aab
           path: mouja.aab
           retention-days: 30
+      # Envoi sur Google Play (jamais directement en production : la promotion reste manuelle).
+      - name: Upload to Google Play
+        if: env.PLAY_JSON != '' && env.TRACK != 'none'
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: ma.lmaria.app
+          releaseFiles: mouja.aab
+          track: ${{ env.TRACK }}
+          status: completed
