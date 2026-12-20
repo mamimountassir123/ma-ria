@@ -24,7 +24,7 @@ import { C, IS_DARK, S } from '@/lib/theme';
 export default function Home() {
   const { t, place } = useApp();
   const [showLang, setShowLang] = useState(false);
-  const { data, error, loading, reload } = useForecast(place.lat, place.lon);
+  const { data, error, loading, updatedAt, reload } = useForecast(place.lat, place.lon);
   const [screenKey, setScreenKey] = useState(0);
   const reloadRef = useRef(reload);
   reloadRef.current = reload;
@@ -55,7 +55,7 @@ export default function Home() {
       <Gap />
       {loading && !data ? <Loading /> : null}
       {error && !data ? <ErrorBox message={error} onRetry={reload} /> : null}
-      {data ? <HomeContent f={data} /> : <QuickActions />}
+      {data ? <HomeContent f={data} updatedAt={updatedAt} updating={loading} /> : <QuickActions />}
     </Screen>
   );
 }
@@ -81,7 +81,17 @@ function QuickActions() {
   );
 }
 
-function HomeContent({ f }: { f: MarineForecast }) {
+/** Âge des prévisions affichées (gardées sur le téléphone au lancement, puis mises à jour). */
+function UpdatedLine({ at, updating }: { at: number | null; updating: boolean }) {
+  const { t } = useApp();
+  if (updating) return <Muted style={{ fontSize: 12 }}>{t('table.updating')}</Muted>;
+  if (!at) return null;
+  const min = Math.round((Date.now() - at) / 60000);
+  if (min < 2) return null;
+  return <Muted style={{ fontSize: 12 }}>{min < 120 ? t('table.updated_ago', { min }) : t('table.updated_h', { h: Math.round(min / 60) })}</Muted>;
+}
+
+function HomeContent({ f, updatedAt, updating }: { f: MarineForecast; updatedAt: number | null; updating: boolean }) {
   const { t, lang, place, technique } = useApp();
   const i = currentHourIndex(f.hours);
   const tide = useMemo(() => analyzeTide(f.hours, Date.now(), f.utcOffsetSeconds, f.provenance[0] ?? null), [f]);
@@ -99,6 +109,7 @@ function HomeContent({ f }: { f: MarineForecast }) {
         <ForecastTable f={f} lat={place.lat} lon={place.lon} technique={technique} stepH={3} fromIndex={i} showRisk={false}
           onSelect={(k) => router.push(`/week?ts=${f.hours[k].ts}`)} />
         <Muted style={{ marginTop: S.xs }}>{t('table.swipe')}</Muted>
+        <UpdatedLine at={updatedAt} updating={updating} />
         <Gap h={S.sm} />
         <Button kind="secondary" icon="📊" label={t('home.see_all')} onPress={() => router.push('/hourly')} />
       </Section>
